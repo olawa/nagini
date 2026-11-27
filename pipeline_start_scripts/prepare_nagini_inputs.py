@@ -18,7 +18,9 @@ import os
 import re
 import shutil
 import sys
+import threading
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -303,6 +305,25 @@ def parse_args() -> argparse.Namespace:
         "--verify-references",
         action="store_true",
         help="Also verify registry checksums. Reads every file, so it is slow.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help=(
+            "Do not copy FASTQ files. Merged FASTQ files that do not exist yet are "
+            "written as empty placeholders so that a Snakemake dry run can build its "
+            "DAG; the next run without --dry-run replaces them."
+        ),
+    )
+    parser.add_argument(
+        "--merge-jobs",
+        type=int,
+        default=DEFAULT_MERGE_JOBS,
+        help=(
+            "Barcodes merged in parallel (default: %(default)s). Barcodes are "
+            "independent, so this helps on SSDs and when reads must be compressed; "
+            "on a single spinning disk, 1 to 2 may be faster."
+        ),
     )
     parser.add_argument(
         "--allow-missing-containers",
@@ -803,6 +824,77 @@ def merge_fastq_files(input_files: list[Path], output: Path) -> None:
     except OSError:
         temporary.unlink(missing_ok=True)
         raise
+
+
+DEFAULT_MERGE_JOBS = 4
+
+
+def _human_size(size: float) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if size < 1024 or unit == "TB":
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} TB"
+
+
+def merge_planned_fastqs(
+    plan: list[tuple[list[Path], Path]], jobs: int = DEFAULT_MERGE_JOBS, dry_run: bool = False
+) -> None:
+    """Merge each barcode's FASTQ files into its output, barcodes in parallel.
+
+    Barcodes are independent, and the copy is I/O and (for plain FASTQ) zlib work
+    that releases the GIL, so threads are enough. In a dry run nothing is copied:
+    outputs that do not exist get an empty placeholder, which Snakemake accepts as
+    an input and ``can_reuse_existing_tables`` refuses to reuse.
+    """
+
+    if not plan:
+        return
+    names = [output.name for _files, output in plan]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    if duplicates:
+        raise SystemExit(
+            "Two barcodes would be merged into the same file: "
+            + ", ".join(duplicates)
+            + ". Give each barcode its own sample name."
+        )
+
+    total = sum(path.stat().st_size for files, _output in plan for path in files)
+    count = sum(len(files) for files, _output in plan)
+    if dry_run:
+        for _files, output in plan:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            if not (output.is_file() and output.stat().st_size > 0):
+                output.touch()
+        print(
+            f"Dry run: not copying {count} FASTQ file(s), {_human_size(total)}, for "
+            f"{len(plan)} barcode(s). Empty placeholders stand in for the merged files; "
+            "the next run without --dry-run merges them."
+        )
+        return
+
+    workers = max(1, min(int(jobs), len(plan)))
+    print(
+        f"Merging {count} FASTQ file(s), {_human_size(total)}, into {len(plan)} "
+        f"file(s) with {workers} parallel job(s).",
+        flush=True,
+    )
+    done = 0
+    lock = threading.Lock()
+    pool = ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = {
+            pool.submit(merge_fastq_files, files, output): output for files, output in plan
+        }
+        for future in as_completed(futures):
+            future.result()
+            with lock:
+                done += 1
+                print(f"  [{done}/{len(plan)}] {futures[future].name}", flush=True)
+    except BaseException:
+        pool.shutdown(wait=True, cancel_futures=True)
+        raise
+    pool.shutdown(wait=True)
 
 
 def flowcell_token_from_path(path: Path) -> str:
@@ -1446,6 +1538,7 @@ def make_barcode_fastq_tables(
     """Merge all run/chunk FASTQs for each barcode and create one unit per barcode."""
 
     merged_dir = Path(args.analysis_dir).resolve() / "input_fastq"
+    merge_plan: list[tuple[list[Path], Path]] = []
     fastqs_by_barcode = fastqs_by_barcode or discover_fastqs_by_barcode(
         args.input_dir,
         getattr(args, "fastq_status", "all"),
@@ -1493,7 +1586,7 @@ def make_barcode_fastq_tables(
         else:
             fastq_name = f"{sample_name}_{short_bc}.fastq.gz"
         merged_fastq = merged_dir / fastq_name
-        merge_fastq_files(source_files, merged_fastq)
+        merge_plan.append((source_files, merged_fastq))
         units.append(
             {
                 "sample": sample_name,
@@ -1517,6 +1610,11 @@ def make_barcode_fastq_tables(
                 "assay": assignment.get("assay", "") or getattr(args, "assay", ""),
             }
         )
+    merge_planned_fastqs(
+        merge_plan,
+        jobs=getattr(args, "merge_jobs", DEFAULT_MERGE_JOBS),
+        dry_run=getattr(args, "dry_run", False),
+    )
     return sorted(samples_by_name.values(), key=lambda row: row["sample"]), units
 
 
@@ -1773,6 +1871,21 @@ def can_reuse_existing_tables(
         expected_unit_type = "dorado_bam" if expected_input_type == "minknow" else expected_input_type
         if any(row.get("input_type") != expected_unit_type for row in units):
             return False
+        if expected_input_type == "fastq":
+            # A merged FASTQ that is missing, or empty (a dry-run placeholder), means
+            # the tables describe reads that are not there: rebuild and merge.
+            for row in units:
+                fastq1 = str(row.get("fastq1", "") or "").strip()
+                if not fastq1 or fastq1.upper() == "UNUSED":
+                    continue
+                path = Path(fastq1)
+                if not path.is_file() or path.stat().st_size == 0:
+                    print(
+                        f"NOTE: {fastq1} is missing or empty (a dry-run placeholder?); "
+                        "rebuilding the tables and merging the FASTQ files.",
+                        file=sys.stderr,
+                    )
+                    return False
         return True
     except Exception:
         return False

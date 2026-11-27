@@ -1369,6 +1369,146 @@ class BasecallingModelDetectionTest(unittest.TestCase):
             self.assertTrue(PREPARE.can_reuse_existing_tables(samples_tsv, units_tsv, "minknow"))
 
 
+class FastqMergeTest(unittest.TestCase):
+    """Merging a MinKNOW fastq_pass folder: parallel, and nothing copied in a dry run."""
+
+    BARCODES = [f"barcode{number:02d}" for number in range(1, 9)]
+
+    def _run_folder(self, root, barcodes=None, chunks=3):
+        run = root / "fastq_pass"
+        for barcode in barcodes or self.BARCODES:
+            directory = run / barcode
+            directory.mkdir(parents=True)
+            for chunk in range(chunks):
+                with gzip.open(directory / f"reads_{chunk}.fastq.gz", "wt") as handle:
+                    handle.write(f"@{barcode}_{chunk}\nACGT\n+\nIIII\n")
+        mapping = root / "barcode_map.csv"
+        mapping.write_text(
+            "barcode,sample,type,assay\n"
+            + "".join(
+                f"{barcode},{barcode},T,adaptive\n" for barcode in barcodes or self.BARCODES
+            )
+        )
+        return run, mapping
+
+    def _args(self, root, run, mapping, **extra):
+        args = type("Args", (), {})()
+        args.input_dir = run
+        args.analysis_dir = root / "analysis"
+        args.barcode_map = mapping
+        args.sample_type = "T"
+        args.input_type = "fastq"
+        args.sequence_id = "run"
+        args.run_id = ""
+        args.methylation = "No"
+        args.basecalling_model = "sup"
+        args.library_type = "wgs"
+        args.assay = "adaptive"
+        args.sample_regex = PREPARE.DEFAULT_SAMPLE_REGEX
+        args.fastq_status = "all"
+        args.pipeline_root = Path(__file__).parents[1]
+        for key, value in extra.items():
+            setattr(args, key, value)
+        return args
+
+    def _read_reads(self, path):
+        with gzip.open(path, "rt") as handle:
+            return [line for line in handle.read().splitlines() if line.startswith("@")]
+
+    def test_parallel_merge_keeps_every_barcode_separate_and_complete(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            run, mapping = self._run_folder(root)
+            args = self._args(root, run, mapping, merge_jobs=4)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                _samples, units = PREPARE.make_fastq_tables(args)
+            reads = {row["barcode_name"]: self._read_reads(row["fastq1"]) for row in units}
+        self.assertEqual(sorted(reads), self.BARCODES)
+        for barcode, names in reads.items():
+            self.assertEqual(names, [f"@{barcode}_{chunk}" for chunk in range(3)])
+        self.assertIn("with 4 parallel job(s)", out.getvalue())
+        self.assertIn(f"[{len(self.BARCODES)}/{len(self.BARCODES)}]", out.getvalue())
+
+    def test_dry_run_copies_nothing_and_leaves_placeholders(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            run, mapping = self._run_folder(root)
+            args = self._args(root, run, mapping, dry_run=True)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                _samples, units = PREPARE.make_fastq_tables(args)
+            merged = [Path(row["fastq1"]) for row in units]
+            self.assertTrue(all(path.is_file() and path.stat().st_size == 0 for path in merged))
+        self.assertIn("Dry run: not copying 24 FASTQ file(s)", out.getvalue())
+
+    def test_a_dry_run_never_truncates_a_merged_file_that_already_exists(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            run, mapping = self._run_folder(root, barcodes=["barcode01"])
+            with contextlib.redirect_stdout(io.StringIO()):
+                _samples, units = PREPARE.make_fastq_tables(self._args(root, run, mapping))
+                merged = Path(units[0]["fastq1"])
+                size = merged.stat().st_size
+                PREPARE.make_fastq_tables(self._args(root, run, mapping, dry_run=True))
+            self.assertEqual(merged.stat().st_size, size)
+
+    def test_placeholders_are_not_reused_but_real_merged_files_are(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            run, mapping = self._run_folder(root, barcodes=["barcode01", "barcode02"])
+            analysis = root / "analysis"
+            analysis.mkdir()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                samples, units = PREPARE.make_fastq_tables(
+                    self._args(root, run, mapping, dry_run=True)
+                )
+                PREPARE.write_tsv(analysis / "samples.tsv", samples, ["sample"])
+                PREPARE.write_tsv(analysis / "units.tsv", units, list(units[0]))
+                self.assertFalse(
+                    PREPARE.can_reuse_existing_tables(
+                        analysis / "samples.tsv", analysis / "units.tsv", "fastq"
+                    )
+                )
+                # The next run, without --dry-run, replaces the placeholders.
+                PREPARE.make_fastq_tables(self._args(root, run, mapping))
+            self.assertTrue(
+                PREPARE.can_reuse_existing_tables(
+                    analysis / "samples.tsv", analysis / "units.tsv", "fastq"
+                )
+            )
+            self.assertEqual(
+                self._read_reads(units[0]["fastq1"]),
+                [f"@barcode01_{chunk}" for chunk in range(3)],
+            )
+
+    def test_two_barcodes_for_one_output_name_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output = Path(tmpdir) / "same.fastq.gz"
+            source = Path(tmpdir) / "a.fastq"
+            source.write_text("@r\nACGT\n+\nIIII\n")
+            with self.assertRaises(SystemExit) as raised:
+                PREPARE.merge_planned_fastqs([([source], output), ([source], output)])
+        self.assertIn("same file", str(raised.exception))
+
+    def test_a_failing_merge_inside_a_worker_is_raised_to_the_caller(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            source = root / "reads.fastq"
+            source.write_text("@r\nACGT\n+\nIIII\n")
+            blocker = root / "not_a_directory"
+            blocker.write_text("")
+            # The second output's parent is a regular file, so mkdir fails in the worker.
+            plan = [
+                ([source], root / "a.fastq.gz"),
+                ([source], blocker / "b.fastq.gz"),
+            ]
+            with self.assertRaises(OSError), contextlib.redirect_stdout(io.StringIO()):
+                PREPARE.merge_planned_fastqs(plan, jobs=2)
+            self.assertEqual(
+                sorted(path.name for path in root.glob(".*.tmp")), [],
+                "no temporary file may be left behind",
+            )
+
+
 class ReferenceRegistryTest(unittest.TestCase):
     """The registry is where a reference path is declared."""
 

@@ -82,6 +82,7 @@ filter_qv=""
 filter_len=""
 filter_binary=""
 force_inputs=false
+merge_jobs=""
 dry_run=false
 unlock=false
 
@@ -164,6 +165,8 @@ Options:
   --filter-binary PATH          Path to nanofilter binary or script.
   --cores N                     Override the profile's core count.
   --force-inputs                Recreate samples.tsv and units.tsv.
+  --merge-jobs N                Barcodes whose FASTQ files are merged in parallel (default: 4).
+                                Use 1-2 on a single spinning disk. A --dry-run copies nothing.
 
   --unlock                      Remove a stale Snakemake directory lock before/instead of running.
   --dry-run                     Build the DAG without executing jobs.
@@ -460,6 +463,12 @@ while [[ $# -gt 0 ]]; do
             force_inputs=true
             shift
             ;;
+        --merge-jobs)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            [[ "$2" =~ ^[1-9][0-9]*$ ]] || die "--merge-jobs must be a positive integer"
+            merge_jobs="$2"
+            shift 2
+            ;;
         --unlock)
             unlock=true
             shift
@@ -726,7 +735,8 @@ prepare_cmd=(
     --methylation "$methylation"
 )
 # A dry run starts no container, so it need not have them installed (D10).
-$dry_run && prepare_cmd+=(--allow-missing-containers)
+$dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
+[[ -n "$merge_jobs" ]] && prepare_cmd+=(--merge-jobs "$merge_jobs")
 [[ -n "$assay" ]] && prepare_cmd+=(--assay "$assay")
 [[ -n "$reference_build" ]] && prepare_cmd+=(--reference-build "$reference_build")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")

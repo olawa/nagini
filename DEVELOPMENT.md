@@ -404,6 +404,19 @@ Alla barcode-mappar som inte finns i mappen ger ett fel, medan mappade barcodes
 utan valda FASTQ bara ger en varning. Oanvända `unclassified` och `mixed`
 filer blir inte provinput.
 
+Sammanslagningen till `<analysis-dir>/input_fastq/` kopierar alla läsningar, vilket för en
+stor körning på en extern disk tar lång tid. Den görs per barcode och parallellt:
+`--merge-jobs N` (standard 4) styr hur många barcodes som slås ihop samtidigt. Flera
+strömmar hjälper på SSD och när läsningarna måste komprimeras; på en enda snurrande disk kan
+1–2 gå snabbare. Förloppet skrivs ut per barcode.
+
+`--dry-run` kopierar ingenting. Sammanslagna filer som inte finns skrivs som tomma
+platshållare, eftersom Snakemake kräver att indatafilerna finns för att kunna bygga sin DAG.
+Platshållarna är 0 byte, och `samples.tsv`/`units.tsv` återanvänds inte om en sammanslagen
+FASTQ saknas eller är tom: nästa körning utan `--dry-run` bygger om tabellerna och slår ihop
+på riktigt. En redan sammanslagen fil rörs aldrig av en dry-run. Två barcodes som skulle
+slås ihop till samma filnamn (samma provnamn) ger ett fel.
+
 Exempel:
 
 ```bash
