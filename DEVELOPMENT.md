@@ -325,6 +325,25 @@ Regler som håller layouten hanterbar:
 - Testerna hittar skripten via `script_path("<modulnamn>")` i `.tests/unit/nagini_paths.py`, inte
   via sin egen plats.
 
+### `common.smk` är uppdelad
+
+`workflow/rules/common.smk` är bara en lista med `include:`-rader. Koden ligger i
+`workflow/rules/common/<del>.smk`, och dokumentationssträngen i `common.smk` säger vad varje del
+innehåller. Första halvan följer ämnen (config, samples och units, referenser, routing,
+rapportinputs, outputs). Andra halvan har en del per regelfil, med namnet `<regelfil>_inputs.smk`,
+och där ligger hjälpfunktionerna som regelfilen anropar.
+
+- **Ordningen på `include:`-raderna är en del av koden.** Delarna delar ett namnrum och körs uppifrån
+  och ned, precis som när det var en fil. En del kan vid inläsning bara använda det som delarna
+  ovanför har definierat (`config`, `samples`, `units`, routingen). Funktioner kan anropa varandra
+  över delarna vid körning.
+- **Ny hjälpfunktion:** lägg den i den del som passar. Regler hör inte hemma här utan i
+  `workflow/rules/<namn>.smk`.
+- **`validate()` räknar sökvägen från filen som anropar den**, därför står det `../../schemas/...` i
+  delarna.
+- Varje del har Hydras fyra headerrader. Ett test (`test_common_parts_are_included_once_...`) kollar
+  att varje del i `common/` är inkluderad exakt en gång.
+
 Enhetstesterna körs med
 
 ```bash

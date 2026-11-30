@@ -13,10 +13,23 @@ from nagini_paths import ROOT
 
 
 
+def common_parts():
+    """The files common.smk includes, in the order it includes them."""
+
+    return re.findall(r'(?m)^include:\s*"(common/[^"]+)"', (ROOT / "workflow/rules/common.smk").read_text())
+
+
+def common_source():
+    """What common.smk holds, as source text: its parts in include order, without their headers."""
+
+    rules = ROOT / "workflow/rules"
+    return "\n\n\n".join("\n".join((rules / part).read_text().split("\n")[4:]) for part in common_parts())
+
+
 def common_section(title):
     """The helpers common.smk holds for one rule file, as source text."""
 
-    source = (ROOT / "workflow/rules/common.smk").read_text()
+    source = common_source()
     start = source.index(f"# --- {title} (")
     return source[start:source.index("\n# --- ", start + 1)]
 
@@ -175,6 +188,20 @@ class HydraStructureContractTest(unittest.TestCase):
                 self.assertFalse(stripped.startswith("def "), f"{smk_path.name} has helper def: {stripped}")
                 self.assertNotEqual(stripped, "conda:", f"{smk_path.name} has residual conda: directive")
 
+    def test_common_parts_are_included_once_and_have_the_hydra_header(self):
+        expected_header = ["__author__", "__copyright__", "__email__", "__license__"]
+        parts = common_parts()
+        self.assertTrue(parts, "common.smk includes nothing")
+        self.assertEqual(len(parts), len(set(parts)), "a part is included twice")
+        on_disk = sorted(f"common/{p.name}" for p in (ROOT / "workflow/rules/common").glob("*.smk"))
+        self.assertEqual(sorted(parts), on_disk, "common.smk and workflow/rules/common/ disagree")
+        for part in parts:
+            lines = (ROOT / "workflow/rules" / part).read_text().splitlines()
+            header_keys = [line.split("=")[0].strip() for line in lines[:4] if "=" in line]
+            self.assertEqual(header_keys, expected_header, f"{part} missing 4-line Hydra header")
+            self.assertFalse(any(line.startswith(("rule ", "checkpoint ")) for line in lines),
+                             f"{part} defines a rule; rules belong in workflow/rules/<name>.smk")
+
     def test_every_local_rule_declares_container_and_standard_logs_and_benchmarks(self):
         import re
         for smk_path in sorted((ROOT / "workflow/rules").glob("*.smk")):
@@ -206,7 +233,7 @@ class HydraStructureContractTest(unittest.TestCase):
 def common_function(name):
     """One top-level function of common.smk, as source text."""
 
-    source = (ROOT / "workflow/rules/common.smk").read_text()
+    source = common_source()
     start = source.index(f"\ndef {name}(")
     return source[start:source.index("\n\n\n", start + 1)]
 
