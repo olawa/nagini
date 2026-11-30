@@ -1,0 +1,42 @@
+[
+ {
+  "all_sites": null,
+  "ended_with": "SystemExit: BAM file not found: <TMP>/nope.bam",
+  "extra_args": [],
+  "mutations": null,
+  "run": "no_bam",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ },
+ {
+  "all_sites": null,
+  "ended_with": "SystemExit: No sites parsed from <TMP>/panel1.bed",
+  "extra_args": [],
+  "mutations": null,
+  "run": "no_sites",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ },
+ {
+  "all_sites": null,
+  "ended_with": "SystemExit: --fusion-reads-only needs --fusion-region",
+  "extra_args": ["--fusion-reads-only"],
+  "mutations": null,
+  "run": "fusion_only_without_region",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ },
+ {
+  "all_sites": null,
+  "ended_with": "ValueError: Malformed BED row <TMP>/panel3.bed:1: expected at least 7 columns",
+  "extra_args": [],
+  "mutations": null,
+  "run": "short_bed_line",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ }
+]

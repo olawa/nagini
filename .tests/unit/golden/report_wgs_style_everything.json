@@ -1,0 +1,515 @@
+[
+ {
+  "sheets": [
+   [
+    "Overview",
+    [
+     [["NAGINI NANOPORE ANALYSIS REPORT", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["SAMPLE & PIPELINE METADATA", 3], ["", 3], ["", 3], ["", 3]],
+     [["DNA Number", 7], ["DNA-1", 0], ["Sample ID (pipeline)", 7], ["example", 0]],
+     [["Sample Type", 7], ["Tumor (T)", 0], ["Reference Genome", 7], ["hg38", 0]],
+     [["Sequencing Platform", 7], ["Oxford Nanopore (ONT)", 0], ["Barcode / Demux ID", 7], ["barcode01", 0]],
+     [["Demux Pool Fraction", 7], ["1000 reads ()", 0], ["Pipeline Status", 7], ["COMPLETED", 5]],
+     [["Small Variant Caller", 7], ["ClairS-TO (ont_r10)", 0], ["Structural Variant Caller", 7], ["Sniffles2", 0]],
+     [["Variant Annotation", 7], ["VEP", 0], ["Target Region / Panel", 7], ["panel.bed", 0]],
+     [["Report Generated", 7], ["<DATE>", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["QUALITY CONTROL & SEQUENCING METRICS", 3], ["", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["Total Yield [Gb]", 7], ["Total sequenced yield", 0], ["1.5", 0], ["PASS", 5]],
+     [["Total Reads", 7], ["Total sequenced reads", 0], ["5000", 0], ["PASS", 5]],
+     [["Median Read Identity [%]", 7], ["Alignment identity, all reads", 0], ["95.1", 0], ["PASS", 5]],
+     [["Read Length N50 [bp]", 7], ["N50 read length", 0], ["4000", 0], ["PASS", 5]],
+     [["Median Read Length [bp]", 7], ["Median read length", 0], ["900", 0], ["PASS", 5]],
+     [["Mean Target Coverage", 7], ["Mean depth in target BED", 0], ["31.0", 0], ["PASS", 5]],
+     [["Target Fold Enrichment", 7], ["Target / WGS coverage ratio", 0], ["5.1x", 0], ["PASS", 5]],
+     [["Target Breadth (>=20x)", 7], ["% target bases >= 20x depth", 0], ["93.0%", 0], ["PASS", 5]],
+     [["Target Breadth (>=30x)", 7], ["% target bases >= 30x depth", 0], ["88.0%", 0], ["PASS", 5]],
+     [["Mean WGS Coverage", 7], ["Mean whole-genome depth", 0], ["6.1", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["ON-TARGET READ STATISTICS", 3], ["Reads overlapping the design +/-25 kb", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["On-Target Median identity", 7], ["Identity of reads in the design", 0], ["97.5", 0], ["INFO", 0]],
+     [["On-Target Reads", 7], ["Reads overlapping the design", 0], ["1234", 0], ["INFO", 0]],
+     [["On-Target Read Length N50 [bp]", 7], ["N50 of reads in the design", 0], ["900", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["VARIANT CALLING SUMMARY", 3], ["", 3], ["COUNT", 3], ["FLAG / ACTION", 3]],
+     [["Total Small Variants", 7], ["SNVs and short indels", 0], [40, 0], ["PASS", 5]],
+     [["PASS Small Variants", 7], ["High-confidence calls", 0], [30, 0], ["PASS", 5]],
+     [["ClinVar Pathogenic Variants", 7], ["Pathogenic / Likely Pathogenic", 0], [20, 0], ["ACTION REQUIRED", 4]],
+     [["High Impact Variants", 7], ["Stop gained / frameshift / splice", 0], [14, 0], ["REVIEW", 6]],
+     [["Total Copy Number Alterations", 7], ["Genome-wide CNV segments (Rindels)", 0], [30, 0], ["CNV DETECTED", 6]],
+     [["Target-Overlapping CNVs", 7], ["CNVs overlapping design BED", 0], [6, 0], ["REVIEW", 6]],
+     [["Structural Variants (Intra-chrom)", 7], ["DEL / DUP / INS / INV, all callers", 0], [40, 0], ["INFO", 0]],
+     [["Target-Overlapping SVs", 7], ["SVs overlapping panel genes", 0], [20, 0], ["REVIEW", 6]],
+     [["Translocations / Breakends", 7], ["Inter-chromosomal rearrangements", 0], [52, 0], ["TRANSLOCATION DETECTED", 8]],
+     [["Low-Coverage Regions (<20x)", 7], ["Target regions below 20x depth", 0], [8, 0], ["ACTION REQUIRED", 4]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["PATHOGENIC & LIKELY PATHOGENIC VARIANTS (CLINVAR)", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4]],
+     [["Gene", 1], ["Chr", 1], ["Position", 1], ["Change", 1], ["VAF", 1], ["Consequence", 1], ["ClinVar Significance", 1]],
+     [["G0", 0], ["chr1", 0], [100, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G6", 0], ["chr1", 0], [142, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G12", 0], ["chr1", 0], [184, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G18", 0], ["chr1", 0], [226, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G24", 0], ["chr1", 0], [268, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G30", 0], ["chr1", 0], [310, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G36", 0], ["chr1", 0], [352, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G2", 0], ["chr9", 0], [114, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G8", 0], ["chr9", 0], [156, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G14", 0], ["chr9", 0], [198, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G20", 0], ["chr9", 0], [240, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G26", 0], ["chr9", 0], [282, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G32", 0], ["chr9", 0], [324, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G38", 0], ["chr9", 0], [366, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G4", 0], ["chrY", 0], [128, 0], ["A>T", 0], ["0.500", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["... 5 further variant(s) on the SNVs and indels sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["COPY NUMBER ALTERATIONS (RINDELS)", 6], ["", 6], ["", 6], ["", 6], ["", 6], ["", 6], ["", 6]],
+     [["Chr", 1], ["Start", 1], ["End", 1], ["Length [kb]", 1], ["Copy Number", 1], ["Type", 1], ["Cytoband", 1]],
+     [["chr1", 0], ["1000", 0], ["5000", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1002", 0], ["5002", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr5", 0], ["1004", 0], ["5004", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1005", 0], ["5005", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr2", 0], ["1006", 0], ["5006", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr4", 0], ["1008", 0], ["5008", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr5", 0], ["1009", 0], ["5009", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr1", 0], ["1010", 0], ["5010", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr3", 0], ["1012", 0], ["5012", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr5", 0], ["1014", 0], ["5014", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr2", 0], ["1016", 0], ["5016", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr4", 0], ["1018", 0], ["5018", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr1", 0], ["1020", 0], ["5020", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1022", 0], ["5022", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr5", 0], ["1024", 0], ["5024", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1025", 0], ["5025", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr2", 0], ["1026", 0], ["5026", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr4", 0], ["1028", 0], ["5028", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1030", 0], ["5030", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr3", 0], ["1032", 0], ["5032", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr4", 0], ["1033", 0], ["5033", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr5", 0], ["1034", 0], ["5034", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr2", 0], ["1036", 0], ["5036", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1037", 0], ["5037", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr4", 0], ["1038", 0], ["5038", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["... 5 further segment(s) on the CNVs sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["TRANSLOCATIONS & REARRANGEMENTS", 8], ["", 8], ["", 8], ["", 8], ["", 8], ["", 8], ["", 8]],
+     [["Sample", 1], ["Type", 1], ["Chr1", 1], ["Pos1", 1], ["Chr2", 1], ["Pos2", 1], ["Notation", 1], ["Genes", 1]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["40", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE0", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["43", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE3", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["46", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE6", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["49", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE9", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["52", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE12", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["55", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE15", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["58", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE18", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["61", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE21", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["64", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE24", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["40", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE0", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["43", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE3", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["46", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE6", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["49", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE9", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["52", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE12", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["55", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE15", 0]],
+     [["... 37 further breakend(s) on the Translocations sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["LOW-COVERAGE TARGET REGIONS (<20x)", 6], ["", 6], ["", 6], ["", 6]],
+     [["Region / Target", 1], ["Mean Depth", 1], ["Status", 1], ["Description", 1]],
+     [["chr1", 0], ["6.7x", 4], ["SEVERELY LOW (<10x)", 4], ["Target depth below 20x threshold", 0]],
+     [["chr2", 0], ["8.4x", 4], ["SEVERELY LOW (<10x)", 4], ["Target depth below 20x threshold", 0]],
+     [["chr3", 0], ["10.1x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr4", 0], ["11.8x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr5", 0], ["13.5x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr6", 0], ["15.2x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr7", 0], ["16.9x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr8", 0], ["18.6x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]]
+    ],
+    "layout"
+   ],
+   [
+    "Ideogram",
+    {
+     "image_info": {
+      "cell": "A6",
+      "path": "<TMP>/ideo.png",
+      "x_scale": 0.45,
+      "y_scale": 0.45
+     },
+     "rows": [
+      [["WHOLE-GENOME IDEOGRAM", 2], ["", 2], ["", 2], ["", 2]],
+      [["Sample", 7], ["example", 0], ["Reference Genome", 7], ["hg38", 0]],
+      [["Source", 7], ["Rindels read-count density and BAF", 0], ["", 0], ["", 0]],
+      [["", 0], ["", 0], ["", 0], ["", 0]]
+     ]
+    },
+    "layout"
+   ],
+   [
+    "SNVs and indels",
+    [["Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality", "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact", "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance", "ClinVar_Disease", "ClinVar_Review"], ["ClairS-TO", "chr1", 100, "A", "T", "LowQ", "60", "0.100", "20", "10,1", "G0", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs0", "", "Pathogenic", "Dis0", "crit"], ["ClairS-TO", "chr1", 142, "A", "T", "PASS", "60", "0.700", "26", "10,7", "G6", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs6", "", "Pathogenic", "Dis6", "crit"], ["ClairS-TO", "chr1", 184, "A", "T", "LowQ", "60", "0.400", "32", "10,13", "G12", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs12", "", "Pathogenic", "Dis12", "crit"], ["ClairS-TO", "chr1", 226, "A", "T", "PASS", "60", "0.100", "38", "10,19", "G18", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs18", "", "Pathogenic", "Dis18", "crit"], ["ClairS-TO", "chr1", 268, "A", "T", "LowQ", "60", "0.700", "44", "10,25", "G24", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs24", "", "Pathogenic", "Dis24", "crit"], ["ClairS-TO", "chr1", 310, "A", "T", "PASS", "60", "0.400", "50", "10,31", "G30", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs30", "", "Pathogenic", "Dis30", "crit"], ["ClairS-TO", "chr1", 352, "A", "T", "LowQ", "60", "0.100", "56", "10,37", "G36", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs36", "", "Pathogenic", "Dis36", "crit"], ["ClairS-TO", "chr9", 114, "A", "T", "PASS", "60", "0.300", "22", "10,3", "G2", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs2", "", "Pathogenic", "Dis2", "crit"], ["ClairS-TO", "chr9", 156, "A", "T", "LowQ", "60", "0.900", "28", "10,9", "G8", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs8", "", "Pathogenic", "Dis8", "crit"], ["ClairS-TO", "chr9", 198, "A", "T", "PASS", "60", "0.600", "34", "10,15", "G14", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs14", "", "Pathogenic", "Dis14", "crit"], ["ClairS-TO", "chr9", 240, "A", "T", "LowQ", "60", "0.300", "40", "10,21", "G20", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs20", "", "Pathogenic", "Dis20", "crit"], ["ClairS-TO", "chr9", 282, "A", "T", "PASS", "60", "0.900", "46", "10,27", "G26", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs26", "", "Pathogenic", "Dis26", "crit"], ["ClairS-TO", "chr9", 324, "A", "T", "LowQ", "60", "0.600", "52", "10,33", "G32", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs32", "", "Pathogenic", "Dis32", "crit"], ["ClairS-TO", "chr9", 366, "A", "T", "PASS", "60", "0.300", "58", "10,39", "G38", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs38", "", "Pathogenic", "Dis38", "crit"], ["ClairS-TO", "chr10", 135, "A", "T", "PASS", "60", "0.600", "25", "10,6", "G5", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs5", "", "Benign", "Dis5", "crit"], ["ClairS-TO", "chr10", 177, "A", "T", "PASS", "60", "0.300", "31", "10,12", "G11", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs11", "", "Benign", "Dis11", "crit"], ["ClairS-TO", "chr10", 219, "A", "T", "PASS", "60", "0.900", "37", "10,18", "G17", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs17", "", "Benign", "Dis17", "crit"], ["ClairS-TO", "chr10", 261, "A", "T", "PASS", "60", "0.600", "43", "10,24", "G23", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs23", "", "Benign", "Dis23", "crit"], ["ClairS-TO", "chr10", 303, "A", "T", "PASS", "60", "0.300", "49", "10,30", "G29", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs29", "", "Benign", "Dis29", "crit"], ["ClairS-TO", "chr10", 345, "A", "T", "PASS", "60", "0.900", "55", "10,36", "G35", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs35", "", "Benign", "Dis35", "crit"], ["ClairS-TO", "chrX", 107, "A", "T", "PASS", "60", "0.200", "21", "10,2", "G1", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs1", "", "Benign", "Dis1", "crit"], ["ClairS-TO", "chrX", 149, "A", "T", "PASS", "60", "0.800", "27", "10,8", "G7", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs7", "", "Benign", "Dis7", "crit"], ["ClairS-TO", "chrX", 191, "A", "T", "PASS", "60", "0.500", "33", "10,14", "G13", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs13", "", "Benign", "Dis13", "crit"], ["ClairS-TO", "chrX", 233, "A", "T", "PASS", "60", "0.200", "39", "10,20", "G19", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs19", "", "Benign", "Dis19", "crit"], ["ClairS-TO", "chrX", 275, "A", "T", "PASS", "60", "0.800", "45", "10,26", "G25", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs25", "", "Benign", "Dis25", "crit"], ["ClairS-TO", "chrX", 317, "A", "T", "PASS", "60", "0.500", "51", "10,32", "G31", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs31", "", "Benign", "Dis31", "crit"], ["ClairS-TO", "chrX", 359, "A", "T", "PASS", "60", "0.200", "57", "10,38", "G37", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs37", "", "Benign", "Dis37", "crit"], ["ClairS-TO", "chrY", 128, "A", "T", "LowQ", "60", "0.500", "24", "10,5", "G4", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs4", "", "Pathogenic", "Dis4", "crit"], ["ClairS-TO", "chrY", 170, "A", "T", "PASS", "60", "0.200", "30", "10,11", "G10", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs10", "", "Pathogenic", "Dis10", "crit"], ["ClairS-TO", "chrY", 212, "A", "T", "LowQ", "60", "0.800", "36", "10,17", "G16", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs16", "", "Pathogenic", "Dis16", "crit"], ["ClairS-TO", "chrY", 254, "A", "T", "PASS", "60", "0.500", "42", "10,23", "G22", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs22", "", "Pathogenic", "Dis22", "crit"], ["ClairS-TO", "chrY", 296, "A", "T", "LowQ", "60", "0.200", "48", "10,29", "G28", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs28", "", "Pathogenic", "Dis28", "crit"], ["ClairS-TO", "chrY", 338, "A", "T", "PASS", "60", "0.800", "54", "10,35", "G34", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs34", "", "Pathogenic", "Dis34", "crit"], ["ClairS-TO", "chrM", 121, "A", "T", "PASS", "60", "0.400", "23", "10,4", "G3", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs3", "", "Benign", "Dis3", "crit"], ["ClairS-TO", "chrM", 163, "A", "T", "PASS", "60", "0.100", "29", "10,10", "G9", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs9", "", "Benign", "Dis9", "crit"], ["ClairS-TO", "chrM", 205, "A", "T", "PASS", "60", "0.700", "35", "10,16", "G15", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs15", "", "Benign", "Dis15", "crit"], ["ClairS-TO", "chrM", 247, "A", "T", "PASS", "60", "0.400", "41", "10,22", "G21", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs21", "", "Benign", "Dis21", "crit"], ["ClairS-TO", "chrM", 289, "A", "T", "PASS", "60", "0.100", "47", "10,28", "G27", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs27", "", "Benign", "Dis27", "crit"], ["ClairS-TO", "chrM", 331, "A", "T", "PASS", "60", "0.700", "53", "10,34", "G33", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs33", "", "Benign", "Dis33", "crit"], ["ClairS-TO", "chrM", 373, "A", "T", "PASS", "60", "0.400", "59", "10,40", "G39", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs39", "", "Benign", "Dis39", "crit"]]
+   ],
+   [
+    "CNVs",
+    [["chrom", "start", "end", "length_kb", "copy_number", "state", "event_type", "log2_ratio", "cytoband", "is_target_region", "target_genes"], ["chr1", "1000", "5000", "4.0", "1", "LOSS", "LOSS", "0.0", "p1", "True", "G"], ["chr2", "1001", "5001", "4.0", "2", "GAIN", "GAIN", "0.1", "p1", "False", "G"], ["chr3", "1002", "5002", "4.0", "3", "GAIN", "AMPLIFICATION", "0.2", "p1", "False", "G"], ["chr4", "1003", "5003", "4.0", "4", "LOSS", "DIPLOID", "0.3", "p1", "False", "G"], ["chr5", "1004", "5004", "4.0", "1", "GAIN", "LOSS", "0.4", "p1", "False", "G"], ["chr1", "1005", "5005", "4.0", "2", "GAIN", "GAIN", "0.5", "p1", "True", "G"], ["chr2", "1006", "5006", "4.0", "3", "LOSS", "AMPLIFICATION", "0.6", "p1", "False", "G"], ["chr3", "1007", "5007", "4.0", "4", "GAIN", "DIPLOID", "0.7", "p1", "False", "G"], ["chr4", "1008", "5008", "4.0", "1", "GAIN", "LOSS", "0.8", "p1", "False", "G"], ["chr5", "1009", "5009", "4.0", "2", "LOSS", "GAIN", "0.9", "p1", "False", "G"], ["chr1", "1010", "5010", "4.0", "3", "GAIN", "AMPLIFICATION", "0.10", "p1", "True", "G"], ["chr2", "1011", "5011", "4.0", "4", "GAIN", "DIPLOID", "0.11", "p1", "False", "G"], ["chr3", "1012", "5012", "4.0", "1", "LOSS", "LOSS", "0.12", "p1", "False", "G"], ["chr4", "1013", "5013", "4.0", "2", "GAIN", "GAIN", "0.13", "p1", "False", "G"], ["chr5", "1014", "5014", "4.0", "3", "GAIN", "AMPLIFICATION", "0.14", "p1", "False", "G"], ["chr1", "1015", "5015", "4.0", "4", "LOSS", "DIPLOID", "0.15", "p1", "True", "G"], ["chr2", "1016", "5016", "4.0", "1", "GAIN", "LOSS", "0.16", "p1", "False", "G"], ["chr3", "1017", "5017", "4.0", "2", "GAIN", "GAIN", "0.17", "p1", "False", "G"], ["chr4", "1018", "5018", "4.0", "3", "LOSS", "AMPLIFICATION", "0.18", "p1", "False", "G"], ["chr5", "1019", "5019", "4.0", "4", "GAIN", "DIPLOID", "0.19", "p1", "False", "G"], ["chr1", "1020", "5020", "4.0", "1", "GAIN", "LOSS", "0.20", "p1", "True", "G"], ["chr2", "1021", "5021", "4.0", "2", "LOSS", "GAIN", "0.21", "p1", "False", "G"], ["chr3", "1022", "5022", "4.0", "3", "GAIN", "AMPLIFICATION", "0.22", "p1", "False", "G"], ["chr4", "1023", "5023", "4.0", "4", "GAIN", "DIPLOID", "0.23", "p1", "False", "G"], ["chr5", "1024", "5024", "4.0", "1", "LOSS", "LOSS", "0.24", "p1", "False", "G"], ["chr1", "1025", "5025", "4.0", "2", "GAIN", "GAIN", "0.25", "p1", "True", "G"], ["chr2", "1026", "5026", "4.0", "3", "GAIN", "AMPLIFICATION", "0.26", "p1", "False", "G"], ["chr3", "1027", "5027", "4.0", "4", "LOSS", "DIPLOID", "0.27", "p1", "False", "G"], ["chr4", "1028", "5028", "4.0", "1", "GAIN", "LOSS", "0.28", "p1", "False", "G"], ["chr5", "1029", "5029", "4.0", "2", "GAIN", "GAIN", "0.29", "p1", "False", "G"], ["chr1", "1030", "5030", "4.0", "3", "LOSS", "AMPLIFICATION", "0.30", "p1", "True", "G"], ["chr2", "1031", "5031", "4.0", "4", "GAIN", "DIPLOID", "0.31", "p1", "False", "G"], ["chr3", "1032", "5032", "4.0", "1", "GAIN", "LOSS", "0.32", "p1", "False", "G"], ["chr4", "1033", "5033", "4.0", "2", "LOSS", "GAIN", "0.33", "p1", "False", "G"], ["chr5", "1034", "5034", "4.0", "3", "GAIN", "AMPLIFICATION", "0.34", "p1", "False", "G"], ["chr1", "1035", "5035", "4.0", "4", "GAIN", "DIPLOID", "0.35", "p1", "True", "G"], ["chr2", "1036", "5036", "4.0", "1", "LOSS", "LOSS", "0.36", "p1", "False", "G"], ["chr3", "1037", "5037", "4.0", "2", "GAIN", "GAIN", "0.37", "p1", "False", "G"], ["chr4", "1038", "5038", "4.0", "3", "GAIN", "AMPLIFICATION", "0.38", "p1", "False", "G"], ["chr5", "1039", "5039", "4.0", "4", "LOSS", "DIPLOID", "0.39", "p1", "False", "G"]]
+   ],
+   [
+    "SVs",
+    [["caller", "sample", "type", "svtype", "chrom", "pos", "end", "chrom2", "translocation", "genes", "Start_Band", "End_Band", "Cytogenetic_Notation"], ["Sniffles2", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""]]
+   ],
+   [
+    "Translocations",
+    [["caller", "sample", "type", "svtype", "chrom", "pos", "end", "chrom2", "translocation", "genes", "Start_Band", "End_Band", "Cytogenetic_Notation"], ["Sniffles2", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "GENE0", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "41", "41", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "42", "42", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "43", "43", "chr2", "True", "GENE3", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "44", "44", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "45", "45", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "46", "46", "chr2", "True", "GENE6", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "47", "47", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "48", "48", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "49", "49", "chr2", "True", "GENE9", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "50", "50", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "51", "51", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "52", "52", "chr2", "True", "GENE12", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "53", "53", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "54", "54", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "55", "55", "chr2", "True", "GENE15", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "56", "56", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "57", "57", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "58", "58", "chr2", "True", "GENE18", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "59", "59", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "60", "60", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "61", "61", "chr2", "True", "GENE21", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "62", "62", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "63", "63", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "64", "64", "chr2", "True", "GENE24", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2-mosaic", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Rindels", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "GENE0", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "41", "41", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "42", "42", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "43", "43", "chr2", "True", "GENE3", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "44", "44", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "45", "45", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "46", "46", "chr2", "True", "GENE6", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "47", "47", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "48", "48", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "49", "49", "chr2", "True", "GENE9", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "50", "50", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "51", "51", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "52", "52", "chr2", "True", "GENE12", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "53", "53", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "54", "54", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "55", "55", "chr2", "True", "GENE15", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "56", "56", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "57", "57", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "58", "58", "chr2", "True", "GENE18", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "59", "59", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "60", "60", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "61", "61", "chr2", "True", "GENE21", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "62", "62", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "63", "63", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "64", "64", "chr2", "True", "GENE24", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"]]
+   ],
+   [
+    "WGS coverage",
+    [["chrom", "length", "bases", "mean"], ["chr1", "100", "100", "6.1"], ["total", "100", "100", "6.1"]]
+   ],
+   [
+    "Target coverage",
+    [["chrom", "length", "bases", "mean"], ["total", "1000", "1000", "35.2"], ["total_region", "500", "500", "31.0"], ["chr1_region", "50", "50", "6.7"], ["chr2_region", "50", "50", "8.4"], ["chr3_region", "50", "50", "10.1"], ["chr4_region", "50", "50", "11.8"], ["chr5_region", "50", "50", "13.5"], ["chr6_region", "50", "50", "15.2"], ["chr7_region", "50", "50", "16.9"], ["chr8_region", "50", "50", "18.6"], ["chr9_region", "50", "50", "20.299999999999997"], ["chr10_region", "50", "50", "22.0"], ["chr11_region", "50", "50", "23.7"], ["chr12_region", "50", "50", "25.4"], ["chr13_region", "50", "50", "27.099999999999998"], ["chr14_region", "50", "50", "28.8"], ["chr15_region", "50", "50", "30.5"], ["chr16_region", "50", "50", "32.2"], ["chr17_region", "50", "50", "33.9"], ["chr18_region", "50", "50", "35.599999999999994"], ["chr19_region", "50", "50", "37.3"], ["chr20_region", "50", "50", "39.0"], ["chr21_region", "50", "50", "40.699999999999996"], ["chr22_region", "0", "0", "42.4"]]
+   ],
+   [
+    "Cramino QC",
+    [["Metric", "Value"], ["Number of alignments", "5000"], ["Yield [Gb]", "1.5"], ["Median identity", "95.1"], ["Read length N50", "4000"], ["Median read length", "900"]]
+   ]
+  ],
+  "workbook": "tumor.xlsx"
+ },
+ {
+  "sheets": [
+   [
+    "Overview",
+    [
+     [["NAGINI NANOPORE ANALYSIS REPORT", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["SAMPLE & PIPELINE METADATA", 3], ["", 3], ["", 3], ["", 3]],
+     [["DNA Number", 7], ["DNA-1", 0], ["Sample ID (pipeline)", 7], ["example", 0]],
+     [["Sample Type", 7], ["Normal (N)", 0], ["Reference Genome", 7], ["hg38", 0]],
+     [["Sequencing Platform", 7], ["Oxford Nanopore (ONT)", 0], ["Barcode / Demux ID", 7], ["barcode01", 0]],
+     [["Demux Pool Fraction", 7], ["1000 reads ()", 0], ["Pipeline Status", 7], ["COMPLETED", 5]],
+     [["Small Variant Caller", 7], ["ClairS-TO", 0], ["Structural Variant Caller", 7], ["Sniffles2", 0]],
+     [["Variant Annotation", 7], ["VEP", 0], ["Target Region / Panel", 7], ["panel.bed", 0]],
+     [["Report Generated", 7], ["<DATE>", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["QUALITY CONTROL & SEQUENCING METRICS", 3], ["", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["Total Yield [Gb]", 7], ["Total sequenced yield", 0], ["1.5", 0], ["PASS", 5]],
+     [["Total Reads", 7], ["Total sequenced reads", 0], ["5000", 0], ["PASS", 5]],
+     [["Median Read Identity [%]", 7], ["Alignment identity, all reads", 0], ["95.1", 0], ["PASS", 5]],
+     [["Read Length N50 [bp]", 7], ["N50 read length", 0], ["4000", 0], ["PASS", 5]],
+     [["Median Read Length [bp]", 7], ["Median read length", 0], ["900", 0], ["PASS", 5]],
+     [["Mean Target Coverage", 7], ["Mean depth in target BED", 0], ["31.0", 0], ["PASS", 5]],
+     [["Target Fold Enrichment", 7], ["Target / WGS coverage ratio", 0], ["5.1x", 0], ["PASS", 5]],
+     [["Target Breadth (>=20x)", 7], ["% target bases >= 20x depth", 0], ["93.0%", 0], ["PASS", 5]],
+     [["Target Breadth (>=30x)", 7], ["% target bases >= 30x depth", 0], ["88.0%", 0], ["PASS", 5]],
+     [["Mean WGS Coverage", 7], ["Mean whole-genome depth", 0], ["6.1", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["ON-TARGET READ STATISTICS", 3], ["Reads overlapping the design +/-25 kb", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["On-Target Median identity", 7], ["Identity of reads in the design", 0], ["97.5", 0], ["INFO", 0]],
+     [["On-Target Reads", 7], ["Reads overlapping the design", 0], ["1234", 0], ["INFO", 0]],
+     [["On-Target Read Length N50 [bp]", 7], ["N50 of reads in the design", 0], ["900", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["VARIANT CALLING SUMMARY", 3], ["", 3], ["COUNT", 3], ["FLAG / ACTION", 3]],
+     [["Total Small Variants", 7], ["SNVs and short indels", 0], [40, 0], ["PASS", 5]],
+     [["PASS Small Variants", 7], ["High-confidence calls", 0], [30, 0], ["PASS", 5]],
+     [["ClinVar Pathogenic Variants", 7], ["Pathogenic / Likely Pathogenic", 0], [20, 0], ["ACTION REQUIRED", 4]],
+     [["High Impact Variants", 7], ["Stop gained / frameshift / splice", 0], [14, 0], ["REVIEW", 6]],
+     [["Total Copy Number Alterations", 7], ["Genome-wide CNV segments (Rindels)", 0], [30, 0], ["CNV DETECTED", 6]],
+     [["Target-Overlapping CNVs", 7], ["CNVs overlapping design BED", 0], [6, 0], ["REVIEW", 6]],
+     [["Structural Variants (Intra-chrom)", 7], ["DEL / DUP / INS / INV, all callers", 0], [40, 0], ["INFO", 0]],
+     [["Target-Overlapping SVs", 7], ["SVs overlapping panel genes", 0], [20, 0], ["REVIEW", 6]],
+     [["Translocations / Breakends", 7], ["Inter-chromosomal rearrangements", 0], [52, 0], ["TRANSLOCATION DETECTED", 8]],
+     [["Low-Coverage Regions (<20x)", 7], ["Target regions below 20x depth", 0], [8, 0], ["ACTION REQUIRED", 4]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["PATHOGENIC & LIKELY PATHOGENIC VARIANTS (CLINVAR)", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4]],
+     [["Gene", 1], ["Chr", 1], ["Position", 1], ["Change", 1], ["VAF", 1], ["Consequence", 1], ["ClinVar Significance", 1]],
+     [["G0", 0], ["chr1", 0], [100, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G6", 0], ["chr1", 0], [142, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G12", 0], ["chr1", 0], [184, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G18", 0], ["chr1", 0], [226, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G24", 0], ["chr1", 0], [268, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G30", 0], ["chr1", 0], [310, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G36", 0], ["chr1", 0], [352, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G2", 0], ["chr9", 0], [114, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G8", 0], ["chr9", 0], [156, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G14", 0], ["chr9", 0], [198, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G20", 0], ["chr9", 0], [240, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G26", 0], ["chr9", 0], [282, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G32", 0], ["chr9", 0], [324, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G38", 0], ["chr9", 0], [366, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G4", 0], ["chrY", 0], [128, 0], ["A>T", 0], ["0.500", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["... 5 further variant(s) on the SNVs and indels sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["COPY NUMBER ALTERATIONS (RINDELS)", 6], ["", 6], ["", 6], ["", 6], ["", 6], ["", 6], ["", 6]],
+     [["Chr", 1], ["Start", 1], ["End", 1], ["Length [kb]", 1], ["Copy Number", 1], ["Type", 1], ["Cytoband", 1]],
+     [["chr1", 0], ["1000", 0], ["5000", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1002", 0], ["5002", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr5", 0], ["1004", 0], ["5004", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1005", 0], ["5005", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr2", 0], ["1006", 0], ["5006", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr4", 0], ["1008", 0], ["5008", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr5", 0], ["1009", 0], ["5009", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr1", 0], ["1010", 0], ["5010", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr3", 0], ["1012", 0], ["5012", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr5", 0], ["1014", 0], ["5014", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr2", 0], ["1016", 0], ["5016", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr4", 0], ["1018", 0], ["5018", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr1", 0], ["1020", 0], ["5020", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1022", 0], ["5022", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr5", 0], ["1024", 0], ["5024", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1025", 0], ["5025", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr2", 0], ["1026", 0], ["5026", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr4", 0], ["1028", 0], ["5028", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr1", 0], ["1030", 0], ["5030", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr3", 0], ["1032", 0], ["5032", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr4", 0], ["1033", 0], ["5033", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr5", 0], ["1034", 0], ["5034", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["chr2", 0], ["1036", 0], ["5036", 0], ["4.0", 0], ["1", 4], ["LOSS", 4], ["p1", 0]],
+     [["chr3", 0], ["1037", 0], ["5037", 0], ["4.0", 0], ["2", 6], ["GAIN", 6], ["p1", 0]],
+     [["chr4", 0], ["1038", 0], ["5038", 0], ["4.0", 0], ["3", 6], ["AMPLIFICATION", 6], ["p1", 0]],
+     [["... 5 further segment(s) on the CNVs sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["TRANSLOCATIONS & REARRANGEMENTS", 8], ["", 8], ["", 8], ["", 8], ["", 8], ["", 8], ["", 8]],
+     [["Sample", 1], ["Type", 1], ["Chr1", 1], ["Pos1", 1], ["Chr2", 1], ["Pos2", 1], ["Notation", 1], ["Genes", 1]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["40", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE0", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["43", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE3", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["46", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE6", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["49", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE9", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["52", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE12", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["55", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE15", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["58", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE18", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["61", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE21", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["64", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE24", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["40", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE0", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["43", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE3", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["46", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE6", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["49", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE9", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["52", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE12", 0]],
+     [["example", 0], ["BND", 0], ["chr1", 0], ["55", 0], ["chr2", 0], ["", 0], ["t(1;2)(p36.33;p25.3)", 8], ["GENE15", 0]],
+     [["... 37 further breakend(s) on the Translocations sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["LOW-COVERAGE TARGET REGIONS (<20x)", 6], ["", 6], ["", 6], ["", 6]],
+     [["Region / Target", 1], ["Mean Depth", 1], ["Status", 1], ["Description", 1]],
+     [["chr1", 0], ["6.7x", 4], ["SEVERELY LOW (<10x)", 4], ["Target depth below 20x threshold", 0]],
+     [["chr2", 0], ["8.4x", 4], ["SEVERELY LOW (<10x)", 4], ["Target depth below 20x threshold", 0]],
+     [["chr3", 0], ["10.1x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr4", 0], ["11.8x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr5", 0], ["13.5x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr6", 0], ["15.2x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr7", 0], ["16.9x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]],
+     [["chr8", 0], ["18.6x", 6], ["SUBOPTIMAL (<20x)", 6], ["Target depth below 20x threshold", 0]]
+    ],
+    "layout"
+   ],
+   [
+    "Ideogram",
+    {
+     "image_info": {
+      "cell": "A6",
+      "path": "<TMP>/ideo.png",
+      "x_scale": 0.45,
+      "y_scale": 0.45
+     },
+     "rows": [
+      [["WHOLE-GENOME IDEOGRAM", 2], ["", 2], ["", 2], ["", 2]],
+      [["Sample", 7], ["example", 0], ["Reference Genome", 7], ["hg38", 0]],
+      [["Source", 7], ["Rindels read-count density and BAF", 0], ["", 0], ["", 0]],
+      [["", 0], ["", 0], ["", 0], ["", 0]]
+     ]
+    },
+    "layout"
+   ],
+   [
+    "SNVs and indels",
+    [["Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality", "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact", "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance", "ClinVar_Disease", "ClinVar_Review"], ["ClairS-TO", "chr1", 100, "A", "T", "LowQ", "60", "0.100", "20", "10,1", "G0", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs0", "", "Pathogenic", "Dis0", "crit"], ["ClairS-TO", "chr1", 142, "A", "T", "PASS", "60", "0.700", "26", "10,7", "G6", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs6", "", "Pathogenic", "Dis6", "crit"], ["ClairS-TO", "chr1", 184, "A", "T", "LowQ", "60", "0.400", "32", "10,13", "G12", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs12", "", "Pathogenic", "Dis12", "crit"], ["ClairS-TO", "chr1", 226, "A", "T", "PASS", "60", "0.100", "38", "10,19", "G18", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs18", "", "Pathogenic", "Dis18", "crit"], ["ClairS-TO", "chr1", 268, "A", "T", "LowQ", "60", "0.700", "44", "10,25", "G24", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs24", "", "Pathogenic", "Dis24", "crit"], ["ClairS-TO", "chr1", 310, "A", "T", "PASS", "60", "0.400", "50", "10,31", "G30", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs30", "", "Pathogenic", "Dis30", "crit"], ["ClairS-TO", "chr1", 352, "A", "T", "LowQ", "60", "0.100", "56", "10,37", "G36", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs36", "", "Pathogenic", "Dis36", "crit"], ["ClairS-TO", "chr9", 114, "A", "T", "PASS", "60", "0.300", "22", "10,3", "G2", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs2", "", "Pathogenic", "Dis2", "crit"], ["ClairS-TO", "chr9", 156, "A", "T", "LowQ", "60", "0.900", "28", "10,9", "G8", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs8", "", "Pathogenic", "Dis8", "crit"], ["ClairS-TO", "chr9", 198, "A", "T", "PASS", "60", "0.600", "34", "10,15", "G14", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs14", "", "Pathogenic", "Dis14", "crit"], ["ClairS-TO", "chr9", 240, "A", "T", "LowQ", "60", "0.300", "40", "10,21", "G20", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs20", "", "Pathogenic", "Dis20", "crit"], ["ClairS-TO", "chr9", 282, "A", "T", "PASS", "60", "0.900", "46", "10,27", "G26", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs26", "", "Pathogenic", "Dis26", "crit"], ["ClairS-TO", "chr9", 324, "A", "T", "LowQ", "60", "0.600", "52", "10,33", "G32", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs32", "", "Pathogenic", "Dis32", "crit"], ["ClairS-TO", "chr9", 366, "A", "T", "PASS", "60", "0.300", "58", "10,39", "G38", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs38", "", "Pathogenic", "Dis38", "crit"], ["ClairS-TO", "chr10", 135, "A", "T", "PASS", "60", "0.600", "25", "10,6", "G5", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs5", "", "Benign", "Dis5", "crit"], ["ClairS-TO", "chr10", 177, "A", "T", "PASS", "60", "0.300", "31", "10,12", "G11", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs11", "", "Benign", "Dis11", "crit"], ["ClairS-TO", "chr10", 219, "A", "T", "PASS", "60", "0.900", "37", "10,18", "G17", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs17", "", "Benign", "Dis17", "crit"], ["ClairS-TO", "chr10", 261, "A", "T", "PASS", "60", "0.600", "43", "10,24", "G23", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs23", "", "Benign", "Dis23", "crit"], ["ClairS-TO", "chr10", 303, "A", "T", "PASS", "60", "0.300", "49", "10,30", "G29", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs29", "", "Benign", "Dis29", "crit"], ["ClairS-TO", "chr10", 345, "A", "T", "PASS", "60", "0.900", "55", "10,36", "G35", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs35", "", "Benign", "Dis35", "crit"], ["ClairS-TO", "chrX", 107, "A", "T", "PASS", "60", "0.200", "21", "10,2", "G1", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs1", "", "Benign", "Dis1", "crit"], ["ClairS-TO", "chrX", 149, "A", "T", "PASS", "60", "0.800", "27", "10,8", "G7", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs7", "", "Benign", "Dis7", "crit"], ["ClairS-TO", "chrX", 191, "A", "T", "PASS", "60", "0.500", "33", "10,14", "G13", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs13", "", "Benign", "Dis13", "crit"], ["ClairS-TO", "chrX", 233, "A", "T", "PASS", "60", "0.200", "39", "10,20", "G19", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs19", "", "Benign", "Dis19", "crit"], ["ClairS-TO", "chrX", 275, "A", "T", "PASS", "60", "0.800", "45", "10,26", "G25", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs25", "", "Benign", "Dis25", "crit"], ["ClairS-TO", "chrX", 317, "A", "T", "PASS", "60", "0.500", "51", "10,32", "G31", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs31", "", "Benign", "Dis31", "crit"], ["ClairS-TO", "chrX", 359, "A", "T", "PASS", "60", "0.200", "57", "10,38", "G37", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs37", "", "Benign", "Dis37", "crit"], ["ClairS-TO", "chrY", 128, "A", "T", "LowQ", "60", "0.500", "24", "10,5", "G4", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs4", "", "Pathogenic", "Dis4", "crit"], ["ClairS-TO", "chrY", 170, "A", "T", "PASS", "60", "0.200", "30", "10,11", "G10", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs10", "", "Pathogenic", "Dis10", "crit"], ["ClairS-TO", "chrY", 212, "A", "T", "LowQ", "60", "0.800", "36", "10,17", "G16", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs16", "", "Pathogenic", "Dis16", "crit"], ["ClairS-TO", "chrY", 254, "A", "T", "PASS", "60", "0.500", "42", "10,23", "G22", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs22", "", "Pathogenic", "Dis22", "crit"], ["ClairS-TO", "chrY", 296, "A", "T", "LowQ", "60", "0.200", "48", "10,29", "G28", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs28", "", "Pathogenic", "Dis28", "crit"], ["ClairS-TO", "chrY", 338, "A", "T", "PASS", "60", "0.800", "54", "10,35", "G34", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs34", "", "Pathogenic", "Dis34", "crit"], ["ClairS-TO", "chrM", 121, "A", "T", "PASS", "60", "0.400", "23", "10,4", "G3", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs3", "", "Benign", "Dis3", "crit"], ["ClairS-TO", "chrM", 163, "A", "T", "PASS", "60", "0.100", "29", "10,10", "G9", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs9", "", "Benign", "Dis9", "crit"], ["ClairS-TO", "chrM", 205, "A", "T", "PASS", "60", "0.700", "35", "10,16", "G15", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs15", "", "Benign", "Dis15", "crit"], ["ClairS-TO", "chrM", 247, "A", "T", "PASS", "60", "0.400", "41", "10,22", "G21", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs21", "", "Benign", "Dis21", "crit"], ["ClairS-TO", "chrM", 289, "A", "T", "PASS", "60", "0.100", "47", "10,28", "G27", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs27", "", "Benign", "Dis27", "crit"], ["ClairS-TO", "chrM", 331, "A", "T", "PASS", "60", "0.700", "53", "10,34", "G33", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs33", "", "Benign", "Dis33", "crit"], ["ClairS-TO", "chrM", 373, "A", "T", "PASS", "60", "0.400", "59", "10,40", "G39", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs39", "", "Benign", "Dis39", "crit"]]
+   ],
+   [
+    "CNVs",
+    [["chrom", "start", "end", "length_kb", "copy_number", "state", "event_type", "log2_ratio", "cytoband", "is_target_region", "target_genes"], ["chr1", "1000", "5000", "4.0", "1", "LOSS", "LOSS", "0.0", "p1", "True", "G"], ["chr2", "1001", "5001", "4.0", "2", "GAIN", "GAIN", "0.1", "p1", "False", "G"], ["chr3", "1002", "5002", "4.0", "3", "GAIN", "AMPLIFICATION", "0.2", "p1", "False", "G"], ["chr4", "1003", "5003", "4.0", "4", "LOSS", "DIPLOID", "0.3", "p1", "False", "G"], ["chr5", "1004", "5004", "4.0", "1", "GAIN", "LOSS", "0.4", "p1", "False", "G"], ["chr1", "1005", "5005", "4.0", "2", "GAIN", "GAIN", "0.5", "p1", "True", "G"], ["chr2", "1006", "5006", "4.0", "3", "LOSS", "AMPLIFICATION", "0.6", "p1", "False", "G"], ["chr3", "1007", "5007", "4.0", "4", "GAIN", "DIPLOID", "0.7", "p1", "False", "G"], ["chr4", "1008", "5008", "4.0", "1", "GAIN", "LOSS", "0.8", "p1", "False", "G"], ["chr5", "1009", "5009", "4.0", "2", "LOSS", "GAIN", "0.9", "p1", "False", "G"], ["chr1", "1010", "5010", "4.0", "3", "GAIN", "AMPLIFICATION", "0.10", "p1", "True", "G"], ["chr2", "1011", "5011", "4.0", "4", "GAIN", "DIPLOID", "0.11", "p1", "False", "G"], ["chr3", "1012", "5012", "4.0", "1", "LOSS", "LOSS", "0.12", "p1", "False", "G"], ["chr4", "1013", "5013", "4.0", "2", "GAIN", "GAIN", "0.13", "p1", "False", "G"], ["chr5", "1014", "5014", "4.0", "3", "GAIN", "AMPLIFICATION", "0.14", "p1", "False", "G"], ["chr1", "1015", "5015", "4.0", "4", "LOSS", "DIPLOID", "0.15", "p1", "True", "G"], ["chr2", "1016", "5016", "4.0", "1", "GAIN", "LOSS", "0.16", "p1", "False", "G"], ["chr3", "1017", "5017", "4.0", "2", "GAIN", "GAIN", "0.17", "p1", "False", "G"], ["chr4", "1018", "5018", "4.0", "3", "LOSS", "AMPLIFICATION", "0.18", "p1", "False", "G"], ["chr5", "1019", "5019", "4.0", "4", "GAIN", "DIPLOID", "0.19", "p1", "False", "G"], ["chr1", "1020", "5020", "4.0", "1", "GAIN", "LOSS", "0.20", "p1", "True", "G"], ["chr2", "1021", "5021", "4.0", "2", "LOSS", "GAIN", "0.21", "p1", "False", "G"], ["chr3", "1022", "5022", "4.0", "3", "GAIN", "AMPLIFICATION", "0.22", "p1", "False", "G"], ["chr4", "1023", "5023", "4.0", "4", "GAIN", "DIPLOID", "0.23", "p1", "False", "G"], ["chr5", "1024", "5024", "4.0", "1", "LOSS", "LOSS", "0.24", "p1", "False", "G"], ["chr1", "1025", "5025", "4.0", "2", "GAIN", "GAIN", "0.25", "p1", "True", "G"], ["chr2", "1026", "5026", "4.0", "3", "GAIN", "AMPLIFICATION", "0.26", "p1", "False", "G"], ["chr3", "1027", "5027", "4.0", "4", "LOSS", "DIPLOID", "0.27", "p1", "False", "G"], ["chr4", "1028", "5028", "4.0", "1", "GAIN", "LOSS", "0.28", "p1", "False", "G"], ["chr5", "1029", "5029", "4.0", "2", "GAIN", "GAIN", "0.29", "p1", "False", "G"], ["chr1", "1030", "5030", "4.0", "3", "LOSS", "AMPLIFICATION", "0.30", "p1", "True", "G"], ["chr2", "1031", "5031", "4.0", "4", "GAIN", "DIPLOID", "0.31", "p1", "False", "G"], ["chr3", "1032", "5032", "4.0", "1", "GAIN", "LOSS", "0.32", "p1", "False", "G"], ["chr4", "1033", "5033", "4.0", "2", "LOSS", "GAIN", "0.33", "p1", "False", "G"], ["chr5", "1034", "5034", "4.0", "3", "GAIN", "AMPLIFICATION", "0.34", "p1", "False", "G"], ["chr1", "1035", "5035", "4.0", "4", "GAIN", "DIPLOID", "0.35", "p1", "True", "G"], ["chr2", "1036", "5036", "4.0", "1", "LOSS", "LOSS", "0.36", "p1", "False", "G"], ["chr3", "1037", "5037", "4.0", "2", "GAIN", "GAIN", "0.37", "p1", "False", "G"], ["chr4", "1038", "5038", "4.0", "3", "GAIN", "AMPLIFICATION", "0.38", "p1", "False", "G"], ["chr5", "1039", "5039", "4.0", "4", "LOSS", "DIPLOID", "0.39", "p1", "False", "G"]]
+   ],
+   [
+    "SVs",
+    [["caller", "sample", "type", "svtype", "chrom", "pos", "end", "chrom2", "translocation", "genes", "Start_Band", "End_Band", "Cytogenetic_Notation"], ["Sniffles2", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Sniffles2", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Sniffles2-mosaic", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Sniffles2-mosaic", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["Rindels", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["Rindels", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "20", "30", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "21", "31", "", "False", "G1", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INS", "chr1", "22", "32", "", "False", ".", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INV", "chr1", "23", "33", "", "False", "G3", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "24", "34", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "25", "35", "", "False", "G5", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INS", "chr1", "26", "36", "", "False", ".", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "INV", "chr1", "27", "37", "", "False", "G7", "p36.33", "p36.33", ""], ["SAVANA", "example", "N", "DEL", "chr1", "28", "38", "", "False", ".", "p36.33", "p36.33", "del(1)(p36.33p36.33)"], ["SAVANA", "example", "N", "DUP", "chr1", "29", "39", "", "False", "G9", "p36.33", "p36.33", ""]]
+   ],
+   [
+    "Translocations",
+    [["caller", "sample", "type", "svtype", "chrom", "pos", "end", "chrom2", "translocation", "genes", "Start_Band", "End_Band", "Cytogenetic_Notation"], ["Sniffles2", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "GENE0", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "41", "41", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "42", "42", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "43", "43", "chr2", "True", "GENE3", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "44", "44", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "45", "45", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "46", "46", "chr2", "True", "GENE6", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "47", "47", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "48", "48", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "49", "49", "chr2", "True", "GENE9", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "50", "50", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "51", "51", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "52", "52", "chr2", "True", "GENE12", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "53", "53", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "54", "54", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "55", "55", "chr2", "True", "GENE15", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "56", "56", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "57", "57", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "58", "58", "chr2", "True", "GENE18", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "59", "59", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "60", "60", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "61", "61", "chr2", "True", "GENE21", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "62", "62", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "63", "63", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2", "example", "N", "BND", "chr1", "64", "64", "chr2", "True", "GENE24", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Sniffles2-mosaic", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["Rindels", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "40", "40", "chr2", "True", "GENE0", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "41", "41", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "42", "42", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "43", "43", "chr2", "True", "GENE3", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "44", "44", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "45", "45", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "46", "46", "chr2", "True", "GENE6", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "47", "47", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "48", "48", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "49", "49", "chr2", "True", "GENE9", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "50", "50", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "51", "51", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "52", "52", "chr2", "True", "GENE12", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "53", "53", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "54", "54", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "55", "55", "chr2", "True", "GENE15", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "56", "56", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "57", "57", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "58", "58", "chr2", "True", "GENE18", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "59", "59", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "60", "60", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "61", "61", "chr2", "True", "GENE21", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "62", "62", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "63", "63", "chr2", "True", ".", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"], ["SAVANA", "example", "N", "BND", "chr1", "64", "64", "chr2", "True", "GENE24", "p36.33", "p25.3", "t(1;2)(p36.33;p25.3)"]]
+   ],
+   [
+    "WGS coverage",
+    [["chrom", "length", "bases", "mean"], ["chr1", "100", "100", "6.1"], ["total", "100", "100", "6.1"]]
+   ],
+   [
+    "Target coverage",
+    [["chrom", "length", "bases", "mean"], ["total", "1000", "1000", "35.2"], ["total_region", "500", "500", "31.0"], ["chr1_region", "50", "50", "6.7"], ["chr2_region", "50", "50", "8.4"], ["chr3_region", "50", "50", "10.1"], ["chr4_region", "50", "50", "11.8"], ["chr5_region", "50", "50", "13.5"], ["chr6_region", "50", "50", "15.2"], ["chr7_region", "50", "50", "16.9"], ["chr8_region", "50", "50", "18.6"], ["chr9_region", "50", "50", "20.299999999999997"], ["chr10_region", "50", "50", "22.0"], ["chr11_region", "50", "50", "23.7"], ["chr12_region", "50", "50", "25.4"], ["chr13_region", "50", "50", "27.099999999999998"], ["chr14_region", "50", "50", "28.8"], ["chr15_region", "50", "50", "30.5"], ["chr16_region", "50", "50", "32.2"], ["chr17_region", "50", "50", "33.9"], ["chr18_region", "50", "50", "35.599999999999994"], ["chr19_region", "50", "50", "37.3"], ["chr20_region", "50", "50", "39.0"], ["chr21_region", "50", "50", "40.699999999999996"], ["chr22_region", "0", "0", "42.4"]]
+   ],
+   [
+    "Cramino QC",
+    [["Metric", "Value"], ["Number of alignments", "5000"], ["Yield [Gb]", "1.5"], ["Median identity", "95.1"], ["Read length N50", "4000"], ["Median read length", "900"]]
+   ]
+  ],
+  "workbook": "normal_nocaller.xlsx"
+ },
+ {
+  "sheets": [
+   [
+    "Overview",
+    [
+     [["NAGINI NANOPORE ANALYSIS REPORT", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["SAMPLE & PIPELINE METADATA", 3], ["", 3], ["", 3], ["", 3]],
+     [["DNA Number", 7], ["N/A", 0], ["Sample ID (pipeline)", 7], ["e", 0]],
+     [["Sample Type", 7], ["Tumor (T)", 0], ["Reference Genome", 7], ["hg38", 0]],
+     [["Sequencing Platform", 7], ["Oxford Nanopore (ONT)", 0], ["Barcode / Demux ID", 7], ["N/A", 0]],
+     [["Demux Pool Fraction", 7], ["N/A", 0], ["Pipeline Status", 7], ["COMPLETED", 5]],
+     [["Small Variant Caller", 7], ["ClairS-TO", 0], ["Structural Variant Caller", 7], ["Sniffles2", 0]],
+     [["Variant Annotation", 7], ["", 0], ["Target Region / Panel", 7], ["Whole Genome (WGS)", 0]],
+     [["Report Generated", 7], ["<DATE>", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["QUALITY CONTROL & SEQUENCING METRICS", 3], ["", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["Total Yield [Gb]", 7], ["Total sequenced yield", 0], ["N/A", 0], ["INFO", 0]],
+     [["Total Reads", 7], ["Total sequenced reads", 0], ["N/A", 0], ["INFO", 0]],
+     [["Mean Base Quality (Q)", 7], ["Average basecall Q-score", 0], ["N/A", 0], ["INFO", 0]],
+     [["Read Length N50 [bp]", 7], ["N50 read length", 0], ["N/A", 0], ["INFO", 0]],
+     [["Median Read Length [bp]", 7], ["Median read length", 0], ["N/A", 0], ["INFO", 0]],
+     [["Mean Target Coverage", 7], ["Mean depth in target BED", 0], ["N/A", 0], ["INFO", 0]],
+     [["Target Fold Enrichment", 7], ["Target / WGS coverage ratio", 0], ["N/A", 0], ["INFO", 0]],
+     [["Target Breadth (>=20x)", 7], ["% target bases >= 20x depth", 0], ["N/A", 0], ["INFO", 0]],
+     [["Target Breadth (>=30x)", 7], ["% target bases >= 30x depth", 0], ["N/A", 0], ["N/A", 0]],
+     [["Mean WGS Coverage", 7], ["Mean whole-genome depth", 0], ["N/A", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["VARIANT CALLING SUMMARY", 3], ["", 3], ["COUNT", 3], ["FLAG / ACTION", 3]],
+     [["Total Small Variants", 7], ["SNVs and short indels", 0], [0, 0], ["PASS", 5]],
+     [["PASS Small Variants", 7], ["High-confidence calls", 0], [0, 0], ["PASS", 5]],
+     [["ClinVar Pathogenic Variants", 7], ["Pathogenic / Likely Pathogenic", 0], [0, 0], ["NONE", 5]],
+     [["High Impact Variants", 7], ["Stop gained / frameshift / splice", 0], [0, 0], ["NONE", 5]],
+     [["Structural Variants (Intra-chrom)", 7], ["DEL / DUP / INS / INV, all callers", 0], [0, 0], ["INFO", 0]],
+     [["Target-Overlapping SVs", 7], ["SVs overlapping panel genes", 0], [0, 0], ["NONE", 5]],
+     [["Translocations / Breakends", 7], ["Inter-chromosomal rearrangements", 0], [0, 0], ["NONE", 5]],
+     [["Low-Coverage Regions (<20x)", 7], ["Target regions below 20x depth", 0], [0, 0], ["PASS", 5]]
+    ],
+    "layout"
+   ],
+   [
+    "SNVs and indels",
+    [["Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality", "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact", "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance", "ClinVar_Disease", "ClinVar_Review"]]
+   ],
+   [
+    "CNVs",
+    [[]]
+   ],
+   [
+    "SVs",
+    [["caller"]]
+   ],
+   [
+    "Translocations",
+    [["caller"]]
+   ],
+   [
+    "WGS coverage",
+    [[]]
+   ],
+   [
+    "Target coverage",
+    [[]]
+   ],
+   [
+    "Cramino QC",
+    [["Metric", "Value"]]
+   ]
+  ],
+  "workbook": "empty.xlsx"
+ },
+ {
+  "sheets": [
+   [
+    "Overview",
+    [
+     [["NAGINI NANOPORE ANALYSIS REPORT", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["SAMPLE & PIPELINE METADATA", 3], ["", 3], ["", 3], ["", 3]],
+     [["DNA Number", 7], ["N/A", 0], ["Sample ID (pipeline)", 7], ["e", 0]],
+     [["Sample Type", 7], ["Tumor (T)", 0], ["Reference Genome", 7], ["hg38", 0]],
+     [["Sequencing Platform", 7], ["Oxford Nanopore (ONT)", 0], ["Barcode / Demux ID", 7], ["N/A", 0]],
+     [["Demux Pool Fraction", 7], ["N/A", 0], ["Pipeline Status", 7], ["COMPLETED", 5]],
+     [["Small Variant Caller", 7], ["ClairS-TO", 0], ["Structural Variant Caller", 7], ["Sniffles2", 0]],
+     [["Variant Annotation", 7], ["", 0], ["Target Region / Panel", 7], ["Whole Genome (WGS)", 0]],
+     [["Report Generated", 7], ["<DATE>", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["QUALITY CONTROL & SEQUENCING METRICS", 3], ["", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["Total Yield [Gb]", 7], ["Total sequenced yield", 0], ["1.5", 0], ["PASS", 5]],
+     [["Total Reads", 7], ["Total sequenced reads", 0], ["5000", 0], ["PASS", 5]],
+     [["Median Read Identity [%]", 7], ["Alignment identity, all reads", 0], ["95.1", 0], ["PASS", 5]],
+     [["Read Length N50 [bp]", 7], ["N50 read length", 0], ["4000", 0], ["PASS", 5]],
+     [["Median Read Length [bp]", 7], ["Median read length", 0], ["900", 0], ["PASS", 5]],
+     [["Mean Target Coverage", 7], ["Mean depth in target BED", 0], ["26.5", 0], ["BORDERLINE", 6]],
+     [["Target Fold Enrichment", 7], ["Target / WGS coverage ratio", 0], ["4.3x", 0], ["BORDERLINE", 6]],
+     [["Target Breadth (>=20x)", 7], ["% target bases >= 20x depth", 0], ["N/A", 0], ["INFO", 0]],
+     [["Target Breadth (>=30x)", 7], ["% target bases >= 30x depth", 0], ["N/A", 0], ["N/A", 0]],
+     [["Mean WGS Coverage", 7], ["Mean whole-genome depth", 0], ["6.1", 0], ["INFO", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["VARIANT CALLING SUMMARY", 3], ["", 3], ["COUNT", 3], ["FLAG / ACTION", 3]],
+     [["Total Small Variants", 7], ["SNVs and short indels", 0], [40, 0], ["PASS", 5]],
+     [["PASS Small Variants", 7], ["High-confidence calls", 0], [30, 0], ["PASS", 5]],
+     [["ClinVar Pathogenic Variants", 7], ["Pathogenic / Likely Pathogenic", 0], [20, 0], ["ACTION REQUIRED", 4]],
+     [["High Impact Variants", 7], ["Stop gained / frameshift / splice", 0], [14, 0], ["REVIEW", 6]],
+     [["Structural Variants (Intra-chrom)", 7], ["DEL / DUP / INS / INV, all callers", 0], [0, 0], ["INFO", 0]],
+     [["Target-Overlapping SVs", 7], ["SVs overlapping panel genes", 0], [0, 0], ["NONE", 5]],
+     [["Translocations / Breakends", 7], ["Inter-chromosomal rearrangements", 0], [0, 0], ["NONE", 5]],
+     [["Low-Coverage Regions (<20x)", 7], ["Target regions below 20x depth", 0], [1, 0], ["REVIEW", 6]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["PATHOGENIC & LIKELY PATHOGENIC VARIANTS (CLINVAR)", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4], ["", 4]],
+     [["Gene", 1], ["Chr", 1], ["Position", 1], ["Change", 1], ["VAF", 1], ["Consequence", 1], ["ClinVar Significance", 1]],
+     [["G0", 0], ["chr1", 0], [100, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G6", 0], ["chr1", 0], [142, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G12", 0], ["chr1", 0], [184, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G18", 0], ["chr1", 0], [226, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G24", 0], ["chr1", 0], [268, 0], ["A>T", 0], ["0.700", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G30", 0], ["chr1", 0], [310, 0], ["A>T", 0], ["0.400", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G36", 0], ["chr1", 0], [352, 0], ["A>T", 0], ["0.100", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G2", 0], ["chr9", 0], [114, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G8", 0], ["chr9", 0], [156, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G14", 0], ["chr9", 0], [198, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G20", 0], ["chr9", 0], [240, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G26", 0], ["chr9", 0], [282, 0], ["A>T", 0], ["0.900", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G32", 0], ["chr9", 0], [324, 0], ["A>T", 0], ["0.600", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G38", 0], ["chr9", 0], [366, 0], ["A>T", 0], ["0.300", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["G4", 0], ["chrY", 0], [128, 0], ["A>T", 0], ["0.500", 0], ["missense_variant", 0], ["Pathogenic", 4]],
+     [["... 5 further variant(s) on the SNVs and indels sheet", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["LOW-COVERAGE TARGET REGIONS (<20x)", 6], ["", 6], ["", 6], ["", 6]],
+     [["Region / Target", 1], ["Mean Depth", 1], ["Status", 1], ["Description", 1]],
+     [["regionA", 0], ["3.0x", 4], ["SEVERELY LOW (<10x)", 4], ["Target depth below 20x threshold", 0]]
+    ],
+    "layout"
+   ],
+   [
+    "SNVs and indels",
+    [["Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality", "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact", "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance", "ClinVar_Disease", "ClinVar_Review"], ["ClairS-TO", "chr1", 100, "A", "T", "LowQ", "60", "0.100", "20", "10,1", "G0", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs0", "", "Pathogenic", "Dis0", "crit"], ["ClairS-TO", "chr1", 142, "A", "T", "PASS", "60", "0.700", "26", "10,7", "G6", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs6", "", "Pathogenic", "Dis6", "crit"], ["ClairS-TO", "chr1", 184, "A", "T", "LowQ", "60", "0.400", "32", "10,13", "G12", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs12", "", "Pathogenic", "Dis12", "crit"], ["ClairS-TO", "chr1", 226, "A", "T", "PASS", "60", "0.100", "38", "10,19", "G18", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs18", "", "Pathogenic", "Dis18", "crit"], ["ClairS-TO", "chr1", 268, "A", "T", "LowQ", "60", "0.700", "44", "10,25", "G24", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs24", "", "Pathogenic", "Dis24", "crit"], ["ClairS-TO", "chr1", 310, "A", "T", "PASS", "60", "0.400", "50", "10,31", "G30", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs30", "", "Pathogenic", "Dis30", "crit"], ["ClairS-TO", "chr1", 352, "A", "T", "LowQ", "60", "0.100", "56", "10,37", "G36", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs36", "", "Pathogenic", "Dis36", "crit"], ["ClairS-TO", "chr9", 114, "A", "T", "PASS", "60", "0.300", "22", "10,3", "G2", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs2", "", "Pathogenic", "Dis2", "crit"], ["ClairS-TO", "chr9", 156, "A", "T", "LowQ", "60", "0.900", "28", "10,9", "G8", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs8", "", "Pathogenic", "Dis8", "crit"], ["ClairS-TO", "chr9", 198, "A", "T", "PASS", "60", "0.600", "34", "10,15", "G14", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs14", "", "Pathogenic", "Dis14", "crit"], ["ClairS-TO", "chr9", 240, "A", "T", "LowQ", "60", "0.300", "40", "10,21", "G20", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs20", "", "Pathogenic", "Dis20", "crit"], ["ClairS-TO", "chr9", 282, "A", "T", "PASS", "60", "0.900", "46", "10,27", "G26", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs26", "", "Pathogenic", "Dis26", "crit"], ["ClairS-TO", "chr9", 324, "A", "T", "LowQ", "60", "0.600", "52", "10,33", "G32", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs32", "", "Pathogenic", "Dis32", "crit"], ["ClairS-TO", "chr9", 366, "A", "T", "PASS", "60", "0.300", "58", "10,39", "G38", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs38", "", "Pathogenic", "Dis38", "crit"], ["ClairS-TO", "chr10", 135, "A", "T", "PASS", "60", "0.600", "25", "10,6", "G5", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs5", "", "Benign", "Dis5", "crit"], ["ClairS-TO", "chr10", 177, "A", "T", "PASS", "60", "0.300", "31", "10,12", "G11", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs11", "", "Benign", "Dis11", "crit"], ["ClairS-TO", "chr10", 219, "A", "T", "PASS", "60", "0.900", "37", "10,18", "G17", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs17", "", "Benign", "Dis17", "crit"], ["ClairS-TO", "chr10", 261, "A", "T", "PASS", "60", "0.600", "43", "10,24", "G23", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs23", "", "Benign", "Dis23", "crit"], ["ClairS-TO", "chr10", 303, "A", "T", "PASS", "60", "0.300", "49", "10,30", "G29", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs29", "", "Benign", "Dis29", "crit"], ["ClairS-TO", "chr10", 345, "A", "T", "PASS", "60", "0.900", "55", "10,36", "G35", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs35", "", "Benign", "Dis35", "crit"], ["ClairS-TO", "chrX", 107, "A", "T", "PASS", "60", "0.200", "21", "10,2", "G1", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs1", "", "Benign", "Dis1", "crit"], ["ClairS-TO", "chrX", 149, "A", "T", "PASS", "60", "0.800", "27", "10,8", "G7", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs7", "", "Benign", "Dis7", "crit"], ["ClairS-TO", "chrX", 191, "A", "T", "PASS", "60", "0.500", "33", "10,14", "G13", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs13", "", "Benign", "Dis13", "crit"], ["ClairS-TO", "chrX", 233, "A", "T", "PASS", "60", "0.200", "39", "10,20", "G19", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs19", "", "Benign", "Dis19", "crit"], ["ClairS-TO", "chrX", 275, "A", "T", "PASS", "60", "0.800", "45", "10,26", "G25", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs25", "", "Benign", "Dis25", "crit"], ["ClairS-TO", "chrX", 317, "A", "T", "PASS", "60", "0.500", "51", "10,32", "G31", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs31", "", "Benign", "Dis31", "crit"], ["ClairS-TO", "chrX", 359, "A", "T", "PASS", "60", "0.200", "57", "10,38", "G37", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs37", "", "Benign", "Dis37", "crit"], ["ClairS-TO", "chrY", 128, "A", "T", "LowQ", "60", "0.500", "24", "10,5", "G4", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs4", "", "Pathogenic", "Dis4", "crit"], ["ClairS-TO", "chrY", 170, "A", "T", "PASS", "60", "0.200", "30", "10,11", "G10", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs10", "", "Pathogenic", "Dis10", "crit"], ["ClairS-TO", "chrY", 212, "A", "T", "LowQ", "60", "0.800", "36", "10,17", "G16", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs16", "", "Pathogenic", "Dis16", "crit"], ["ClairS-TO", "chrY", 254, "A", "T", "PASS", "60", "0.500", "42", "10,23", "G22", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs22", "", "Pathogenic", "Dis22", "crit"], ["ClairS-TO", "chrY", 296, "A", "T", "LowQ", "60", "0.200", "48", "10,29", "G28", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs28", "", "Pathogenic", "Dis28", "crit"], ["ClairS-TO", "chrY", 338, "A", "T", "PASS", "60", "0.800", "54", "10,35", "G34", "missense_variant", "MODERATE", "c.1A>T", "p.K1M", "rs34", "", "Pathogenic", "Dis34", "crit"], ["ClairS-TO", "chrM", 121, "A", "T", "PASS", "60", "0.400", "23", "10,4", "G3", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs3", "", "Benign", "Dis3", "crit"], ["ClairS-TO", "chrM", 163, "A", "T", "PASS", "60", "0.100", "29", "10,10", "G9", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs9", "", "Benign", "Dis9", "crit"], ["ClairS-TO", "chrM", 205, "A", "T", "PASS", "60", "0.700", "35", "10,16", "G15", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs15", "", "Benign", "Dis15", "crit"], ["ClairS-TO", "chrM", 247, "A", "T", "PASS", "60", "0.400", "41", "10,22", "G21", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs21", "", "Benign", "Dis21", "crit"], ["ClairS-TO", "chrM", 289, "A", "T", "PASS", "60", "0.100", "47", "10,28", "G27", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs27", "", "Benign", "Dis27", "crit"], ["ClairS-TO", "chrM", 331, "A", "T", "PASS", "60", "0.700", "53", "10,34", "G33", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs33", "", "Benign", "Dis33", "crit"], ["ClairS-TO", "chrM", 373, "A", "T", "PASS", "60", "0.400", "59", "10,40", "G39", "missense_variant", "HIGH", "c.1A>T", "p.K1M", "rs39", "", "Benign", "Dis39", "crit"]]
+   ],
+   [
+    "CNVs",
+    [[]]
+   ],
+   [
+    "SVs",
+    [["caller"]]
+   ],
+   [
+    "Translocations",
+    [["caller"]]
+   ],
+   [
+    "WGS coverage",
+    [["chrom", "length", "bases", "mean"], ["chr1", "100", "100", "6.1"], ["total", "100", "100", "6.1"]]
+   ],
+   [
+    "Target coverage",
+    [["chrom", "length", "bases", "mean"], ["regionA", "10", "10", "3.0"], ["regionB", "10", "10", "50.0"], ["total", "20", "20", "26.5"]]
+   ],
+   [
+    "Cramino QC",
+    [["Metric", "Value"], ["Number of alignments", "5000"], ["Yield [Gb]", "1.5"], ["Median identity", "95.1"], ["Read length N50", "4000"], ["Median read length", "900"]]
+   ]
+  ],
+  "workbook": "nobyrows.xlsx"
+ }
+]

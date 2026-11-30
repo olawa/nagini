@@ -361,6 +361,24 @@ Enhetstesterna körs med
 .venv/bin/python -m pytest .tests/unit
 ```
 
+### Facit-tester (golden files)
+
+`test_report_golden.py` och `test_caller_golden.py` kör `generate_report` och Branford-callerns
+`main` på små syntetiska indata och jämför *allt* de ger (varje cell i arbetsboken; de tre
+filerna, utskrifterna och felet för callern) med sparade kopior i `.tests/unit/golden/`. De är
+till för omstruktureringar: koden får flyttas, utdata ska inte ändras. Scenarierna är grenarna som
+de vanliga testerna inte når (felvägar, kontignamn som skiljer sig åt, en N i kodonets referens,
+sällsynta haplotyper, saknade filer med mera).
+
+- **Ändrar du medvetet en utdata** faller testet med en diff. Läs den, och skapa sedan om kopiorna:
+  `UPDATE_GOLDEN=1 .venv/bin/python -m pytest .tests/unit/report/test_report_golden.py
+  .tests/unit/bcr_abl/test_caller_golden.py` och granska `git diff .tests/unit/golden` innan du
+  committar. Filerna skrivs med en rad per kalkylbladsrad så att diffen visar vilken cell som ändrats.
+- **Nytt scenario:** lägg en testfunktion som slutar med `check("<namn>", ...)` och kör med
+  `UPDATE_GOLDEN=1`; ett scenario utan facit-fil faller.
+- **Gränser:** de täcker syntetiska data, inte en riktig körning. Callern har tre
+  skyddssatser som inget scenario kan nå, och värden exakt på tröskelvärden är inte med.
+
 ## Verifiering
 
 En liten test-DAG finns under `.tests/integration`. Den kan kontrolleras utan

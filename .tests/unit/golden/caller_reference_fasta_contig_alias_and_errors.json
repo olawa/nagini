@@ -1,0 +1,32 @@
+[
+ {
+  "all_sites": null,
+  "ended_with": "ValueError: BED REF mismatch at chr9:50: BED=T FASTA=N",
+  "extra_args": ["--reference-fasta", "<TMP>/ref_9.fa"],
+  "mutations": null,
+  "run": "fasta_contig_9",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ },
+ {
+  "all_sites": null,
+  "ended_with": "ValueError: BED contig chr9 is absent from FASTA",
+  "extra_args": ["--reference-fasta", "<TMP>/ref_chrZ.fa"],
+  "mutations": null,
+  "run": "fasta_without_contig",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ },
+ {
+  "all_sites": null,
+  "ended_with": "RuntimeError: Could not validate reference FASTA <TMP>/missing.fa: file `<TMP>/missing.fa` not found",
+  "extra_args": ["--reference-fasta", "<TMP>/missing.fa"],
+  "mutations": null,
+  "run": "fasta_missing",
+  "stderr": [],
+  "stdout": [],
+  "vcf": null
+ }
+]

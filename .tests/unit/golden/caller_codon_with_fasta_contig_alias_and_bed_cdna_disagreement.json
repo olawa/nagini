@@ -1,0 +1,136 @@
+[
+ {
+  "all_sites": [
+   "# sample=S",
+   "# min_read_qs=0 reads_dropped=0",
+   "# reads=all fusion_region=none fusion_read_fraction=NA",
+   "# flank_variant_min_af=0.01 flank_sample_variants=none linked_min_share=0.5 linked_min_relative_baseq=0.8 linked_neighbours=none",
+   "# total_sites=2",
+   "# detected_mutations=3",
+   "# subclonal_mutations=0",
+   "# review_sites=0",
+   "# panel_sites_expected=2",
+   "# tki_profile_version=1.2",
+   "record_type\tpanel_sites_expected\tsample\tchrom\tpos\tref\talt\tmutation\taa_change\tname\tconsequence\tresistance_class\tcodon_context_status\tdepth\tad_ref\tad_alt\tvaf_percent\tstatus\tfilter_reason\tcount_A\tcount_C\tcount_G\tcount_T\tpct_A\tpct_C\tpct_G\tpct_T\tdepth_unfiltered\tad_alt_unfiltered\tvaf_unfiltered_percent\tsnr\tad_other\tvaf_other_percent\tother_bases\tcredible_panel_alt_competitors\talt_minor_strand_ratio\tsor\tmean_baseq_ref\tmean_baseq_alt\tkmer_clean_percent\timatinib\tdasatinib\tnilotinib\tbosutinib\tponatinib\tasciminib\tad_ref_fwd\tad_ref_rev\tad_alt_fwd\tad_alt_rev\tn_refskip\tn_deletion\tn_insertion\tdepth_context_excluded\tad_alt_context_excluded\tflank_alleles_forgiven\tlinked_neighbour\tdepth_fusion\tad_alt_fusion\tvaf_fusion_percent\tdepth_nonfusion\tad_alt_nonfusion\tvaf_nonfusion_percent",
+   "SITE_AUDIT\t2\tS\tchr9\t100\tA\tG\tT315A\tp.Thr315Ala\tNM_005157.6:c.(943A>G)\tMISSENSE\tUNCLASSIFIED\tRESOLVED\t110\t80\t30\t27.273\tDETECTED\tPASS\t80\t0\t30\t0\t72.727\t0.0\t27.273\t0.0\t110\t30\t27.273\t30.0\t0\t0.0\tC:0,T:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tSensitive\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t101:C>T(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA",
+   "SITE_AUDIT\t2\tS\tchr9\t101\tC\tT\tT315I\tp.Thr315Ile\tNM_005157.6:c.(944C>T)\tMISSENSE\tUNCLASSIFIED\tRESOLVED\t110\t80\t30\t27.273\tDETECTED\tPASS\t0\t80\t0\t30\t0.0\t72.727\t0.0\t27.273\t110\t30\t27.273\t30.0\t0\t0.0\tA:0,G:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tResistant\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t100:A>G(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA"
+  ],
+  "ended_with": null,
+  "extra_args": ["--reference-fasta", "<TMP>/ref_9.fa"],
+  "mutations": [
+   "# sample=S",
+   "# min_af=0.01",
+   "# subclonal_af=0.002",
+   "# min_snr=3.0",
+   "# max_sor=3.0",
+   "# min_depth=10",
+   "# min_base_quality=12",
+   "# min_mean_baseq=14.0",
+   "# min_read_qs=0 reads_dropped=0",
+   "# min_kmer_rate=0.6 kmer_window=3",
+   "# reads=all fusion_region=none fusion_read_fraction=NA",
+   "# flank_variant_min_af=0.01 flank_sample_variants=none linked_min_share=0.5 linked_min_relative_baseq=0.8 linked_neighbours=none",
+   "# tki_profile_source=1.2",
+   "# panel_sites_expected=2",
+   "record_type\tpanel_sites_expected\tsample\tchrom\tpos\tref\talt\tmutation\taa_change\tname\tconsequence\tresistance_class\tcodon_context_status\tdepth\tad_ref\tad_alt\tvaf_percent\tstatus\tfilter_reason\tcount_A\tcount_C\tcount_G\tcount_T\tpct_A\tpct_C\tpct_G\tpct_T\tdepth_unfiltered\tad_alt_unfiltered\tvaf_unfiltered_percent\tsnr\tad_other\tvaf_other_percent\tother_bases\tcredible_panel_alt_competitors\talt_minor_strand_ratio\tsor\tmean_baseq_ref\tmean_baseq_alt\tkmer_clean_percent\timatinib\tdasatinib\tnilotinib\tbosutinib\tponatinib\tasciminib\tad_ref_fwd\tad_ref_rev\tad_alt_fwd\tad_alt_rev\tn_refskip\tn_deletion\tn_insertion\tdepth_context_excluded\tad_alt_context_excluded\tflank_alleles_forgiven\tlinked_neighbour\tdepth_fusion\tad_alt_fusion\tvaf_fusion_percent\tdepth_nonfusion\tad_alt_nonfusion\tvaf_nonfusion_percent",
+   "CODON_HAPLOTYPE\t2\tS\tchr9\t100\tACT\tGCT\tT315A\tp.Thr315Ala\tNM_005157.6:c.(943_945ACT>GCT)\tMISSENSE\tCURATED_RESISTANCE\tRESOLVED\t110\t60\t20\t18.182\tDETECTED\tPASS\t\t\t\t\t\t\t\t\t110\t20\t18.182\t20.0\t0\t0.0\t\t\t0.0\t1.07\t30.0\t30.0\t100.0\tResistant\tResistant\tSensitive\tResistant\tSensitive\tSensitive\t60\t0\t20\t0\tNA\tNA\tNA\t0\t0\t\t\tNA\tNA\tNA\tNA\tNA\tNA",
+   "CODON_HAPLOTYPE\t2\tS\tchr9\t100\tACT\tATT\tT315I\tp.Thr315Ile\tNM_005157.6:c.(943_945ACT>ATT)\tMISSENSE\tCURATED_RESISTANCE\tRESOLVED\t110\t60\t20\t18.182\tDETECTED\tPASS\t\t\t\t\t\t\t\t\t110\t20\t18.182\t20.0\t0\t0.0\t\t\t0.0\t1.07\t30.0\t30.0\t100.0\tResistant\tResistant\tResistant\tResistant\tSensitive\tSensitive\t60\t0\t20\t0\tNA\tNA\tNA\t0\t0\t\t\tNA\tNA\tNA\tNA\tNA\tNA",
+   "CODON_HAPLOTYPE\t2\tS\tchr9\t100\tACT\tGTT\tT315V\tp.Thr315Val\tNM_005157.6:c.(943_945ACT>GTT)\tMISSENSE\tUNCLASSIFIED\tRESOLVED\t110\t60\t10\t9.091\tDETECTED\tPASS\t\t\t\t\t\t\t\t\t110\t10\t9.091\t10.0\t0\t0.0\t\t\t0.0\t1.71\t30.0\t30.0\t100.0\tUnknown\tUnknown\tUnknown\tUnknown\tUnknown\tUnknown\t60\t0\t10\t0\tNA\tNA\tNA\t0\t0\t\t\tNA\tNA\tNA\tNA\tNA\tNA"
+  ],
+  "run": "fasta_contig_9",
+  "stderr": [
+   "BCR-ABL1 Branford Caller [S]: evaluated 2 resistance sites; found 3 candidate mutations."
+  ],
+  "stdout": [
+   "read quality filter off"
+  ],
+  "vcf": [
+   "##fileformat=VCFv4.2",
+   "##source=nagini_bcr_abl_branford_caller",
+   "##INFO=<ID=AA,Number=1,Type=String,Description=\"Amino acid change\">",
+   "##INFO=<ID=MUT,Number=1,Type=String,Description=\"Short mutation notation\">",
+   "##INFO=<ID=HGVS,Number=1,Type=String,Description=\"HGVS transcript annotation\">",
+   "##INFO=<ID=SNR,Number=1,Type=Float,Description=\"Signal-to-noise ratio vs non-candidate error bases\">",
+   "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Strand Odds Ratio\">",
+   "##INFO=<ID=BQ_ALT,Number=1,Type=Float,Description=\"Mean base quality of ALT reads\">",
+   "##FILTER=<ID=PASS,Description=\"All quality filters passed\">",
+   "##FILTER=<ID=ARTIFACT,Description=\"Failed error baseline, strand bias, or base quality filters\">",
+   "##FILTER=<ID=CODON_CONTEXT_UNRESOLVED,Description=\"Insufficient evidence to resolve the complete codon\">",
+   "##FILTER=<ID=REVIEW,Description=\"Called only with a flank allele that rides on its ALT reads, and one of the stricter haplotype checks failed; for manual review\">",
+   "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+   "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Total depth\">",
+   "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths (REF, ALT)\">",
+   "##FORMAT=<ID=AF,Number=A,Type=Float,Description=\"Allele fraction\">",
+   "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS",
+   "chr9\t100\tT315I\tACT\tATT\t.\tPASS\tAA=p.Thr315Ile;MUT=T315I;HGVS=NM_005157.6:c.(943_945ACT>ATT);SNR=20.0;SOR=1.07;BQ_ALT=30.0\tGT:DP:AD:AF\t0/1:110:60,20:0.1818",
+   "chr9\t100\tT315A\tACT\tGCT\t.\tPASS\tAA=p.Thr315Ala;MUT=T315A;HGVS=NM_005157.6:c.(943_945ACT>GCT);SNR=20.0;SOR=1.07;BQ_ALT=30.0\tGT:DP:AD:AF\t0/1:110:60,20:0.1818",
+   "chr9\t100\tT315V\tACT\tGTT\t.\tPASS\tAA=p.Thr315Val;MUT=T315V;HGVS=NM_005157.6:c.(943_945ACT>GTT);SNR=10.0;SOR=1.71;BQ_ALT=30.0\tGT:DP:AD:AF\t0/1:110:60,10:0.0909"
+  ]
+ },
+ {
+  "all_sites": [
+   "# sample=S",
+   "# min_read_qs=0 reads_dropped=0",
+   "# reads=all fusion_region=none fusion_read_fraction=NA",
+   "# flank_variant_min_af=0.01 flank_sample_variants=none linked_min_share=0.5 linked_min_relative_baseq=0.8 linked_neighbours=none",
+   "# total_sites=2",
+   "# detected_mutations=2",
+   "# subclonal_mutations=0",
+   "# review_sites=0",
+   "# panel_sites_expected=2",
+   "# tki_profile_version=1.2",
+   "record_type\tpanel_sites_expected\tsample\tchrom\tpos\tref\talt\tmutation\taa_change\tname\tconsequence\tresistance_class\tcodon_context_status\tdepth\tad_ref\tad_alt\tvaf_percent\tstatus\tfilter_reason\tcount_A\tcount_C\tcount_G\tcount_T\tpct_A\tpct_C\tpct_G\tpct_T\tdepth_unfiltered\tad_alt_unfiltered\tvaf_unfiltered_percent\tsnr\tad_other\tvaf_other_percent\tother_bases\tcredible_panel_alt_competitors\talt_minor_strand_ratio\tsor\tmean_baseq_ref\tmean_baseq_alt\tkmer_clean_percent\timatinib\tdasatinib\tnilotinib\tbosutinib\tponatinib\tasciminib\tad_ref_fwd\tad_ref_rev\tad_alt_fwd\tad_alt_rev\tn_refskip\tn_deletion\tn_insertion\tdepth_context_excluded\tad_alt_context_excluded\tflank_alleles_forgiven\tlinked_neighbour\tdepth_fusion\tad_alt_fusion\tvaf_fusion_percent\tdepth_nonfusion\tad_alt_nonfusion\tvaf_nonfusion_percent",
+   "SITE_AUDIT\t2\tS\tchr9\t100\tA\tG\tT315A\tp.Thr315Ala\tNM_005157.6:c.(944A>G)\tMISSENSE\tUNCLASSIFIED\tCODON_CONTEXT_UNRESOLVED\t110\t80\t30\t27.273\tDETECTED\tPASS\t80\t0\t30\t0\t72.727\t0.0\t27.273\t0.0\t110\t30\t27.273\t30.0\t0\t0.0\tC:0,T:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tSensitive\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t101:C>T(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA",
+   "SITE_AUDIT\t2\tS\tchr9\t101\tC\tT\tT315I\tp.Thr315Ile\tNM_005157.6:c.(943C>T)\tMISSENSE\tUNCLASSIFIED\tCODON_CONTEXT_UNRESOLVED\t110\t80\t30\t27.273\tDETECTED\tPASS\t0\t80\t0\t30\t0.0\t72.727\t0.0\t27.273\t110\t30\t27.273\t30.0\t0\t0.0\tA:0,G:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tResistant\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t100:A>G(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA"
+  ],
+  "ended_with": null,
+  "extra_args": ["--reference-fasta", "<TMP>/ref_chr9.fa"],
+  "mutations": [
+   "# sample=S",
+   "# min_af=0.01",
+   "# subclonal_af=0.002",
+   "# min_snr=3.0",
+   "# max_sor=3.0",
+   "# min_depth=10",
+   "# min_base_quality=12",
+   "# min_mean_baseq=14.0",
+   "# min_read_qs=0 reads_dropped=0",
+   "# min_kmer_rate=0.6 kmer_window=3",
+   "# reads=all fusion_region=none fusion_read_fraction=NA",
+   "# flank_variant_min_af=0.01 flank_sample_variants=none linked_min_share=0.5 linked_min_relative_baseq=0.8 linked_neighbours=none",
+   "# tki_profile_source=1.2",
+   "# panel_sites_expected=2",
+   "record_type\tpanel_sites_expected\tsample\tchrom\tpos\tref\talt\tmutation\taa_change\tname\tconsequence\tresistance_class\tcodon_context_status\tdepth\tad_ref\tad_alt\tvaf_percent\tstatus\tfilter_reason\tcount_A\tcount_C\tcount_G\tcount_T\tpct_A\tpct_C\tpct_G\tpct_T\tdepth_unfiltered\tad_alt_unfiltered\tvaf_unfiltered_percent\tsnr\tad_other\tvaf_other_percent\tother_bases\tcredible_panel_alt_competitors\talt_minor_strand_ratio\tsor\tmean_baseq_ref\tmean_baseq_alt\tkmer_clean_percent\timatinib\tdasatinib\tnilotinib\tbosutinib\tponatinib\tasciminib\tad_ref_fwd\tad_ref_rev\tad_alt_fwd\tad_alt_rev\tn_refskip\tn_deletion\tn_insertion\tdepth_context_excluded\tad_alt_context_excluded\tflank_alleles_forgiven\tlinked_neighbour\tdepth_fusion\tad_alt_fusion\tvaf_fusion_percent\tdepth_nonfusion\tad_alt_nonfusion\tvaf_nonfusion_percent",
+   "CODON_CONTEXT_UNRESOLVED\t2\tS\tchr9\t100\tA\tG\tCODON_CONTEXT_UNRESOLVED\t\tNM_005157.6:c.(944A>G)\tOTHER\tUNCLASSIFIED\tCODON_CONTEXT_UNRESOLVED\t110\t80\t30\t27.273\tDETECTED\tCODON_CONTEXT_UNRESOLVED\t80\t0\t30\t0\t72.727\t0.0\t27.273\t0.0\t110\t30\t27.273\t30.0\t0\t0.0\tC:0,T:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tSensitive\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t101:C>T(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA",
+   "CODON_CONTEXT_UNRESOLVED\t2\tS\tchr9\t101\tC\tT\tCODON_CONTEXT_UNRESOLVED\t\tNM_005157.6:c.(943C>T)\tOTHER\tUNCLASSIFIED\tCODON_CONTEXT_UNRESOLVED\t110\t80\t30\t27.273\tDETECTED\tCODON_CONTEXT_UNRESOLVED\t0\t80\t0\t30\t0.0\t72.727\t0.0\t27.273\t110\t30\t27.273\t30.0\t0\t0.0\tA:0,G:0\t\t0.0\t0.96\t30.0\t30.0\t100.0\tResistant\tResistant\tResistant\tResistant\tSensitive\tSensitive\t80\t0\t30\t0\t0\t0\t0\t0\t0\t100:A>G(panel)\t\tNA\tNA\tNA\tNA\tNA\tNA"
+  ],
+  "run": "cdna_disagrees_with_codon",
+  "stderr": [
+   "BCR-ABL1 Branford Caller [S]: evaluated 2 resistance sites; found 2 candidate mutations."
+  ],
+  "stdout": [
+   "read quality filter off"
+  ],
+  "vcf": [
+   "##fileformat=VCFv4.2",
+   "##source=nagini_bcr_abl_branford_caller",
+   "##INFO=<ID=AA,Number=1,Type=String,Description=\"Amino acid change\">",
+   "##INFO=<ID=MUT,Number=1,Type=String,Description=\"Short mutation notation\">",
+   "##INFO=<ID=HGVS,Number=1,Type=String,Description=\"HGVS transcript annotation\">",
+   "##INFO=<ID=SNR,Number=1,Type=Float,Description=\"Signal-to-noise ratio vs non-candidate error bases\">",
+   "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Strand Odds Ratio\">",
+   "##INFO=<ID=BQ_ALT,Number=1,Type=Float,Description=\"Mean base quality of ALT reads\">",
+   "##FILTER=<ID=PASS,Description=\"All quality filters passed\">",
+   "##FILTER=<ID=ARTIFACT,Description=\"Failed error baseline, strand bias, or base quality filters\">",
+   "##FILTER=<ID=CODON_CONTEXT_UNRESOLVED,Description=\"Insufficient evidence to resolve the complete codon\">",
+   "##FILTER=<ID=REVIEW,Description=\"Called only with a flank allele that rides on its ALT reads, and one of the stricter haplotype checks failed; for manual review\">",
+   "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+   "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Total depth\">",
+   "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths (REF, ALT)\">",
+   "##FORMAT=<ID=AF,Number=A,Type=Float,Description=\"Allele fraction\">",
+   "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS",
+   "chr9\t100\tCODON_CONTEXT_UNRESOLVED\tA\tG\t.\tCODON_CONTEXT_UNRESOLVED\tAA=;MUT=CODON_CONTEXT_UNRESOLVED;HGVS=NM_005157.6:c.(944A>G);SNR=30.0;SOR=0.96;BQ_ALT=30.0\tGT:DP:AD:AF\t./.:110:80,30:0.2727",
+   "chr9\t101\tCODON_CONTEXT_UNRESOLVED\tC\tT\t.\tCODON_CONTEXT_UNRESOLVED\tAA=;MUT=CODON_CONTEXT_UNRESOLVED;HGVS=NM_005157.6:c.(943C>T);SNR=30.0;SOR=0.96;BQ_ALT=30.0\tGT:DP:AD:AF\t./.:110:80,30:0.2727"
+  ]
+ }
+]

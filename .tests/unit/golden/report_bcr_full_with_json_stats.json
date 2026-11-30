@@ -1,0 +1,114 @@
+[
+ {
+  "sheets": [
+   [
+    "Overview",
+    [
+     [["NAGINI NANOPORE ANALYSIS REPORT", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["SAMPLE & PIPELINE METADATA", 3], ["", 3], ["", 3], ["", 3]],
+     [["DNA Number", 7], ["N/A", 0], ["Sample ID (pipeline)", 7], ["S1", 0]],
+     [["Sample Type", 7], ["Tumor (T)", 0], ["Reference Genome", 7], ["hg19", 0]],
+     [["Sequencing Platform", 7], ["Oxford Nanopore (ONT)", 0], ["Barcode / Demux ID", 7], ["N/A", 0]],
+     [["Demux Pool Fraction", 7], ["N/A", 0], ["Pipeline Status", 7], ["COMPLETED", 5]],
+     [["Small Variant Caller", 7], ["ClairS-TO + Branford Pileup Caller + VarDictRust + bcftools", 0], ["Structural Variant Caller", 7], ["Sniffles2", 0]],
+     [["Variant Annotation", 7], ["", 0], ["Target Region / Panel", 7], ["BCR-ABL1 Target Exons", 0]],
+     [["Report Generated", 7], ["<DATE>", 0], ["", 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["QUALITY CONTROL & SEQUENCING METRICS", 3], ["", 3], ["VALUE", 3], ["STATUS", 3]],
+     [["Total Yield [Gb]", 7], ["Total sequenced yield", 0], ["3.14", 0], ["PASS", 5]],
+     [["Total Reads", 7], ["Total sequenced reads", 0], ["123456", 0], ["PASS", 5]],
+     [["Mean Read Quality (Q)", 7], ["Mean of the basecaller's per-read Q (qs tag)", 0], ["17.26", 0], ["PASS", 5]],
+     [["Read Length N50 [bp]", 7], ["N50 read length", 0], ["1999", 0], ["PASS", 5]],
+     [["Median Read Length [bp]", 7], ["Median read length", 0], ["1500.12", 0], ["PASS", 5]],
+     [["BCR-ABL1 Fusion Reads", 7], ["Total fusion-spanning reads (deduplicated)", 0], [520, 0], ["PASS", 5]],
+     [["BCR-ABL1 Target Enrichment", 7], ["Fusion reads / total sequenced reads", 0], ["0.42%", 0], ["INFO", 0]],
+     [["Kinase Domain Mean Depth", 7], ["Mean depth at unique ABL1 resistance panel sites", 0], ["634.3x", 0], ["PASS", 5]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["VARIANT CALLING SUMMARY", 3], ["", 3], ["COUNT", 3], ["FLAG / ACTION", 3]],
+     [["Total Small Variants", 7], ["SNVs and short indels", 0], [4, 0], ["PASS", 5]],
+     [["PASS Small Variants", 7], ["High-confidence calls", 0], [2, 0], ["PASS", 5]],
+     [["ClinVar Pathogenic Variants", 7], ["Pathogenic / Likely Pathogenic", 0], [0, 0], ["NONE", 5]],
+     [["High Impact Variants", 7], ["Stop gained / frameshift / splice", 0], [0, 0], ["NONE", 5]],
+     [["Structural Variants (Intra-chrom)", 7], ["DEL / DUP / INS / INV, all callers", 0], [0, 0], ["INFO", 0]],
+     [["Target-Overlapping SVs", 7], ["SVs overlapping panel genes", 0], [0, 0], ["NONE", 5]],
+     [["Translocations / Breakends", 7], ["Inter-chromosomal rearrangements", 0], [0, 0], ["NONE", 5]],
+     [["", 0], ["", 0], ["", 0], ["", 0]],
+     [["BCR-ABL1 TARGETED ASSAY SUMMARY", 3], ["", 3], ["", 3], ["", 3]],
+     [["Primary Fusion Isoform", 7], ["Major/Minor BCR breakpoint", 0], ["b3a2", 8], ["PASS", 5]],
+     [["Resistance Mutations", 7], ["Branford ABL1 panel", 0], ["T315I (Subclonal: E255K); panel incomplete (2/3 sites callable) (Unclassified for review: X1Y) (For review, rare neighbour on the same reads: K357E (0.39%))", 4], ["ACTION REQUIRED", 4]],
+     [["Compound Phasing Status", 7], ["Single-molecule read phasing", 0], ["TRANS (A+B)", 6], ["TRANS PHASE EVIDENCE", 6]]
+    ],
+    "layout"
+   ],
+   [
+    "BCR-ABL1",
+    [
+     [["BCR-ABL1 FUSION & RESISTANCE MUTATION REPORT", 2], ["", 2], ["", 2], ["", 2], ["", 2], ["", 2], ["", 2], ["", 2], ["", 2]],
+     [["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["1. BCR-ABL1 FUSION ISOFORM BREAKDOWN", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Fusion Isoform", 1], ["Alt Name", 1], ["Protein Form", 1], ["Cluster", 1], ["BCR Exon", 1], ["ABL1 Exon", 1], ["Read Count", 1], ["Percent (%)", 1], ["Status", 1], ["Description", 1]],
+     [["b3a2", 8], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], [500, 0], [0.0, 0], ["PRIMARY", 5], ["", 0]],
+     [["e1a2", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], [20, 0], [0.0, 0], ["SECONDARY", 6], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["2. ABL1 KINASE DOMAIN RESISTANCE MUTATIONS (BRANFORD PANEL)", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Mutation", 1], ["AA Change", 1], ["Position", 1], ["Ref", 1], ["Alt", 1], ["Depth", 1], ["Alt Reads", 1], ["VAF (%)", 1], ["Status", 1], ["Supporting Callers", 1], ["SNR (x)", 1], ["Strand Ratio", 1], ["Mean BaseQ", 1], ["Imatinib", 1], ["Dasatinib", 1], ["Nilotinib", 1], ["Bosutinib", 1], ["Ponatinib", 1], ["Asciminib", 1]],
+     [["T315I", 8], ["p.Thr315Ile", 0], [133748283, 0], ["C", 0], ["T", 0], [1000, 0], [500, 0], [50.0, 4], ["DETECTED", 4], ["Branford", 0], ["N/A", 0], ["N/A", 0], ["N/A", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0]],
+     [["E255K", 6], ["p.Glu255Lys", 0], [133738363, 0], ["G", 0], ["A", 0], [900, 0], [40, 0], [4.4, 6], ["SUBCLONAL", 6], ["Branford", 0], ["N/A", 0], ["N/A", 0], ["N/A", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0]],
+     [["X1Y", 8], ["p.Xaa1Tyr", 0], [133750000, 0], ["G", 0], ["A", 0], [900, 0], [90, 0], [10.0, 4], ["DETECTED", 4], ["Branford", 0], ["N/A", 0], ["N/A", 0], ["N/A", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0]],
+     [["K357E", 6], ["p.Lys357Glu", 0], [133748408, 0], ["A", 0], ["G", 0], [76352, 0], [296, 0], [0.388, 6], ["REVIEW", 6], ["Branford (review)", 0], ["N/A", 0], ["N/A", 0], ["N/A", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0], ["Unknown", 0]],
+     [["Audit: variants not classified as resistance-associated", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Variant", 1], ["Consequence", 1], ["Resistance class", 1], ["Status", 1], ["VAF (%)", 1], ["Filter", 1]],
+     [["X1Y", 0], ["MISSENSE", 0], ["UNCLASSIFIED", 0], ["DETECTED", 0], [10.0, 0], ["", 0]],
+     [["K357E", 0], ["MISSENSE", 0], ["UNCLASSIFIED", 0], ["REVIEW", 0], [0.388, 0], ["LINKED_NEIGHBOUR_REVIEW(BASEQ(site=25.0,neighbour=24.1<0.8x38.7))", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["3. COMPOUND MUTATION PHASING (SINGLE-MOLECULE LONG-READ)", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Mutation 1", 1], ["Mutation 2", 1], ["Phase State", 1], ["Cis % (of mut)", 1], ["Cis AF (%)", 1], ["Cis Reads (11)", 1], ["Trans Reads (10)", 1], ["Trans Reads (01)", 1], ["WT Reads (00)", 1], ["Spanning Depth", 1], ["Clinical Interpretation", 1]],
+     [["A", 0], ["B", 0], ["TRANS (POLYCLONAL)", 6], [0.0, 6], [0.0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], ["", 0]],
+     [["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0], ["", 0]],
+     [["4. BCR & ABL1 EXON COVERAGE STATISTICS", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Exon", 1], ["Chrom", 1], ["Start", 1], ["End", 1], ["Length (bp)", 1], ["Mean Depth", 1], ["Median Depth", 1], ["Min Depth", 1], ["Max Depth", 1], [">=100x (%)", 1], [">=500x (%)", 1], [">=1000x (%)", 1], ["Spanning Reads", 1]],
+     [["ABL1_ex4", 0], ["", 0], [0, 0], [0, 0], [100, 0], [800.0, 5], [0.0, 0], [0, 0], [0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0, 0]],
+     [["ABL1_ex5", 0], ["", 0], [0, 0], [0, 0], [200, 0], [1200.0, 5], [0.0, 0], [0, 0], [0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0, 0]],
+     [["BCR_ex1", 0], ["", 0], [0, 0], [0, 0], [50, 0], [10.0, 0], [0.0, 0], [0, 0], [0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0, 0]],
+     [["5. ALL-SITES VARIANT AUDIT", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3], ["", 3]],
+     [["Mutation", 1], ["Chrom", 1], ["Pos", 1], ["Ref", 1], ["Alt", 1], ["Depth", 1], ["Ad Alt", 1], ["Vaf Percent", 1], ["Status", 1], ["Filter Reason", 1]],
+     [["", 0], ["chr9", 0], ["133748283", 0], ["", 0], ["", 0], ["1000", 0], ["", 0], ["", 0], ["DETECTED", 0], ["", 0]],
+     [["", 0], ["chr9", 0], ["133738363", 0], ["", 0], ["", 0], ["900", 0], ["", 0], ["", 0], ["DETECTED", 0], ["", 0]],
+     [["", 0], ["chr9", 0], ["100", 0], ["", 0], ["", 0], ["3", 0], ["", 0], ["", 0], ["LOW_DEPTH", 0], ["LOW_DEPTH", 0]],
+     [["", 0], ["chr9", 0], ["100", 0], ["", 0], ["", 0], ["3", 0], ["", 0], ["", 0], ["LOW_DEPTH", 0], ["LOW_DEPTH", 0]]
+    ],
+    "layout"
+   ],
+   [
+    "SNVs and indels",
+    [["Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality", "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact", "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance", "ClinVar_Disease", "ClinVar_Review"], ["Branford Pileup Caller", "chr9", 133738363, "G", "A", "SUBCLONAL", ".", "4.40%", "900", "40", "ABL1", "p.Glu255Lys", "", "", "p.Glu255Lys", "E255K", "", "", "", ""], ["Branford Pileup Caller", "chr9", 133748283, "C", "T", "PASS", ".", "50.00%", "1000", "500", "ABL1", "p.Thr315Ile", "", "", "p.Thr315Ile", "T315I", "", "", "", ""], ["Branford Pileup Caller", "chr9", 133748408, "A", "G", "REVIEW", ".", "0.39%", "76352", "296", "ABL1", "p.Lys357Glu", "", "", "p.Lys357Glu", "K357E", "", "", "", ""], ["Branford Pileup Caller", "chr9", 133750000, "G", "A", "PASS", ".", "10.00%", "900", "90", "ABL1", "p.Xaa1Tyr", "", "", "p.Xaa1Tyr", "X1Y", "", "", "", ""]]
+   ],
+   [
+    "CNVs",
+    [[]]
+   ],
+   [
+    "SVs",
+    [["caller"]]
+   ],
+   [
+    "Translocations",
+    [["caller"]]
+   ],
+   [
+    "WGS coverage",
+    [[]]
+   ],
+   [
+    "Target coverage",
+    [[]]
+   ],
+   [
+    "Cramino QC",
+    [["Metric", "Value"], ["Reads", "10"], ["Yield [Gb]", "0.01"], ["Mean quality", "14.2"]]
+   ]
+  ],
+  "workbook": "full.xlsx"
+ }
+]
