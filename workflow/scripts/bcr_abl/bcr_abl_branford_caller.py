@@ -210,6 +210,22 @@ from bcr_abl_branford_calls import (
     describe_linked,
     evaluate_site,
 )
+from bcr_abl_branford_panel import (
+    CallerRun,
+    panel_allele_sets,
+    panel_alts_by_position,
+    load_reference_flanks,
+    scan_panel,
+    call_sites,
+)
+from bcr_abl_branford_haplotypes import resolve_codons
+from bcr_abl_branford_output import (
+    fusion_read_summary,
+    flank_header_line,
+    write_all_sites_tsv,
+    write_mutations_tsv,
+    write_vcf,
+)
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -337,421 +353,34 @@ def main(argv=None) -> None:
 
     kw = args.kmer_window
     known_positions: Dict[str, set] = load_exempt_positions(getattr(args, "known_variants", None))
-    panel_alleles: Dict[Tuple[str, int], set] = {}
-    for site in sites:
-        panel_alleles.setdefault((site["chrom"], site["pos"] - 1), set()).add(site["alt"])
-    every_panel_allele = {(chrom, position, alt) for (chrom, position), alts in panel_alleles.items() for alt in alts}
-
-    # The reference bases beside each panel position, for the flanking-context
-    # check. Keyed by the BED contig name and 0-based position.
-    reference_flanks: Dict[Tuple[str, int], Tuple[str, str]] = {}
-    fasta_refs: set = set()
-    if args.reference_fasta:
-        try:
-            ref_fasta = pysam.FastaFile(str(args.reference_fasta))
-            fasta_refs = set(ref_fasta.references)
-            for site in sites:
-                c = site["chrom"]
-                if c not in fasta_refs:
-                    alt_c = c[3:] if c.startswith("chr") else f"chr{c}"
-                    if alt_c in fasta_refs:
-                        c = alt_c
-                if c not in fasta_refs:
-                    raise ValueError(f"BED contig {site['chrom']} is absent from FASTA")
-                p0 = site["pos"] - 1
-                fasta_ref = ref_fasta.fetch(c, p0, p0 + 1).upper()
-                if fasta_ref != site["ref"]:
-                    raise ValueError(
-                        f"BED REF mismatch at {site['chrom']}:{site['pos']}: "
-                        f"BED={site['ref']} FASTA={fasta_ref}"
-                    )
-                c_len = ref_fasta.get_reference_length(c)
-                if p0 >= kw and (p0 + 1 + kw) <= c_len:
-                    reference_flanks[(site["chrom"], p0)] = (
-                        ref_fasta.fetch(c, p0 - kw, p0).upper(),
-                        ref_fasta.fetch(c, p0 + 1, p0 + 1 + kw).upper(),
-                    )
-            ref_fasta.close()
-        except Exception as e:
-            if isinstance(e, ValueError):
-                raise
-            raise RuntimeError(f"Could not validate reference FASTA {args.reference_fasta}: {e}") from e
+    panel_alleles = panel_allele_sets(sites)
+    # The reference bases beside each panel position, for the flanking-context check.
+    reference_flanks, fasta_refs = load_reference_flanks(args, sites, kw)
 
     bam = pysam.AlignmentFile(str(args.bam), "rb", threads=getattr(args, "threads", 1))
-    bam_contigs = set(bam.references)
-
-    def bam_contig(chrom: str) -> str:
-        if chrom not in bam_contigs:
-            alt_chrom = chrom[3:] if chrom.startswith("chr") else f"chr{chrom}"
-            if alt_chrom in bam_contigs:
-                return alt_chrom
-        return chrom
-
-    # Group all target sites by resolved BAM contig for single-pass scanning
-    chrom_positions: Dict[str, Set[int]] = {}
-    chrom_alias_map: Dict[str, str] = {}
-    for site in sites:
-        chrom = bam_contig(site["chrom"])
-        chrom_alias_map[chrom] = site["chrom"]
-        chrom_positions.setdefault(chrom, set()).add(site["pos"] - 1)
-
     read_filter = ReadQualityFilter(args.min_read_qs)
-    read_sets = (FUSION,) if args.fusion_reads_only else (FUSION, NONFUSION)
-    evidence: Dict[Tuple[str, int], Dict[str, SiteEvidence]] = {}
+    run = CallerRun(
+        args=args, sites=sites, tki_profiles=tki_profiles, kw=kw, known_positions=known_positions,
+        panel_alleles=panel_alleles, reference_flanks=reference_flanks, fasta_refs=fasta_refs,
+        bam=bam, bam_contigs=set(bam.references), read_filter=read_filter,
+        read_sets=(FUSION,) if args.fusion_reads_only else (FUSION, NONFUSION),
+        fusion_region=fusion_region,
+        panel_sites_expected=len({(s["chrom"], s["pos"]) for s in sites}),
+        panel_alts_by_pos=panel_alts_by_position(sites),
+    )
     try:
-        for chrom, pos_set in chrom_positions.items():
-            if chrom not in bam_contigs:
-                continue
-            orig_chrom = chrom_alias_map.get(chrom, chrom)
-            contexts = {
-                position: reference_flanks[(orig_chrom, position)]
-                for position in pos_set if (orig_chrom, position) in reference_flanks
-            }
-            scanned = scan_positions(
-                bam, chrom, pos_set, args.min_base_quality, args.min_mapping_quality,
-                contexts=contexts, read_filter=read_filter, fusion_region=fusion_region,
-            )
-            for position, groups in scanned.items():
-                evidence[(orig_chrom, position)] = groups
+        run.evidence = scan_panel(run)
 
         # Fix 1: real substitutions beside panel positions, found from the reads.
-        sample_variants = screen_flank_variants(
-            args, sites, evidence, read_sets, reference_flanks, panel_alleles
+        run.sample_variants = screen_flank_variants(
+            args, sites, run.evidence, run.read_sets, reference_flanks, panel_alleles
         )
 
-        panel_sites_expected = len({(s["chrom"], s["pos"]) for s in sites})
-        panel_alts_by_pos: Dict[Tuple[str, int], set] = {}
-        for panel_site in sites:
-            panel_alts_by_pos.setdefault((panel_site["chrom"], panel_site["pos"]), set()).add(panel_site["alt"])
+        # Fix 2: which ALTs are called, in two rounds, with neighbours judged.
+        all_results, detected_mutations, linked_alleles, linked_header = call_sites(run)
 
-        def site_counts(site, called, groups, linked=None):
-            key = (site["chrom"], site["pos"] - 1)
-            allowed = flank_allowed(site["chrom"], site["pos"] - 1, kw, known_positions,
-                                    panel_alleles, called, sample_variants)
-            if linked:
-                allowed = merge_allowed(allowed, linked["offset"], linked["base"])
-            site_evidence = evidence.get(key)
-            if site_evidence is None:
-                return empty_counts(), allowed
-            return materialise_counts([site_evidence[name] for name in groups], allowed), allowed
-
-        # Fix 2, round one: forgive every panel ALT at a neighbouring position
-        # and see which ALTs are called...
-        provisional_called = set()
-        for site in sites:
-            counts, _ = site_counts(site, every_panel_allele, read_sets)
-            record = evaluate_site(args, site, counts, panel_alts_by_pos, tki_profiles, panel_sites_expected)
-            if record["status"] in ("DETECTED", "SUBCLONAL"):
-                provisional_called.add((site["chrom"], site["pos"] - 1, site["alt"]))
-
-        # ...round two: forgive only those. A neighbour's ALT that is noise in
-        # this sample keeps the reads it appears in out of the count.
-        all_results: List[Dict[str, Any]] = []
-        detected_mutations: List[Dict[str, Any]] = []
-        # Accepted linked neighbours, as alleles the codon check may use.
-        linked_alleles: Dict[Tuple[str, int], Dict[str, Dict[str, Any]]] = {}
-        linked_header: List[str] = []
-        for site in sites:
-            counts, allowed = site_counts(site, provisional_called, read_sets)
-            record = evaluate_site(args, site, counts, panel_alts_by_pos, tki_profiles, panel_sites_expected)
-
-            # A neighbour below --flank-variant-min-af that rides on this
-            # site's ALT reads: forgiven when the two pass the stricter
-            # haplotype checks together, REVIEW when exactly one check fails,
-            # left out when both do -- a basecalling error fails both (D25).
-            key = (site["chrom"], site["pos"] - 1)
-            linked = None
-            candidate = None
-            if key in evidence:
-                candidate = find_linked_neighbour(
-                    [evidence[key][name] for name in read_sets], site["alt"], allowed, reference_flanks.get(key),
-                )
-                if candidate and (candidate["reads"] < args.min_alt_reads or candidate["share"] < args.linked_min_share):
-                    candidate = None
-            if candidate:
-                trial_counts, trial_allowed = site_counts(site, provisional_called, read_sets, candidate)
-                trial = evaluate_site(args, site, trial_counts, panel_alts_by_pos, tki_profiles, panel_sites_expected)
-                candidate["af"] = candidate["reads"] / trial["depth"] if trial["depth"] else 0.0
-                already_called = record["status"] in ("DETECTED", "SUBCLONAL")
-                if trial["status"] not in ("DETECTED", "SUBCLONAL"):
-                    candidate["outcome"] = f"rejected({trial['filter_reason']})"
-                else:
-                    failures = linked_haplotype_failures(
-                        args, candidate, trial["ad_ref_fwd"], trial["ad_ref_rev"], trial["mean_baseq_ref"]
-                    )
-                    if not failures:
-                        candidate["outcome"] = "accepted"
-                        record, allowed, linked = trial, trial_allowed, candidate
-                    elif len(failures) == 1 and not already_called:
-                        candidate["outcome"] = f"review({failures[0]})"
-                        record, allowed, linked = trial, trial_allowed, candidate
-                        record["status"] = "REVIEW"
-                        record["filter_reason"] = f"LINKED_NEIGHBOUR_REVIEW({failures[0]})"
-                    else:
-                        candidate["outcome"] = f"rejected({';'.join(failures)})"
-                if linked:
-                    genomic = key[1] + linked["offset"]
-                    linked_header.append(
-                        f"{site['chrom']}:{genomic + 1}:{linked['ref']}>{linked['base']}:{linked['af'] * 100:.2f}%"
-                        f"({site['short_mutation']},{'accepted' if record['status'] != 'REVIEW' else 'review'})"
-                    )
-                    if record["status"] != "REVIEW":
-                        linked_alleles.setdefault((site["chrom"], genomic), {})[linked["base"]] = {
-                            "ref": linked["ref"], "af": linked["af"], "alt_reads": linked["reads"],
-                        }
-            record["linked_neighbour"] = describe_linked(key[1], candidate)
-            record["flank_alleles_forgiven"] = describe_forgiven(
-                site["chrom"], site["pos"] - 1, allowed, reference_flanks, sample_variants, linked
-            )
-            for name in (FUSION, NONFUSION):
-                if fusion_region is None:
-                    record.update({f"depth_{name}": "NA", f"ad_alt_{name}": "NA", f"vaf_{name}_percent": "NA"})
-                    continue
-                part, _ = site_counts(site, provisional_called, (name,), linked)
-                part_depth = sum(part[f"{b}_{s}"] for b in BASES for s in ("fwd", "rev"))
-                part_alt = part[f"{site['alt']}_fwd"] + part[f"{site['alt']}_rev"]
-                record.update({
-                    f"depth_{name}": part_depth,
-                    f"ad_alt_{name}": part_alt,
-                    f"vaf_{name}_percent": round(100.0 * part_alt / part_depth, 3) if part_depth else 0.0,
-                })
-            all_results.append(record)
-
-            review_codon = (
-                review_codon_record(record, site, linked, reference_flanks.get(key), tki_profiles)
-                if record["status"] == "REVIEW" and linked else None
-            )
-            if review_codon:
-                # The audit row stays the panel allele's; the row to review
-                # names the codon the reads carry.
-                record["codon_context_status"] = "LINKED_NEIGHBOUR_IN_CODON"
-                detected_mutations.append(review_codon)
-            elif record["status"] in ("DETECTED", "SUBCLONAL", "REVIEW"):
-                # Keep SITE_AUDIT in all-sites.tsv for nucleotide-level
-                # traceability, but give downstream variant consumers a
-                # distinct record type. REVIEW rows go with them: they are
-                # what a person has to look at.
-                detected_mutations.append({**record, "record_type": "SITE_VARIANT"})
-            elif args.include_artifacts and record["status"] == "ARTIFACT":
-                detected_mutations.append({**record, "record_type": "SITE_VARIANT"})
-
-        # Two variant positions in one codon -- two called panel positions, or
-        # a called panel position and a sample variant or accepted linked
-        # neighbour beside it -- make the individual BED amino-acid
-        # annotations marginal statements that may not describe the observed
-        # haplotype. Replace those mutation rows with read-supported codon
-        # haplotypes when a trustworthy reference codon is available. The
-        # complete nucleotide-level table above remains intact.
-        codon_variants: Dict[Tuple[str, int], Dict[str, Dict[str, Any]]] = {
-            key: dict(bases) for key, bases in sample_variants.items()
-        }
-        for key, bases in linked_alleles.items():
-            codon_variants.setdefault(key, {}).update(bases)
-        called_alleles = {
-            (r["chrom"], r["pos"] - 1, r["alt"]) for r in all_results
-            if r["status"] in ("DETECTED", "SUBCLONAL")
-        }
-        detected_positions = {(chrom, position + 1) for chrom, position, _ in called_alleles}
-        for (_, codon_number), group in codon_groups(sites).items():
-            detected_group_positions = sorted({
-                s["pos"] for s in group if (s["chrom"], s["pos"]) in detected_positions
-            })
-            if not detected_group_positions:
-                continue
-            genomic = infer_codon_genomic_positions(group)
-            codon_chrom = group[0]["chrom"]
-            variant_positions = {p - 1 for p in detected_group_positions}
-            if genomic:
-                variant_positions |= {p for p in genomic[1] if codon_variants.get((codon_chrom, p))}
-            if len(variant_positions) < 2:
-                continue
-            group_pos = {(s["chrom"], s["pos"]) for s in group if s["pos"] in detected_group_positions}
-            for raw in all_results:
-                if (raw["chrom"], raw["pos"]) in group_pos:
-                    raw["codon_context_status"] = "CODON_CONTEXT_REQUIRED"
-                    raw["resistance_class"] = "UNCLASSIFIED"
-
-            reference_codon = None
-            fasta_contig = codon_chrom
-            if genomic and args.reference_fasta:
-                codon_chrom, codon_positions = genomic
-                if fasta_contig not in fasta_refs:
-                    fasta_contig = codon_chrom[3:] if codon_chrom.startswith("chr") else f"chr{codon_chrom}"
-                if fasta_contig in fasta_refs:
-                    with pysam.FastaFile(str(args.reference_fasta)) as fasta:
-                        reference_codon = "".join(fasta.fetch(fasta_contig, p, p + 1).upper() for p in codon_positions)
-                    if len(reference_codon) != 3 or any(b not in BASES for b in reference_codon):
-                        reference_codon = None
-                    for s in group:
-                        c_index = (s["cdna_pos"] - 1) % 3
-                        if reference_codon and reference_codon[c_index] != s["ref"]:
-                            raise ValueError(
-                                f"BED REF disagrees with reconstructed codon at {s['chrom']}:{s['pos']}"
-                            )
-            if not genomic or not reference_codon:
-                detected_mutations.extend(unresolved_codon_records(
-                    all_results, group_pos, "CODON_CONTEXT_UNRESOLVED"
-                ))
-                detected_mutations = [r for r in detected_mutations if not (r.get("record_type") in {"SITE_AUDIT", "SITE_VARIANT"} and (r["chrom"], r["pos"]) in group_pos)]
-                continue
-
-            reference_context = None
-            with pysam.FastaFile(str(args.reference_fasta)) as fasta:
-                first, last = min(codon_positions), max(codon_positions)
-                if first >= kw and last + 1 + kw <= fasta.get_reference_length(fasta_contig):
-                    left_mask, _ = masks_from_offsets(flank_allowed(
-                        codon_chrom, first, kw, known_positions, panel_alleles, called_alleles, codon_variants), kw)
-                    _, right_mask = masks_from_offsets(flank_allowed(
-                        codon_chrom, last, kw, known_positions, panel_alleles, called_alleles, codon_variants), kw)
-                    reference_context = (
-                        fasta.fetch(fasta_contig, first - kw, first).upper(),
-                        fasta.fetch(fasta_contig, last + 1, last + 1 + kw).upper(),
-                        left_mask, right_mask,
-                    )
-            codon_start = min(codon_positions) + 1
-            bam_chrom = bam_contig(codon_chrom)
-            if bam_chrom not in bam_contigs:
-                hap_counts = {}
-            else:
-                hap_counts = collect_codon_haplotypes(
-                    bam, bam_chrom, codon_positions, args.min_base_quality, args.min_mapping_quality,
-                    read_filter=read_filter, reference_context=reference_context,
-                    fusion_region=fusion_region, fusion_only=args.fusion_reads_only,
-                )
-            state_counts: Dict[str, Dict[str, int]] = {}
-            for (codon, reverse), values in hap_counts.items():
-                state_counts.setdefault(codon, {"fwd": 0, "rev": 0, "bq_sum": 0, "kmer_total": 0, "kmer_clean": 0, "excluded": 0})
-                strand = "rev" if reverse else "fwd"
-                state_counts[codon][strand] += values["count"]
-                state_counts[codon]["bq_sum"] += values["bq_sum"]
-                state_counts[codon]["kmer_total"] += values["kmer_total"]
-                state_counts[codon]["kmer_clean"] += values["kmer_clean"]
-                state_counts[codon]["excluded"] += values.get("excluded", 0)
-            codon_depth = sum(v["fwd"] + v["rev"] for v in state_counts.values())
-            codon_excluded = sum(v["excluded"] for v in state_counts.values())
-            unresolved_reason = None
-            if codon_depth < args.min_depth:
-                unresolved_reason = f"LOW_CODON_DEPTH({codon_depth}<{args.min_depth})"
-            else:
-                for site in group:
-                    if not any(r["pos"] == site["pos"] and r["alt"] == site["alt"] and
-                               r["status"] in ("DETECTED", "SUBCLONAL") for r in all_results
-                               if (r["chrom"], r["pos"]) in group_pos):
-                        continue
-                    index = (site["cdna_pos"] - 1) % 3
-                    support = sum(v["fwd"] + v["rev"] for c, v in state_counts.items() if c[index] == site["alt"])
-                    if support < args.min_alt_reads:
-                        unresolved_reason = "INSUFFICIENT_CODON_ALT_SUPPORT"
-                        break
-            if unresolved_reason:
-                detected_mutations = [r for r in detected_mutations if not (
-                    r.get("record_type") == "SITE_VARIANT" and (r["chrom"], r["pos"]) in group_pos
-                )]
-                detected_mutations.extend(unresolved_codon_records(all_results, group_pos, unresolved_reason))
-                continue
-
-            # Fix 3: a haplotype is made of accepted alleles or it is noise.
-            # Accepted at each codon base: the panel ALTs the site calls
-            # accepted there, and sample variants and accepted linked
-            # neighbours from the flank check.
-            panel_called = [
-                {alt for chrom, position, alt in called_alleles if chrom == codon_chrom and position == p}
-                for p in codon_positions
-            ]
-            accepted = [
-                panel_called[i] | set(codon_variants.get((codon_chrom, p), {}))
-                for i, p in enumerate(codon_positions)
-            ]
-
-            def haplotype_kind(codon: str) -> str:
-                differences = [i for i in range(3) if codon[i] != reference_codon[i]]
-                if not all(codon[i] in accepted[i] for i in differences):
-                    return "noise"
-                if any(codon[i] in panel_called[i] for i in differences):
-                    return "reportable"
-                return "background"
-
-            ref_values = state_counts.get(reference_codon, {"fwd": 0, "rev": 0, "bq_sum": 0})
-            ref_count = ref_values["fwd"] + ref_values["rev"]
-            codon_quality = {
-                c: allele_quality(args, ref_values["fwd"], ref_values["rev"], v["fwd"], v["rev"],
-                                  v["bq_sum"], v["fwd"] + v["rev"], v["kmer_clean"], v["kmer_total"])
-                for c, v in state_counts.items()
-            }
-            nonref_codon_counts = {c: v["fwd"] + v["rev"] for c, v in state_counts.items() if c != reference_codon}
-            credible_codon_haplotypes = {
-                c for c, count in nonref_codon_counts.items()
-                if haplotype_kind(c) != "noise"
-                and count >= args.min_alt_reads and count / codon_depth >= args.subclonal_af
-                and not codon_quality[c][1]
-            }
-            passing_haplotypes = 0
-            ref_aa = CODON_TABLE.get(reference_codon)
-            for alternate_codon, values in state_counts.items():
-                if alternate_codon == reference_codon or haplotype_kind(alternate_codon) != "reportable":
-                    continue
-                alt_count = values["fwd"] + values["rev"]
-                if not alt_count:
-                    continue
-                alt_aa = CODON_TABLE.get(alternate_codon)
-                aa_mut = f"{ref_aa}{codon_number + 1}{alt_aa}" if ref_aa and alt_aa else ""
-                aa_change = f"p.{next((k for k,v in AA3_TO_AA1.items() if v == ref_aa), ref_aa)}{codon_number + 1}{next((k for k,v in AA3_TO_AA1.items() if v == alt_aa), alt_aa)}" if aa_mut else ""
-                profile = tki_profiles.get(aa_mut, {})
-                consequence, resistance_class = variant_classification(aa_mut, profile)
-                quality, quality_failures = codon_quality[alternate_codon]
-                other_codon_alt = max(
-                    (count for c, count in nonref_codon_counts.items()
-                     if c != alternate_codon and c not in credible_codon_haplotypes),
-                    default=0,
-                )
-                snr = round(alt_count / max(other_codon_alt, 1), 2)
-                af = alt_count / codon_depth if codon_depth else 0.0
-                if codon_depth < args.min_depth:
-                    hap_status, hap_reason = "LOW_DEPTH", f"DEPTH<{args.min_depth}"
-                elif alt_count < args.min_alt_reads:
-                    hap_status, hap_reason = "WILDTYPE", "NO_ALT"
-                elif snr < args.min_snr or quality_failures:
-                    failures = ([f"LOW_SNR({snr:.1f}x<{args.min_snr:.1f}x)"] if snr < args.min_snr else [])
-                    hap_status, hap_reason = "ARTIFACT", ";".join(failures + quality_failures)
-                elif af >= args.min_af:
-                    hap_status, hap_reason = "DETECTED", "PASS"
-                elif af >= args.subclonal_af:
-                    hap_status, hap_reason = "SUBCLONAL", "PASS"
-                else:
-                    hap_status, hap_reason = "WILDTYPE", "LOW_AF"
-                record = {
-                    "record_type": "CODON_HAPLOTYPE", "panel_sites_expected": panel_sites_expected,
-                    "sample": args.sample, "chrom": codon_chrom, "pos": codon_start,
-                    "ref": reference_codon, "alt": alternate_codon, "mutation": aa_mut,
-                    "aa_change": aa_change, "name": f"NM_005157.6:c.({codon_number * 3 + 1}_{codon_number * 3 + 3}{reference_codon}>{alternate_codon})",
-                    "depth": codon_depth, "ad_ref": state_counts.get(reference_codon, {}).get("fwd", 0) + state_counts.get(reference_codon, {}).get("rev", 0),
-                    "ad_alt": alt_count, "vaf_percent": round(af * 100, 3), "depth_unfiltered": codon_depth,
-                    "ad_alt_unfiltered": alt_count, "vaf_unfiltered_percent": round(af * 100, 3),
-                    "status": hap_status, "filter_reason": hap_reason, "snr": snr, "ad_other": other_codon_alt,
-                    "vaf_other_percent": round(other_codon_alt / codon_depth * 100, 3) if codon_depth else 0,
-                    "other_bases": "", "credible_panel_alt_competitors": "", **quality,
-                    "mean_baseq_ref": round(ref_values["bq_sum"] / ref_count, 1) if ref_count else "NA",
-                    "consequence": consequence, "resistance_class": resistance_class,
-                    "codon_context_status": "RESOLVED", "imatinib": profile.get("Imatinib", "Unknown"),
-                    "dasatinib": profile.get("Dasatinib", "Unknown"), "nilotinib": profile.get("Nilotinib", "Unknown"),
-                    "bosutinib": profile.get("Bosutinib", "Unknown"), "ponatinib": profile.get("Ponatinib", "Unknown"),
-                    "asciminib": profile.get("Asciminib", "Unknown"), "ad_ref_fwd": state_counts.get(reference_codon, {}).get("fwd", 0),
-                    "ad_ref_rev": state_counts.get(reference_codon, {}).get("rev", 0), "ad_alt_fwd": values["fwd"],
-                    "ad_alt_rev": values["rev"], "n_refskip": "NA", "n_deletion": "NA", "n_insertion": "NA",
-                    "depth_context_excluded": codon_excluded, "ad_alt_context_excluded": values["excluded"],
-                    "flank_alleles_forgiven": "",
-                    "depth_fusion": "NA", "ad_alt_fusion": "NA", "vaf_fusion_percent": "NA",
-                    "depth_nonfusion": "NA", "ad_alt_nonfusion": "NA", "vaf_nonfusion_percent": "NA",
-                }
-                if hap_status in ("DETECTED", "SUBCLONAL"):
-                    passing_haplotypes += 1
-                if hap_status in ("DETECTED", "SUBCLONAL") or (args.include_artifacts and hap_status == "ARTIFACT"):
-                    detected_mutations.append(record)
-            detected_mutations = [r for r in detected_mutations if not (r.get("record_type") in {"SITE_AUDIT", "SITE_VARIANT"} and (r["chrom"], r["pos"]) in group_pos)]
-            for raw in all_results:
-                if (raw["chrom"], raw["pos"]) in group_pos:
-                    raw["codon_context_status"] = "RESOLVED" if passing_haplotypes else "CODON_QC_FAILED"
-
+        # Codons with two variant positions are read as whole haplotypes.
+        detected_mutations = resolve_codons(run, all_results, detected_mutations, linked_alleles)
     finally:
         bam.close()
 
@@ -760,126 +389,21 @@ def main(argv=None) -> None:
 
     print(read_filter.summary(), flush=True)
 
-    read_set_text = "fusion" if args.fusion_reads_only else "all"
-    fusion_text = args.fusion_region if fusion_region is not None else "none"
-    fusion_depth = sum(r["depth_fusion"] for r in all_results if isinstance(r.get("depth_fusion"), int))
-    nonfusion_depth = sum(r["depth_nonfusion"] for r in all_results if isinstance(r.get("depth_nonfusion"), int))
-    fusion_fraction = (
-        fusion_depth / (fusion_depth + nonfusion_depth) if fusion_region is not None and fusion_depth + nonfusion_depth else None
-    )
-    fraction_text = f"{fusion_fraction:.3f}" if fusion_fraction is not None else "NA"
-    if args.fusion_reads_only and fusion_fraction is not None and fusion_fraction < 0.5:
-        print(
-            f"WARNING: only {fusion_fraction:.1%} of kinase-domain reads are fusion reads; "
-            "check that the BAM keeps supplementary alignments and that --fusion-region matches the reference.",
-            file=sys.stderr,
-        )
-    sample_variant_text = ";".join(
-        f"{chrom}:{position + 1}:{info['ref']}>{base}:{info['af'] * 100:.2f}%"
-        for (chrom, position), bases in sorted(sample_variants.items()) for base, info in sorted(bases.items())
-    ) or "none"
-    linked_text = ";".join(linked_header) or "none"
-    flank_line = (
-        f"# flank_variant_min_af={args.flank_variant_min_af} flank_sample_variants={sample_variant_text} "
-        f"linked_min_share={args.linked_min_share} linked_min_relative_baseq={args.linked_min_relative_baseq} "
-        f"linked_neighbours={linked_text}\n"
-    )
-
-    # Output headers
-    headers = [
-        "record_type", "panel_sites_expected", "sample", "chrom", "pos", "ref", "alt", "mutation", "aa_change", "name",
-        "consequence", "resistance_class", "codon_context_status",
-        "depth", "ad_ref", "ad_alt", "vaf_percent", "status", "filter_reason",
-        "count_A", "count_C", "count_G", "count_T",
-        "pct_A", "pct_C", "pct_G", "pct_T",
-        "depth_unfiltered", "ad_alt_unfiltered", "vaf_unfiltered_percent",
-        "snr", "ad_other", "vaf_other_percent", "other_bases", "credible_panel_alt_competitors",
-        "alt_minor_strand_ratio", "sor",
-        "mean_baseq_ref", "mean_baseq_alt", "kmer_clean_percent",
-        "imatinib", "dasatinib", "nilotinib", "bosutinib", "ponatinib", "asciminib",
-        "ad_ref_fwd", "ad_ref_rev", "ad_alt_fwd", "ad_alt_rev", "n_refskip", "n_deletion", "n_insertion",
-        "depth_context_excluded", "ad_alt_context_excluded",
-        "flank_alleles_forgiven", "linked_neighbour",
-        "depth_fusion", "ad_alt_fusion", "vaf_fusion_percent",
-        "depth_nonfusion", "ad_alt_nonfusion", "vaf_nonfusion_percent",
-    ]
-
-    # Write All Sites TSV
-    args.output_all.parent.mkdir(parents=True, exist_ok=True)
-    with args.output_all.open("w") as handle:
-        handle.write(f"# sample={args.sample}\n")
-        handle.write(f"# min_read_qs={args.min_read_qs:g} reads_dropped={len(read_filter.dropped)}\n")
-        handle.write(f"# reads={read_set_text} fusion_region={fusion_text} fusion_read_fraction={fraction_text}\n")
-        handle.write(flank_line)
-        handle.write(f"# total_sites={len(all_results)}\n")
-        handle.write(f"# detected_mutations={len([m for m in detected_mutations if m['status'] == 'DETECTED'])}\n")
-        handle.write(f"# subclonal_mutations={len([m for m in detected_mutations if m['status'] == 'SUBCLONAL'])}\n")
-        handle.write(f"# review_sites={len([r for r in all_results if r['status'] == 'REVIEW'])}\n")
-        handle.write(f"# panel_sites_expected={panel_sites_expected}\n")
-        handle.write(f"# tki_profile_version={features.get('version', 'unspecified')}\n")
-        handle.write("\t".join(headers) + "\n")
-        for rec in all_results:
-            handle.write("\t".join(str(rec.get(h, "")) for h in headers) + "\n")
-
-    # Write Detected Mutations TSV
-    args.output_mutations.parent.mkdir(parents=True, exist_ok=True)
-    with args.output_mutations.open("w") as handle:
-        handle.write(f"# sample={args.sample}\n")
-        handle.write(f"# min_af={args.min_af}\n")
-        handle.write(f"# subclonal_af={args.subclonal_af}\n")
-        handle.write(f"# min_snr={args.min_snr}\n")
-        handle.write(f"# max_sor={args.max_sor}\n")
-        handle.write(f"# min_depth={args.min_depth}\n")
-        handle.write(f"# min_base_quality={args.min_base_quality}\n")
-        handle.write(f"# min_mean_baseq={args.min_mean_baseq}\n")
-        handle.write(f"# min_read_qs={args.min_read_qs:g} reads_dropped={len(read_filter.dropped)}\n")
-        handle.write(f"# min_kmer_rate={args.min_kmer_rate} kmer_window={args.kmer_window}\n")
-        handle.write(f"# reads={read_set_text} fusion_region={fusion_text} fusion_read_fraction={fraction_text}\n")
-        handle.write(flank_line)
-        handle.write(f"# tki_profile_source={features.get('version', 'unspecified')}\n")
-        handle.write(f"# panel_sites_expected={panel_sites_expected}\n")
-        handle.write("\t".join(headers) + "\n")
-        for rec in detected_mutations:
-            handle.write("\t".join(str(rec.get(h, "")) for h in headers) + "\n")
-
-    # Write VCF if requested
+    read_info = fusion_read_summary(args, fusion_region, all_results)
+    flank_line = flank_header_line(args, run.sample_variants, linked_header)
+    write_all_sites_tsv(args, all_results, detected_mutations, read_filter, read_info, flank_line,
+                        features, run.panel_sites_expected)
+    write_mutations_tsv(args, detected_mutations, read_filter, read_info, flank_line,
+                        features, run.panel_sites_expected)
     if args.output_vcf:
-        args.output_vcf.parent.mkdir(parents=True, exist_ok=True)
-        with args.output_vcf.open("w") as handle:
-            handle.write("##fileformat=VCFv4.2\n")
-            handle.write("##source=nagini_bcr_abl_branford_caller\n")
-            handle.write('##INFO=<ID=AA,Number=1,Type=String,Description="Amino acid change">\n')
-            handle.write('##INFO=<ID=MUT,Number=1,Type=String,Description="Short mutation notation">\n')
-            handle.write('##INFO=<ID=HGVS,Number=1,Type=String,Description="HGVS transcript annotation">\n')
-            handle.write('##INFO=<ID=SNR,Number=1,Type=Float,Description="Signal-to-noise ratio vs non-candidate error bases">\n')
-            handle.write('##INFO=<ID=SOR,Number=1,Type=Float,Description="Strand Odds Ratio">\n')
-            handle.write('##INFO=<ID=BQ_ALT,Number=1,Type=Float,Description="Mean base quality of ALT reads">\n')
-            handle.write('##FILTER=<ID=PASS,Description="All quality filters passed">\n')
-            handle.write('##FILTER=<ID=ARTIFACT,Description="Failed error baseline, strand bias, or base quality filters">\n')
-            handle.write('##FILTER=<ID=CODON_CONTEXT_UNRESOLVED,Description="Insufficient evidence to resolve the complete codon">\n')
-            handle.write('##FILTER=<ID=REVIEW,Description="Called only with a flank allele that rides on its ALT reads, and one of the stricter haplotype checks failed; for manual review">\n')
-            handle.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
-            handle.write('##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Total depth">\n')
-            handle.write('##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths (REF, ALT)">\n')
-            handle.write('##FORMAT=<ID=AF,Number=A,Type=Float,Description="Allele fraction">\n')
-            handle.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t" + args.sample + "\n")
-            for rec in sorted(detected_mutations, key=lambda r: (r["chrom"], r["pos"], r["ref"], r["alt"])):
-                af_dec = rec["vaf_percent"] / 100.0
-                info_field = f"AA={rec['aa_change']};MUT={rec['mutation']};HGVS={rec['name']};SNR={rec['snr']};SOR={rec['sor']};BQ_ALT={rec['mean_baseq_alt']}"
-                gt = "0/1" if rec["status"] in ("DETECTED", "SUBCLONAL") else "./."
-                vcf_filter = "PASS" if rec["status"] in ("DETECTED", "SUBCLONAL") else (
-                    "REVIEW" if rec["status"] == "REVIEW" else "ARTIFACT"
-                )
-                if rec.get("record_type") == "CODON_CONTEXT_UNRESOLVED":
-                    gt, vcf_filter = "./.", "CODON_CONTEXT_UNRESOLVED"
-                format_val = f"{gt}:{rec['depth']}:{rec['ad_ref']},{rec['ad_alt']}:{af_dec:.4f}"
-                handle.write(f"{rec['chrom']}\t{rec['pos']}\t{rec['mutation']}\t{rec['ref']}\t{rec['alt']}\t.\t{vcf_filter}\t{info_field}\tGT:DP:AD:AF\t{format_val}\n")
+        write_vcf(args, detected_mutations)
 
     print(
         f"BCR-ABL1 Branford Caller [{args.sample}]: evaluated {len(sites)} resistance sites; "
         f"found {len(detected_mutations)} candidate mutations.",
         file=sys.stderr,
     )
+
 
 def snakemake_argv(smk) -> list:
     """The command-line arguments the bcr_abl_branford_calling rule stands for."""

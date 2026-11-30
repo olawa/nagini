@@ -62,7 +62,10 @@ scripts:
     - workflow/scripts/bcr_abl/bcr_abl_branford_caller.py
     - workflow/scripts/bcr_abl/bcr_abl_branford_calls.py
     - workflow/scripts/bcr_abl/bcr_abl_branford_codons.py
+    - workflow/scripts/bcr_abl/bcr_abl_branford_haplotypes.py
     - workflow/scripts/bcr_abl/bcr_abl_branford_masks.py
+    - workflow/scripts/bcr_abl/bcr_abl_branford_output.py
+    - workflow/scripts/bcr_abl/bcr_abl_branford_panel.py
     - workflow/scripts/bcr_abl/bcr_abl_branford_scan.py
     - workflow/scripts/bcr_abl/bcr_abl_draw_fusions.py
     - workflow/scripts/bcr_abl/bcr_abl_draw_fusions.sh
