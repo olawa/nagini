@@ -511,3 +511,27 @@ def parse_bcr_abl_tsv(path):
                 continue
             rows.append(dict(zip(header, fields)))
     return rows
+
+
+def merge_small_variants(snvs, *other_lists):
+    """The primary caller's variants and the other callers', sorted by chromosome, position and caller."""
+    all_snvs = list(snvs)
+    for other in other_lists:
+        all_snvs += other
+    if not all_snvs:
+        return snvs
+
+    def _sort_snv(item):
+        chrom_str = str(item.get("Chromosome", "")).lower().removeprefix("chr")
+        try:
+            c_idx = int(chrom_str)
+        except ValueError:
+            c_idx = 100 if chrom_str == "x" else (101 if chrom_str == "y" else (102 if chrom_str in ("m", "mt") else 103))
+        try:
+            pos_idx = int(item.get("Position", 0))
+        except (ValueError, TypeError):
+            pos_idx = 0
+        return (c_idx, chrom_str, pos_idx, str(item.get("Caller", "")))
+    all_snvs.sort(key=_sort_snv)
+    return all_snvs
+

@@ -86,6 +86,7 @@ scripts:
     - workflow/scripts/dorado/dorado_demux_summary.py
     - workflow/scripts/report/nagini_report.py
     - workflow/scripts/report/nagini_report_bcr_abl.py
+    - workflow/scripts/report/nagini_report_overview.py
     - workflow/scripts/report/nagini_report_parse.py
     - workflow/scripts/report/nagini_report_xlsx.py
     - workflow/scripts/report/nagini_summary_report.py

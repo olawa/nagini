@@ -1,5 +1,6 @@
 """The BCR-ABL1 sheet of the nagini report."""
 
+import json
 import os
 import re
 import sys
@@ -346,3 +347,208 @@ def build_bcr_abl_sheet(sample, fusion_rows, mutation_rows, phasing_rows, exon_r
 
 
     return layout
+
+
+def has_bcr_abl_inputs(fusion_rows, mutation_rows, phasing_rows, exon_rows, all_sites_rows, paths):
+    """True when the sample was run through the BCR-ABL1 assay.
+
+    Either some table has rows, or one of the output files exists even if empty:
+    an assay that found nothing is still an assay that ran.
+    """
+    return bool(
+        fusion_rows
+        or mutation_rows
+        or phasing_rows
+        or exon_rows
+        or all_sites_rows
+        or any(os.path.exists(p) for p in paths if p)
+    )
+
+
+def read_bcr_abl_stats(fusion_path):
+    """Read statistics the BCR-ABL1 steps recorded next to the fusion table.
+
+    The JSON written beside the table wins; the ``# key=value`` comment lines
+    at the top of the table are the fallback.
+    """
+    bcr_read_stats = {}
+    if fusion_path:
+        f_json = fusion_path.rsplit(".", 1)[0] + ".json"
+        if os.path.isfile(f_json):
+            try:
+                with open(f_json, "r", encoding="utf-8") as f:
+                    bcr_read_stats = json.load(f).get("read_stats", {})
+            except Exception:
+                bcr_read_stats = {}
+        if not bcr_read_stats and os.path.isfile(fusion_path):
+            try:
+                with open(fusion_path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        if not line.startswith("#"):
+                            break
+                        if "=" in line:
+                            k, v = line[1:].strip().split("=", 1)
+                            bcr_read_stats[k.strip()] = v.strip()
+            except Exception:
+                pass
+    return bcr_read_stats
+
+
+def kinase_domain_depth(all_sites_rows, exon_rows):
+    """Mean depth over the ABL1 resistance panel, and the label that says what it was measured on."""
+    kd_depth_label = "Mean depth at unique ABL1 resistance panel sites"
+
+    kd_val = 0.0
+    if all_sites_rows:
+        depths = {}
+        for row in all_sites_rows:
+            pos = str(row.get("pos", row.get("position", "")))
+            if pos:
+                try:
+                    depths.setdefault(
+                        f"{row.get('chrom', '')}:{pos}",
+                        float(row.get("depth", row.get("dp", 0)) or 0),
+                    )
+                except (TypeError, ValueError):
+                    pass
+        kd_val = sum(depths.values()) / len(depths) if depths else 0.0
+    elif exon_rows:
+        abl_exon_rows = [r for r in exon_rows if "ABL1" in str(r.get("exon", "")).upper()]
+        kd_depth_label = "Mean depth across ABL1 exons (panel-site depth unavailable)"
+        total_exon_len = sum(int(r.get("length_bp", r.get("length", 0))) for r in abl_exon_rows)
+        if total_exon_len > 0:
+            avg_exon_cov = sum(
+                float(r.get("mean_depth", 0.0)) * int(r.get("length_bp", r.get("length", 0)))
+                for r in abl_exon_rows
+            ) / total_exon_len
+            kd_val = avg_exon_cov
+    return kd_val, kd_depth_label
+
+
+def depth_filter(min_depth_cutoff):
+    """A predicate keeping variant records whose depth reaches the cutoff."""
+    def _passes_depth(var_record):
+        try:
+            dp = float(str(var_record.get("Depth", 0)).split(",")[0])
+        except (ValueError, TypeError):
+            dp = 0.0
+        return dp >= min_depth_cutoff
+
+    return _passes_depth
+
+
+def branford_snv_rows(mutation_rows):
+    """The Branford caller's calls as rows of the SNVs and indels table."""
+    branford_snvs = []
+    for r in mutation_rows:
+        st = str(r.get("status", "")).upper()
+        if st in ("DETECTED", "SUBCLONAL") or float(r.get("vaf_percent", 0.0) or 0.0) > 0:
+            vaf_str = format_vaf(r.get("vaf_percent", ""), scale="percent")
+            branford_snvs.append({
+                "Caller": "Branford Pileup Caller",
+                "Chromosome": str(r.get("chrom", "chr9")),
+                "Position": int(r.get("pos", 0)),
+                "Reference": str(r.get("ref", "")),
+                "Alternate": str(r.get("alt", "")),
+                "Filter": "PASS" if st == "DETECTED" else st,
+                "Quality": ".",
+                "VAF": vaf_str,
+                "Depth": r.get("depth", ""),
+                "Allele depth": r.get("ad_alt", ""),
+                "Gene": "ABL1",
+                "Consequence": r.get("aa_change", r.get("mutation", "")),
+                "Impact": "",
+                "HGVSc": "",
+                "HGVSp": r.get("aa_change", ""),
+                "Existing variation": r.get("mutation", ""),
+                "gnomAD_AF": "",
+                # Left empty: this row comes from the Branford caller,
+                # not from ClinVar. The caller's own classification and
+                # the TKI profile are on the BCR-ABL1 sheet.
+                "ClinVar_Significance": "",
+                "ClinVar_Disease": "",
+                "ClinVar_Review": "",
+            })
+    return branford_snvs
+
+
+def bcr_abl_caller_label(mutation_rows, vardictrust_vcf, rindels_vcf, bcftools_vcf, detected_caller):
+    """The small-variant callers that ran, as shown on the Overview."""
+    active_callers = []
+    if mutation_rows:
+        active_callers.append("Branford Pileup Caller")
+    if vardictrust_vcf and os.path.isfile(vardictrust_vcf):
+        active_callers.append("VarDictRust")
+    if rindels_vcf and os.path.isfile(rindels_vcf):
+        active_callers.append("Rindels")
+    if bcftools_vcf and os.path.isfile(bcftools_vcf):
+        active_callers.append("bcftools")
+    if detected_caller and detected_caller not in active_callers:
+        active_callers.insert(0, detected_caller)
+    if active_callers:
+        return " + ".join(active_callers)
+    return "Branford Pileup Caller"
+
+
+def bcr_abl_overview_rows(fusion_rows, mutation_rows, phasing_rows, all_sites_rows):
+    """The BCR-ABL1 block of the Overview: fusion, resistance mutations and phasing."""
+    prim_iso = next((r["fusion_isoform"] for r in fusion_rows if r.get("status") == "PRIMARY"), "None detected")
+    active_muts = active_resistance_mutations(mutation_rows)
+    det_muts = [r["mutation"] for r in active_muts if str(r.get("status", "")).upper() == "DETECTED"]
+    subcl_muts = [r["mutation"] for r in active_muts if str(r.get("status", "")).upper() == "SUBCLONAL"]
+    unclassified = [r for r in mutation_rows if str(r.get("status", "")).upper() in {"DETECTED", "SUBCLONAL"} and not is_resistance_associated(r)]
+    assessment = panel_assessment(all_sites_rows)
+
+    if det_muts:
+        mut_summary = ", ".join(det_muts)
+        if subcl_muts:
+            mut_summary += f" (Subclonal: {', '.join(subcl_muts)})"
+        mut_action = "ACTION REQUIRED"
+        mut_action_style = 4
+    elif subcl_muts:
+        mut_summary = f"Subclonal: {', '.join(subcl_muts)}"
+        mut_action = "SUBCLONAL"
+        mut_action_style = 6
+    else:
+        mut_summary = "Resistance panel not assessed"
+        mut_action = "NOT ASSESSED"
+        mut_action_style = 0
+
+    if not det_muts and not subcl_muts and assessment["state"] == "ASSESSED":
+        mut_summary, mut_action, mut_action_style = "No resistance-associated variants detected", "PANEL ASSESSED", 5
+    elif not det_muts and not subcl_muts and assessment["state"] == "INCOMPLETE":
+        mut_summary = f"No resistance-associated variants detected; panel incomplete ({assessment['callable_positions']}/{assessment['positions']} sites callable)"
+        mut_action, mut_action_style = "INCOMPLETE", 6
+    elif not det_muts and not subcl_muts and assessment["state"] == "COMPLETENESS_UNVERIFIED":
+        mut_summary, mut_action, mut_action_style = "No resistance-associated variants detected; panel completeness unverified", "REVIEW", 6
+    elif assessment["state"] == "INCOMPLETE":
+        mut_summary += f"; panel incomplete ({assessment['callable_positions']}/{assessment['positions']} sites callable)"
+    if unclassified:
+        names = ", ".join(r.get("mutation", "?") for r in unclassified)
+        mut_summary += f" (Unclassified for review: {names})"
+    review = review_mutations(mutation_rows)
+    if review:
+        mut_summary += f" (For review, rare neighbour on the same reads: {describe_review(review)})"
+        if not det_muts and not subcl_muts:
+            mut_action, mut_action_style = "REVIEW", 6
+
+    phase_summary = summarize_phasing(phasing_rows)
+    phase_flag = "REVIEW PHASING" if phasing_rows else "NOT ASSESSED"
+    phase_flag_style = 6 if phasing_rows else 0
+    if any(str(r.get("phase_state", "")).strip().upper() == "CIS (COMPOUND)" for r in phasing_rows):
+        phase_flag = "COMPOUND MUTATION (CIS)"
+        phase_flag_style = 4
+    elif any(str(r.get("phase_state", "")).strip().upper() == "COEXISTING (COMPOUND + POLYCLONAL)" for r in phasing_rows):
+        phase_flag = "COEXISTING PHASE EVIDENCE"
+        phase_flag_style = 4
+    elif any(str(r.get("phase_state", "")).strip().upper() == "TRANS (POLYCLONAL)" for r in phasing_rows):
+        phase_flag = "TRANS PHASE EVIDENCE"
+        phase_flag_style = 6
+
+    return [
+        [("", 0), ("", 0), ("", 0), ("", 0)],
+        [("BCR-ABL1 TARGETED ASSAY SUMMARY", 3), ("", 3), ("", 3), ("", 3)],
+        [("Primary Fusion Isoform", 7), ("Major/Minor BCR breakpoint", 0), (prim_iso, 8), ("PASS" if prim_iso != "None detected" else "INFO", 5 if prim_iso != "None detected" else 0)],
+        [("Resistance Mutations", 7), ("Branford ABL1 panel", 0), (mut_summary, 4 if det_muts else (6 if subcl_muts or unclassified or review or assessment["state"] != "ASSESSED" else 5)), (mut_action, mut_action_style)],
+        [("Compound Phasing Status", 7), ("Single-molecule read phasing", 0), (phase_summary, phase_flag_style), (phase_flag, phase_flag_style)],
+    ]

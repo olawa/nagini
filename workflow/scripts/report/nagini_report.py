@@ -11,11 +11,9 @@ import bisect
 import collections
 import csv
 import gzip
-import json
 import os
 
 import re
-from datetime import datetime, timezone
 
 import sys
 from typing import Any, Dict
@@ -72,6 +70,7 @@ from nagini_report_parse import (
     _identity_metric,
     _find_metric,
     parse_bcr_abl_tsv,
+    merge_small_variants,
 )
 from nagini_report_xlsx import (
     table,
@@ -94,7 +93,133 @@ from nagini_report_bcr_abl import (
     normalize_aa_notation,
     _match_caller_variant_to_branford,
     build_bcr_abl_sheet,
+    has_bcr_abl_inputs,
+    read_bcr_abl_stats,
+    kinase_domain_depth,
+    depth_filter,
+    branford_snv_rows,
+    bcr_abl_caller_label,
+    bcr_abl_overview_rows,
 )
+from nagini_report_overview import (
+    read_metrics,
+    mean_coverages,
+    low_coverage_regions,
+    classify_findings,
+    small_variant_caller_label,
+    metadata_rows,
+    bcr_abl_quality_rows,
+    targeted_quality_rows,
+    variant_summary_rows,
+    pathogenic_preview_rows,
+    cnv_preview_rows,
+    translocation_preview_rows,
+    low_coverage_rows,
+)
+
+
+def _resolve_vcf(path):
+    """A VCF path, falling back to the uncompressed file when the .gz is missing or empty.
+
+    Rindels and bcftools write ``.vcf.gz`` in some runs and a plain ``.vcf``
+    in others (their output is only compressed when the rule gets to it).
+    """
+    if (not os.path.isfile(path) or os.path.getsize(path) == 0) and path.endswith(".gz"):
+        uncompressed = path[:-3]
+        if os.path.isfile(uncompressed) and os.path.getsize(uncompressed) > 0:
+            return uncompressed
+    return path
+
+
+def load_small_variants(snv_vcf, caller, vardictrust_vcf, rindels_vcf, bcftools_vcf):
+    """The primary caller's variants, and those of the extra BCR-ABL1 callers kept apart."""
+    snv_columns, snvs, detected_caller = parse_small_variant_vcf(snv_vcf, default_caller=caller)
+
+    other_caller_snvs = []
+    if vardictrust_vcf and os.path.isfile(vardictrust_vcf):
+        _, vardict_snvs, _ = parse_small_variant_vcf(vardictrust_vcf, default_caller="VarDictRust")
+        other_caller_snvs.extend(vardict_snvs)
+
+    for vcf, name in ((rindels_vcf, "Rindels"), (bcftools_vcf, "bcftools")):
+        if vcf:
+            vcf = _resolve_vcf(vcf)
+            if os.path.isfile(vcf):
+                _, extra_snvs, _ = parse_small_variant_vcf(vcf, default_caller=name)
+                other_caller_snvs.extend(extra_snvs)
+
+    return snv_columns, snvs, detected_caller, other_caller_snvs
+
+
+def _annotated_table(path, cytobands):
+    columns, rows = parse_tsv(path)
+    return annotate_sv_rows(columns, rows, cytobands)
+
+
+def load_sv_tables(cytoband, sv_tsv, translocations_tsv, rindels_sv_tsv, rindels_translocations_tsv,
+                   savana_sv_tsv, savana_translocations_tsv,
+                   sniffles2_mosaic_sv_tsv, sniffles2_mosaic_translocations_tsv):
+    """Structural variants and translocations from every caller, in one table each.
+
+    Two or three callers reach breakpoints by different evidence: Sniffles2
+    from split and spanning reads, Rindels --sv-lite from pair and clip
+    evidence without assembly, and SAVANA from somatic classification against
+    1000G germline SVs. One table with a Caller column lets a breakpoint
+    call be corroborated instead of read from one caller alone.  The
+    mosaic-mode Sniffles2 run reports low-allele-fraction SVs only, so its
+    rows add to the ordinary Sniffles2 rows rather than repeat them.
+    """
+    cytobands = CytobandLookup(cytoband)
+    sv_columns, svs = _annotated_table(sv_tsv, cytobands)
+    translocation_columns, translocations = _annotated_table(translocations_tsv, cytobands)
+    rindels_sv_columns, rindels_svs = _annotated_table(rindels_sv_tsv, cytobands)
+    rindels_trans_columns, rindels_translocations = _annotated_table(rindels_translocations_tsv, cytobands)
+    savana_sv_columns, savana_svs = _annotated_table(savana_sv_tsv, cytobands)
+    savana_trans_columns, savana_translocations = _annotated_table(savana_translocations_tsv, cytobands)
+    mosaic_sv_columns, mosaic_svs = _annotated_table(sniffles2_mosaic_sv_tsv, cytobands)
+    mosaic_trans_columns, mosaic_translocations = _annotated_table(sniffles2_mosaic_translocations_tsv, cytobands)
+    sv_columns, svs = merge_caller_rows(
+        (sv_columns, svs, "Sniffles2"),
+        (mosaic_sv_columns, mosaic_svs, "Sniffles2-mosaic"),
+        (rindels_sv_columns, rindels_svs, "Rindels"),
+        (savana_sv_columns, savana_svs, "SAVANA"),
+    )
+    translocation_columns, translocations = merge_caller_rows(
+        (translocation_columns, translocations, "Sniffles2"),
+        (mosaic_trans_columns, mosaic_translocations, "Sniffles2-mosaic"),
+        (rindels_trans_columns, rindels_translocations, "Rindels"),
+        (savana_trans_columns, savana_translocations, "SAVANA"),
+    )
+    return sv_columns, svs, translocation_columns, translocations
+
+
+def _ideogram_sheet(cnv_ideogram, sample, reference_build):
+    """The whole-genome ideogram on its own sheet, or None when there is no image.
+
+    It goes on its own sheet rather than onto the CNVs table: the image would
+    sit under a sheet whose row count varies with the sample, and a
+    whole-genome picture is what a reader opens first.
+    """
+    if not (cnv_ideogram and os.path.isfile(cnv_ideogram) and os.path.getsize(cnv_ideogram) > 0):
+        return None
+    ideogram_rows = [
+        [("WHOLE-GENOME IDEOGRAM", 2), ("", 2), ("", 2), ("", 2)],
+        [("Sample", 7), (sample, 0), ("Reference Genome", 7), (reference_build, 0)],
+        [("Source", 7), ("Rindels read-count density and BAF", 0), ("", 0), ("", 0)],
+        [("", 0), ("", 0), ("", 0), ("", 0)],
+    ]
+    return (
+        "Ideogram",
+        ReportLayout(
+            ideogram_rows,
+            image_info={
+                "path": cnv_ideogram,
+                "cell": "A6",
+                "x_scale": 0.45,
+                "y_scale": 0.45,
+            },
+        ),
+        LAYOUT,
+    )
 
 
 def generate_report(output, sample, sample_type, reference_build, annotation, snv_vcf,
@@ -114,167 +239,40 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
                     bcr_abl_bcftools_vcf="",
                     bcr_abl_min_relative_depth=0.10,
                     bcr_abl_min_depth=50.0):
+    """Read every input, build the sheets and write the workbook.
 
-    snv_columns, snvs, detected_caller = parse_small_variant_vcf(snv_vcf, default_caller=caller)
+    The steps, in order: parse the inputs; decide whether this is a BCR-ABL1
+    run; merge the small-variant callers; build the Overview from the parsed
+    tables; add the BCR-ABL1 and Ideogram sheets and one sheet per table.
+    """
+    snv_columns, snvs, detected_caller, other_caller_snvs = load_small_variants(
+        snv_vcf, caller, bcr_abl_vardictrust_vcf, bcr_abl_rindels_vcf, bcr_abl_bcftools_vcf
+    )
 
-    other_caller_snvs = []
-    if bcr_abl_vardictrust_vcf and os.path.isfile(bcr_abl_vardictrust_vcf):
-        _, vardict_snvs, _ = parse_small_variant_vcf(bcr_abl_vardictrust_vcf, default_caller="VarDictRust")
-        other_caller_snvs.extend(vardict_snvs)
-
-    if bcr_abl_rindels_vcf:
-        r_vcf = bcr_abl_rindels_vcf
-        if (not os.path.isfile(r_vcf) or os.path.getsize(r_vcf) == 0) and r_vcf.endswith(".gz"):
-            uncompressed = r_vcf[:-3]
-            if os.path.isfile(uncompressed) and os.path.getsize(uncompressed) > 0:
-                r_vcf = uncompressed
-        if os.path.isfile(r_vcf):
-            _, rindels_snvs, _ = parse_small_variant_vcf(r_vcf, default_caller="Rindels")
-            other_caller_snvs.extend(rindels_snvs)
-
-    if bcr_abl_bcftools_vcf:
-        b_vcf = bcr_abl_bcftools_vcf
-        if (not os.path.isfile(b_vcf) or os.path.getsize(b_vcf) == 0) and b_vcf.endswith(".gz"):
-            uncompressed = b_vcf[:-3]
-            if os.path.isfile(uncompressed) and os.path.getsize(uncompressed) > 0:
-                b_vcf = uncompressed
-        if os.path.isfile(b_vcf):
-            _, bcftools_snvs, _ = parse_small_variant_vcf(b_vcf, default_caller="bcftools")
-            other_caller_snvs.extend(bcftools_snvs)
-
-
-    sv_columns, svs = parse_tsv(sv_tsv)
-    translocation_columns, translocations = parse_tsv(translocations_tsv)
     cnv_columns, cnvs = parse_tsv(cnv_tsv)
-    cytobands = CytobandLookup(cytoband)
-    sv_columns, svs = annotate_sv_rows(sv_columns, svs, cytobands)
-    translocation_columns, translocations = annotate_sv_rows(
-        translocation_columns, translocations, cytobands
-    )
-
-    # Two or three callers reach breakpoints by different evidence: Sniffles2
-    # from split and spanning reads, Rindels --sv-lite from pair and clip
-    # evidence without assembly, and SAVANA from somatic classification against
-    # 1000G germline SVs. One table with a Caller column lets a breakpoint
-    # call be corroborated instead of read from one caller alone.
-    rindels_sv_columns, rindels_svs = parse_tsv(rindels_sv_tsv)
-    rindels_sv_columns, rindels_svs = annotate_sv_rows(
-        rindels_sv_columns, rindels_svs, cytobands
-    )
-    rindels_trans_columns, rindels_translocations = parse_tsv(rindels_translocations_tsv)
-    rindels_trans_columns, rindels_translocations = annotate_sv_rows(
-        rindels_trans_columns, rindels_translocations, cytobands
-    )
-    savana_sv_columns, savana_svs = parse_tsv(savana_sv_tsv)
-    savana_sv_columns, savana_svs = annotate_sv_rows(
-        savana_sv_columns, savana_svs, cytobands
-    )
-    savana_trans_columns, savana_translocations = parse_tsv(savana_translocations_tsv)
-    savana_trans_columns, savana_translocations = annotate_sv_rows(
-        savana_trans_columns, savana_translocations, cytobands
-    )
-    # The mosaic-mode Sniffles2 run reports low-allele-fraction SVs only, so
-    # its rows add to the ordinary Sniffles2 rows rather than repeat them.
-    mosaic_sv_columns, mosaic_svs = parse_tsv(sniffles2_mosaic_sv_tsv)
-    mosaic_sv_columns, mosaic_svs = annotate_sv_rows(
-        mosaic_sv_columns, mosaic_svs, cytobands
-    )
-    mosaic_trans_columns, mosaic_translocations = parse_tsv(sniffles2_mosaic_translocations_tsv)
-    mosaic_trans_columns, mosaic_translocations = annotate_sv_rows(
-        mosaic_trans_columns, mosaic_translocations, cytobands
-    )
-    sv_columns, svs = merge_caller_rows(
-        (sv_columns, svs, "Sniffles2"),
-        (mosaic_sv_columns, mosaic_svs, "Sniffles2-mosaic"),
-        (rindels_sv_columns, rindels_svs, "Rindels"),
-        (savana_sv_columns, savana_svs, "SAVANA"),
-    )
-    translocation_columns, translocations = merge_caller_rows(
-        (translocation_columns, translocations, "Sniffles2"),
-        (mosaic_trans_columns, mosaic_translocations, "Sniffles2-mosaic"),
-        (rindels_trans_columns, rindels_translocations, "Rindels"),
-        (savana_trans_columns, savana_translocations, "SAVANA"),
+    sv_columns, svs, translocation_columns, translocations = load_sv_tables(
+        cytoband, sv_tsv, translocations_tsv, rindels_sv_tsv, rindels_translocations_tsv,
+        savana_sv_tsv, savana_translocations_tsv,
+        sniffles2_mosaic_sv_tsv, sniffles2_mosaic_translocations_tsv,
     )
     wgs_columns, wgs_rows = parse_tsv(wgs_coverage)
     target_columns, target_rows = parse_tsv(target_coverage)
     cramino_columns, cramino_rows = parse_cramino(cramino)
-    # The same statistics over the target BAM only. Genome-wide read metrics
-    # on an adaptive run describe mostly rejected reads, which is not the
-    # population any call is made from.
     _target_cramino_columns, target_cramino_rows = parse_cramino(target_cramino)
-    target_cramino_dict = {row["Metric"]: row["Value"] for row in target_cramino_rows}
 
     bcr_abl_fusion_rows = parse_bcr_abl_tsv(bcr_abl_fusion)
     bcr_abl_mutation_rows = parse_bcr_abl_tsv(bcr_abl_mutations)
     bcr_abl_phasing_rows = parse_bcr_abl_tsv(bcr_abl_phasing)
     bcr_abl_exon_rows = parse_bcr_abl_tsv(bcr_abl_exon_coverage)
     bcr_abl_all_sites_rows = parse_bcr_abl_tsv(bcr_abl_all_sites)
-    has_bcr_abl = bool(
-        bcr_abl_fusion_rows
-        or bcr_abl_mutation_rows
-        or bcr_abl_phasing_rows
-        or bcr_abl_exon_rows
-        or bcr_abl_all_sites_rows
-        or any(
-            os.path.exists(p)
-            for p in (
-                bcr_abl_fusion,
-                bcr_abl_mutations,
-                bcr_abl_phasing,
-                bcr_abl_exon_coverage,
-                bcr_abl_all_sites,
-            )
-            if p
-        )
+    has_bcr_abl = has_bcr_abl_inputs(
+        bcr_abl_fusion_rows, bcr_abl_mutation_rows, bcr_abl_phasing_rows,
+        bcr_abl_exon_rows, bcr_abl_all_sites_rows,
+        (bcr_abl_fusion, bcr_abl_mutations, bcr_abl_phasing, bcr_abl_exon_coverage, bcr_abl_all_sites),
     )
 
-    bcr_read_stats = {}
-    if has_bcr_abl and bcr_abl_fusion:
-        f_json = bcr_abl_fusion.rsplit(".", 1)[0] + ".json"
-        if os.path.isfile(f_json):
-            try:
-                with open(f_json, "r", encoding="utf-8") as f:
-                    bcr_read_stats = json.load(f).get("read_stats", {})
-            except Exception:
-                bcr_read_stats = {}
-        if not bcr_read_stats and os.path.isfile(bcr_abl_fusion):
-            try:
-                with open(bcr_abl_fusion, "r", encoding="utf-8") as f:
-                    for line in f:
-                        if not line.startswith("#"):
-                            break
-                        if "=" in line:
-                            k, v = line[1:].strip().split("=", 1)
-                            bcr_read_stats[k.strip()] = v.strip()
-            except Exception:
-                pass
-
-    kd_depth_label = "Mean depth at unique ABL1 resistance panel sites"
-
-    kd_val = 0.0
-    if bcr_abl_all_sites_rows:
-        depths = {}
-        for row in bcr_abl_all_sites_rows:
-            pos = str(row.get("pos", row.get("position", "")))
-            if pos:
-                try:
-                    depths.setdefault(
-                        f"{row.get('chrom', '')}:{pos}",
-                        float(row.get("depth", row.get("dp", 0)) or 0),
-                    )
-                except (TypeError, ValueError):
-                    pass
-        kd_val = sum(depths.values()) / len(depths) if depths else 0.0
-    elif bcr_abl_exon_rows:
-        abl_exon_rows = [r for r in bcr_abl_exon_rows if "ABL1" in str(r.get("exon", "")).upper()]
-        kd_depth_label = "Mean depth across ABL1 exons (panel-site depth unavailable)"
-        total_exon_len = sum(int(r.get("length_bp", r.get("length", 0))) for r in abl_exon_rows)
-        if total_exon_len > 0:
-            avg_exon_cov = sum(
-                float(r.get("mean_depth", 0.0)) * int(r.get("length_bp", r.get("length", 0)))
-                for r in abl_exon_rows
-            ) / total_exon_len
-            kd_val = avg_exon_cov
+    bcr_read_stats = read_bcr_abl_stats(bcr_abl_fusion) if has_bcr_abl else {}
+    kd_val, kd_depth_label = kinase_domain_depth(bcr_abl_all_sites_rows, bcr_abl_exon_rows)
 
     min_depth_cutoff = 0.0
     if has_bcr_abl and kd_val > 0:
@@ -283,47 +281,11 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         )
 
     if has_bcr_abl and min_depth_cutoff > 0:
-        def _passes_depth(var_record):
-            try:
-                dp = float(str(var_record.get("Depth", 0)).split(",")[0])
-            except (ValueError, TypeError):
-                dp = 0.0
-            return dp >= min_depth_cutoff
+        passes_depth = depth_filter(min_depth_cutoff)
+        other_caller_snvs = [v for v in other_caller_snvs if passes_depth(v)]
+        snvs = [v for v in snvs if passes_depth(v)]
 
-        other_caller_snvs = [v for v in other_caller_snvs if _passes_depth(v)]
-        snvs = [v for v in snvs if _passes_depth(v)]
-
-    branford_snvs = []
-    if has_bcr_abl and bcr_abl_mutation_rows:
-        for r in bcr_abl_mutation_rows:
-            st = str(r.get("status", "")).upper()
-            if st in ("DETECTED", "SUBCLONAL") or float(r.get("vaf_percent", 0.0) or 0.0) > 0:
-                vaf_str = format_vaf(r.get("vaf_percent", ""), scale="percent")
-                branford_snvs.append({
-                    "Caller": "Branford Pileup Caller",
-                    "Chromosome": str(r.get("chrom", "chr9")),
-                    "Position": int(r.get("pos", 0)),
-                    "Reference": str(r.get("ref", "")),
-                    "Alternate": str(r.get("alt", "")),
-                    "Filter": "PASS" if st == "DETECTED" else st,
-                    "Quality": ".",
-                    "VAF": vaf_str,
-                    "Depth": r.get("depth", ""),
-                    "Allele depth": r.get("ad_alt", ""),
-                    "Gene": "ABL1",
-                    "Consequence": r.get("aa_change", r.get("mutation", "")),
-                    "Impact": "",
-                    "HGVSc": "",
-                    "HGVSp": r.get("aa_change", ""),
-                    "Existing variation": r.get("mutation", ""),
-                    "gnomAD_AF": "",
-                    # Left empty: this row comes from the Branford caller,
-                    # not from ClinVar. The caller's own classification and
-                    # the TKI profile are on the BCR-ABL1 sheet.
-                    "ClinVar_Significance": "",
-                    "ClinVar_Disease": "",
-                    "ClinVar_Review": "",
-                })
+    branford_snvs = branford_snv_rows(bcr_abl_mutation_rows)
 
     if has_bcr_abl:
         for v in other_caller_snvs:
@@ -331,532 +293,39 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         for v in snvs:
             v["VAF"] = format_vaf(v.get("VAF", ""), scale="fraction")
 
-    all_snvs = list(snvs) + branford_snvs + other_caller_snvs
-    if all_snvs:
-        def _sort_snv(item):
-            chrom_str = str(item.get("Chromosome", "")).lower().removeprefix("chr")
-            try:
-                c_idx = int(chrom_str)
-            except ValueError:
-                c_idx = 100 if chrom_str == "x" else (101 if chrom_str == "y" else (102 if chrom_str in ("m", "mt") else 103))
-            try:
-                pos_idx = int(item.get("Position", 0))
-            except (ValueError, TypeError):
-                pos_idx = 0
-            return (c_idx, chrom_str, pos_idx, str(item.get("Caller", "")))
-        all_snvs.sort(key=_sort_snv)
-        snvs = all_snvs
+    snvs = merge_small_variants(snvs, branford_snvs, other_caller_snvs)
+    findings = classify_findings(snvs, cnvs, svs)
 
-    pass_count = sum(record["Filter"] in {"PASS", "."} for record in snvs)
-    pathogenic_snvs = [
-        r for r in snvs if _is_pathogenic_clinvar(r.get("ClinVar_Significance", ""))
-    ]
-    high_impact_snvs = [
-        r for r in snvs if str(r.get("Impact", "")).upper() == "HIGH"
-    ]
-
-    # Partition SVs into intra-chromosomal (DEL, DUP, INS, INV) vs inter-chromosomal / breakends
-    svs_intra = [
-        r for r in svs
-        if str(r.get("translocation", "")).lower() not in ("true", "1")
-        and str(r.get("svtype", "")).upper() not in ("BND", "TRA")
-    ]
-    target_svs = [
-        r for r in svs_intra if r.get("genes") and r.get("genes") != "."
-    ]
-
-    cnv_non_diploid = [
-        c for c in cnvs if str(c.get("event_type", "")).upper() not in ("DIPLOID", "")
-    ]
-    target_cnvs = [
-        c for c in cnv_non_diploid
-        if str(c.get("is_target_region", "")).lower() in ("true", "1")
-    ]
-
-    cramino_dict = {row["Metric"]: row["Value"] for row in cramino_rows}
-    yield_gb = _find_metric(cramino_dict, "Yield [Gb]", "Yield", "Bases")
-    total_reads = _find_metric(
-        cramino_dict,
-        "Number of reads",
-        # cramino labels this "Number of alignments".
-        "Number of alignments",
-        "Total reads",
-        "Read count",
-    )
-    # cramino reports alignment identity rather than a basecall Q in some
-    # versions, so both are looked up and the label follows what was found.
-    _quality_keys = (
-        "Mean read quality",
-        "Mean quality",
-        "Average read quality",
-        "Mean base quality",
-        "Median read quality",
-        "Quality",
-        "Q-score",
-    )
-    # Median before mean: a read-length and identity distribution this skewed
-    # -- most reads are the few hundred bases adaptive sampling rejected --
-    # has a mean that describes neither population.
-    _identity_keys = ("Median identity", "Mean identity", "Identity")
-    mean_q = _find_metric(cramino_dict, *_quality_keys)
-    read_accuracy_label = "Mean Base Quality (Q)"
-    read_accuracy_hint = "Average basecall Q-score"
-    if not mean_q:
-        identity, identity_key = _identity_metric(cramino_dict, _identity_keys)
-        if identity:
-            mean_q = identity
-            read_accuracy_label = f"{identity_key} [%]".replace("identity", "Read Identity")
-            read_accuracy_hint = "Alignment identity, all reads"
-
-    target_accuracy, target_accuracy_key = _identity_metric(
-        target_cramino_dict, _identity_keys
-    )
-    if not target_accuracy:
-        target_accuracy = _find_metric(target_cramino_dict, *_quality_keys)
-        target_accuracy_key = "Read accuracy"
-    target_accuracy_n50 = _find_metric(
-        target_cramino_dict, "Read length N50", "N50", "N50 read length"
-    )
-    target_accuracy_reads = _find_metric(
-        target_cramino_dict,
-        "Number of reads",
-        "Number of alignments",
-        "Total reads",
-        "Read count",
-    )
-    n50_bp = _find_metric(cramino_dict, "Read length N50", "N50", "N50 read length")
-    median_len = _find_metric(cramino_dict, "Median read length", "Median length", "Median")
-
-    if has_bcr_abl and bcr_read_stats:
-        if "yield_gb" in bcr_read_stats and bcr_read_stats["yield_gb"] is not None:
-            yield_gb = f"{float(bcr_read_stats['yield_gb']):.2f}"
-        if "total_reads" in bcr_read_stats and bcr_read_stats["total_reads"] is not None:
-            total_reads = str(bcr_read_stats["total_reads"])
-        # mean_qs, not the old mean_q: that held an accuracy in percent, which
-        # was shown as a Q and checked against Q thresholds.
-        if bcr_read_stats.get("mean_qs") not in (None, ""):
-            mean_q = f"{float(bcr_read_stats['mean_qs']):.2f}"
-            read_accuracy_label = "Mean Read Quality (Q)"
-            read_accuracy_hint = "Mean of the basecaller's per-read Q (qs tag)"
-        if "n50_bp" in bcr_read_stats and bcr_read_stats["n50_bp"] is not None:
-            n50_bp = str(int(float(bcr_read_stats["n50_bp"])))
-        if "median_bp" in bcr_read_stats and bcr_read_stats["median_bp"] is not None:
-            median_len = f"{float(bcr_read_stats['median_bp']):.2f}"
-        if "on_target_accuracy" in bcr_read_stats and bcr_read_stats["on_target_accuracy"] is not None:
-            target_accuracy = f"{float(bcr_read_stats['on_target_accuracy']):.2f}"
-            target_accuracy_key = "On-target read accuracy [%]"
-        if "on_target_n50_bp" in bcr_read_stats and bcr_read_stats["on_target_n50_bp"] is not None:
-            target_accuracy_n50 = str(int(float(bcr_read_stats["on_target_n50_bp"])))
-        if "on_target_reads" in bcr_read_stats and bcr_read_stats["on_target_reads"] is not None:
-            target_accuracy_reads = str(bcr_read_stats["on_target_reads"])
-
-
-    wgs_cov = next(
-        (str(row.get("mean", "")) for row in wgs_rows if str(row.get("chrom", "")).lower() == "total"),
-        (str(wgs_rows[0].get("mean", "")) if wgs_rows else "")
-    )
-    # mosdepth --by writes both a whole-reference "total" row and an in-region
-    # "total_region" row, and "total" sorts first.  Substring-matching "total"
-    # therefore picked the genome-wide mean as the target mean, which made the
-    # target depth read like the background and fold enrichment like 1.0x.
-    target_cov = next(
-        (
-            str(row.get("mean", ""))
-            for row in target_rows
-            if str(row.get("chrom", "")).strip().lower() == "total_region"
-        ),
-        next(
-            (
-                str(row.get("mean", ""))
-                for row in target_rows
-                if str(row.get("chrom", "")).strip().lower() == "total"
-            ),
-            (str(target_rows[0].get("mean", "")) if target_rows else ""),
-        ),
-    )
-
-    try:
-        q_val = float(mean_q.split()[0])
-        q_status, q_style = ("PASS", 5) if q_val >= 12.0 else (("BORDERLINE", 6) if q_val >= 10.0 else ("LOW", 4))
-    except (ValueError, TypeError, IndexError):
-        q_status, q_style = ("INFO", 0)
-
-    try:
-        t_val = float(target_cov.split()[0])
-        t_status, t_style = ("PASS", 5) if t_val >= 30.0 else (("BORDERLINE", 6) if t_val >= 15.0 else ("LOW", 4))
-    except (ValueError, TypeError, IndexError):
-        t_val = None
-        t_status, t_style = ("INFO", 0)
-
-    target_dist_map = parse_mosdepth_dist(target_dist)
-    pct_20x = target_dist_map.get(20)
-    pct_30x = target_dist_map.get(30)
-    pct_20x_str = f"{pct_20x * 100:.1f}%" if pct_20x is not None else "N/A"
-    pct_30x_str = f"{pct_30x * 100:.1f}%" if pct_30x is not None else "N/A"
-    if pct_20x is not None:
-        p20_val = pct_20x * 100.0
-        p20_status, p20_style = (
-            ("PASS", 5) if p20_val >= 90.0 else (("BORDERLINE", 6) if p20_val >= 80.0 else ("LOW", 4))
-        )
-    else:
-        p20_status, p20_style = ("INFO", 0)
-
-    total_fusion_reads = sum(int(r.get("read_count", 0)) for r in bcr_abl_fusion_rows)
-    raw_reads_num = 0
-    try:
-        raw_reads_num = int(float(str(total_reads).replace(",", "")))
-    except (ValueError, TypeError):
-        raw_reads_num = 0
-
-    if raw_reads_num > 0 and total_fusion_reads > 0:
-        target_enrich_pct = (total_fusion_reads / raw_reads_num) * 100.0
-        target_enrich_str = f"{target_enrich_pct:.2f}%"
-        enrich_status, enrich_style = ("PASS", 5) if target_enrich_pct >= 0.5 else ("INFO", 0)
-    else:
-        target_enrich_str = "N/A"
-        enrich_status, enrich_style = ("INFO", 0)
-
-    if kd_val > 0:
-        kd_depth_str = f"{kd_val:.1f}x"
-        kd_status, kd_style = ("PASS", 5) if kd_val >= 100.0 else (("BORDERLINE", 6) if kd_val >= 20.0 else ("LOW", 4))
-    else:
-        kd_depth_str = "N/A"
-        kd_status, kd_style = ("INFO", 0)
-
-    try:
-        w_val = float(wgs_cov.split()[0])
-    except (ValueError, TypeError, IndexError):
-        w_val = None
-
-    if t_val is not None and w_val is not None and w_val > 0:
-        fold_enr = t_val / w_val
-        fold_enr_str = f"{fold_enr:.1f}x"
-        fold_enr_status, fold_enr_style = (
-            ("PASS", 5) if fold_enr >= 5.0 else (("BORDERLINE", 6) if fold_enr >= 2.0 else ("LOW", 4))
-        )
-    else:
-        fold_enr_str = "N/A"
-        fold_enr_status, fold_enr_style = ("INFO", 0)
-
-    low_cov_20x = []
-    if not has_bcr_abl:
-        # mosdepth --by writes a whole-reference row per chromosome as well as
-        # a "<chrom>_region" row for the part inside the BED, and a chromosome
-        # the design never touches still gets a _region row of length 0.
-        # Treating every row as a target region listed chromosomes that are
-        # not in the design at 0.00x as severely low-coverage targets, and
-        # mixed whole-chromosome means in among the real ones.
-        region_rows = [
-            row
-            for row in target_rows
-            if str(row.get("chrom", "")).strip().lower().endswith("_region")
-            and str(row.get("chrom", "")).strip().lower() != "total_region"
-        ]
-        if region_rows:
-            candidates = []
-            for row in region_rows:
-                try:
-                    covered = float(str(row.get("length", 0)).split()[0])
-                except (ValueError, TypeError):
-                    covered = 0.0
-                if covered <= 0:
-                    continue  # chromosome absent from the design
-                name = str(row.get("chrom", "")).strip()
-                candidates.append((name[: -len("_region")], row))
-        else:
-            # A summary written without --by, or one that names each interval
-            # instead: fall back to every row that is not the run total.
-            candidates = [
-                (str(row.get("chrom", "")).strip(), row)
-                for row in target_rows
-                if str(row.get("chrom", "")).strip()
-                and str(row.get("chrom", "")).strip().lower() != "total"
-            ]
-
-        for name, row in candidates:
-            try:
-                m_cov = float(str(row.get("mean", 0)).split()[0])
-            except (ValueError, TypeError):
-                continue
-            if m_cov < 20.0:
-                low_cov_20x.append((name, m_cov))
-        low_cov_20x.sort(key=lambda x: x[1])
-        low_20x_count = len(low_cov_20x)
-        low_cov_status, low_cov_style = (
-            ("PASS", 5) if low_20x_count == 0 else (("REVIEW", 6) if low_20x_count <= 5 else ("ACTION REQUIRED", 4))
-        )
+    metrics = read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats)
+    wgs_cov, target_cov = mean_coverages(wgs_rows, target_rows)
+    low_cov_20x = [] if has_bcr_abl else low_coverage_regions(target_rows)
 
     if has_bcr_abl:
-        active_callers = []
-        if bcr_abl_mutation_rows:
-            active_callers.append("Branford Pileup Caller")
-        if bcr_abl_vardictrust_vcf and os.path.isfile(bcr_abl_vardictrust_vcf):
-            active_callers.append("VarDictRust")
-        if bcr_abl_rindels_vcf and os.path.isfile(bcr_abl_rindels_vcf):
-            active_callers.append("Rindels")
-        if bcr_abl_bcftools_vcf and os.path.isfile(bcr_abl_bcftools_vcf):
-            active_callers.append("bcftools")
-        if detected_caller and detected_caller not in active_callers:
-            active_callers.insert(0, detected_caller)
-        if active_callers:
-            caller_display = " + ".join(active_callers)
-        else:
-            caller_display = "Branford Pileup Caller"
-    else:
-        caller_display = detected_caller
-        if platform and "clairs" in (caller_display or "").lower():
-            caller_display = f"ClairS-TO ({platform})"
-        elif not caller_display:
-            caller_display = "ClairS-TO"
-
-    target_display = (
-        "BCR-ABL1 Target Exons"
-        if has_bcr_abl
-        else (os.path.basename(design_bed) if design_bed else "Whole Genome (WGS)")
-    )
-
-    demux_meta = parse_demux_info(demux_summary, sample, barcode)
-    barcode_display = demux_meta["barcode"] or barcode or "N/A"
-    demux_yield_display = (
-        f"{demux_meta['reads']} reads ({demux_meta['fraction']})"
-        if demux_meta["reads"]
-        else ("Assigned" if barcode else "N/A")
-    )
-
-    # Fluffy-Style Overview Layout with rich sections and status color coding
-    overview = [
-        [("NAGINI NANOPORE ANALYSIS REPORT", 2), ("", 2), ("", 2), ("", 2)],
-        [("", 0), ("", 0), ("", 0), ("", 0)],
-        [("SAMPLE & PIPELINE METADATA", 3), ("", 3), ("", 3), ("", 3)],
-        # The lab identifier leads where there is one: the pipeline's sample id
-        # is derived from the barcode and is not what a result is reported
-        # under, so a workbook that shows only it cannot be filed.
-        [("DNA Number", 7), (dna_number or "N/A", 0), ("Sample ID (pipeline)", 7), (sample, 0)],
-        [("Sample Type", 7), (f"Tumor ({sample_type})" if sample_type == "T" else f"Normal ({sample_type})", 0), ("Reference Genome", 7), (reference_build, 0)],
-        [("Sequencing Platform", 7), ("Oxford Nanopore (ONT)", 0), ("Barcode / Demux ID", 7), (barcode_display, 0)],
-        [("Demux Pool Fraction", 7), (demux_yield_display, 0), ("Pipeline Status", 7), ("COMPLETED", 5)],
-        [("Small Variant Caller", 7), (caller_display, 0), ("Structural Variant Caller", 7), ("Sniffles2", 0)],
-        [("Variant Annotation", 7), (annotation, 0), ("Target Region / Panel", 7), (target_display, 0)],
-        [("Report Generated", 7), (datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 0), ("", 0), ("", 0)],
-        [("", 0), ("", 0), ("", 0), ("", 0)],
-    ]
-
-    if has_bcr_abl:
-        overview.extend([
-            [("QUALITY CONTROL & SEQUENCING METRICS", 3), ("", 3), ("VALUE", 3), ("STATUS", 3)],
-            [("Total Yield [Gb]", 7), ("Total sequenced yield", 0), (yield_gb or "N/A", 0), ("PASS" if yield_gb else "INFO", 5 if yield_gb else 0)],
-            [("Total Reads", 7), ("Total sequenced reads", 0), (total_reads or "N/A", 0), ("PASS" if total_reads else "INFO", 5 if total_reads else 0)],
-            [(read_accuracy_label, 7), (read_accuracy_hint, 0), (mean_q or "N/A", 0), (q_status, q_style)],
-            [("Read Length N50 [bp]", 7), ("N50 read length", 0), (n50_bp or "N/A", 0), ("PASS" if n50_bp else "INFO", 5 if n50_bp else 0)],
-            [("Median Read Length [bp]", 7), ("Median read length", 0), (median_len or "N/A", 0), ("PASS" if median_len else "INFO", 5 if median_len else 0)],
-            [("BCR-ABL1 Fusion Reads", 7), ("Total fusion-spanning reads (deduplicated)", 0), (total_fusion_reads, 0), ("PASS" if total_fusion_reads > 0 else "INFO", 5 if total_fusion_reads > 0 else 0)],
-            [("BCR-ABL1 Target Enrichment", 7), ("Fusion reads / total sequenced reads", 0), (target_enrich_str, 0), (enrich_status, enrich_style)],
-            [("Kinase Domain Mean Depth", 7), (kd_depth_label, 0), (kd_depth_str, 0), (kd_status, kd_style)],
-        ])
-    else:
-        overview.extend([
-            [("QUALITY CONTROL & SEQUENCING METRICS", 3), ("", 3), ("VALUE", 3), ("STATUS", 3)],
-            [("Total Yield [Gb]", 7), ("Total sequenced yield", 0), (yield_gb or "N/A", 0), ("PASS" if yield_gb else "INFO", 5 if yield_gb else 0)],
-            [("Total Reads", 7), ("Total sequenced reads", 0), (total_reads or "N/A", 0), ("PASS" if total_reads else "INFO", 5 if total_reads else 0)],
-            [(read_accuracy_label, 7), (read_accuracy_hint, 0), (mean_q or "N/A", 0), (q_status, q_style)],
-            [("Read Length N50 [bp]", 7), ("N50 read length", 0), (n50_bp or "N/A", 0), ("PASS" if n50_bp else "INFO", 5 if n50_bp else 0)],
-            [("Median Read Length [bp]", 7), ("Median read length", 0), (median_len or "N/A", 0), ("PASS" if median_len else "INFO", 5 if median_len else 0)],
-            [("Mean Target Coverage", 7), ("Mean depth in target BED", 0), (target_cov or "N/A", 0), (t_status, t_style)],
-            [("Target Fold Enrichment", 7), ("Target / WGS coverage ratio", 0), (fold_enr_str, 0), (fold_enr_status, fold_enr_style)],
-            [("Target Breadth (>=20x)", 7), ("% target bases >= 20x depth", 0), (pct_20x_str, 0), (p20_status, p20_style)],
-            [("Target Breadth (>=30x)", 7), ("% target bases >= 30x depth", 0), (pct_30x_str, 0), ("PASS" if (pct_30x and pct_30x >= 0.85) else ("INFO" if pct_30x is not None else "N/A"), 5 if (pct_30x and pct_30x >= 0.85) else 0)],
-            [("Mean WGS Coverage", 7), ("Mean whole-genome depth", 0), (wgs_cov or "N/A", 0), ("INFO", 0)],
-        ])
-        if target_cramino_rows:
-            overview.extend([
-                [("", 0), ("", 0), ("", 0), ("", 0)],
-                [("ON-TARGET READ STATISTICS", 3), ("Reads overlapping the design +/-25 kb", 3), ("VALUE", 3), ("STATUS", 3)],
-                [(f"On-Target {target_accuracy_key}" if target_accuracy_key else "On-Target Read Accuracy", 7), ("Identity of reads in the design", 0), (target_accuracy or "N/A", 0), ("INFO", 0)],
-                [("On-Target Reads", 7), ("Reads overlapping the design", 0), (target_accuracy_reads or "N/A", 0), ("INFO", 0)],
-                [("On-Target Read Length N50 [bp]", 7), ("N50 of reads in the design", 0), (target_accuracy_n50 or "N/A", 0), ("INFO", 0)],
-            ])
-
-    overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-    overview.append([("VARIANT CALLING SUMMARY", 3), ("", 3), ("COUNT", 3), ("FLAG / ACTION", 3)])
-    overview.append([("Total Small Variants", 7), ("SNVs and short indels", 0), (len(snvs), 0), ("PASS", 5)])
-    overview.append([("PASS Small Variants", 7), ("High-confidence calls", 0), (pass_count, 0), ("PASS", 5)])
-    overview.append([("ClinVar Pathogenic Variants", 7), ("Pathogenic / Likely Pathogenic", 0), (len(pathogenic_snvs), 0), ("ACTION REQUIRED" if pathogenic_snvs else "NONE", 4 if pathogenic_snvs else 5)])
-    overview.append([("High Impact Variants", 7), ("Stop gained / frameshift / splice", 0), (len(high_impact_snvs), 0), ("REVIEW" if high_impact_snvs else "NONE", 6 if high_impact_snvs else 5)])
-    if cnvs:
-        overview.append([("Total Copy Number Alterations", 7), ("Genome-wide CNV segments (Rindels)", 0), (len(cnv_non_diploid), 0), ("CNV DETECTED" if cnv_non_diploid else "NONE", 6 if cnv_non_diploid else 5)])
-        if target_cnvs:
-            overview.append([("Target-Overlapping CNVs", 7), ("CNVs overlapping design BED", 0), (len(target_cnvs), 0), ("REVIEW" if target_cnvs else "NONE", 6 if target_cnvs else 5)])
-    overview.append([("Structural Variants (Intra-chrom)", 7), ("DEL / DUP / INS / INV, all callers", 0), (len(svs_intra), 0), ("INFO", 0)])
-    overview.append([("Target-Overlapping SVs", 7), ("SVs overlapping panel genes", 0), (len(target_svs), 0), ("REVIEW" if target_svs else "NONE", 6 if target_svs else 5)])
-    overview.append([("Translocations / Breakends", 7), ("Inter-chromosomal rearrangements", 0), (len(translocations), 0), ("TRANSLOCATION DETECTED" if translocations else "NONE", 8 if translocations else 5)])
-    if not has_bcr_abl:
-        overview.append([("Low-Coverage Regions (<20x)", 7), ("Target regions below 20x depth", 0), (low_20x_count, 0), (low_cov_status, low_cov_style)])
-
-
-    # Add BCR-ABL summary block to overview if BCR-ABL data present
-    if has_bcr_abl:
-        prim_iso = next((r["fusion_isoform"] for r in bcr_abl_fusion_rows if r.get("status") == "PRIMARY"), "None detected")
-        active_muts = active_resistance_mutations(bcr_abl_mutation_rows)
-        det_muts = [r["mutation"] for r in active_muts if str(r.get("status", "")).upper() == "DETECTED"]
-        subcl_muts = [r["mutation"] for r in active_muts if str(r.get("status", "")).upper() == "SUBCLONAL"]
-        unclassified = [r for r in bcr_abl_mutation_rows if str(r.get("status", "")).upper() in {"DETECTED", "SUBCLONAL"} and not is_resistance_associated(r)]
-        assessment = panel_assessment(bcr_abl_all_sites_rows)
-
-        if det_muts:
-            mut_summary = ", ".join(det_muts)
-            if subcl_muts:
-                mut_summary += f" (Subclonal: {', '.join(subcl_muts)})"
-            mut_action = "ACTION REQUIRED"
-            mut_action_style = 4
-        elif subcl_muts:
-            mut_summary = f"Subclonal: {', '.join(subcl_muts)}"
-            mut_action = "SUBCLONAL"
-            mut_action_style = 6
-        else:
-            mut_summary = "Resistance panel not assessed"
-            mut_action = "NOT ASSESSED"
-            mut_action_style = 0
-
-        if not det_muts and not subcl_muts and assessment["state"] == "ASSESSED":
-            mut_summary, mut_action, mut_action_style = "No resistance-associated variants detected", "PANEL ASSESSED", 5
-        elif not det_muts and not subcl_muts and assessment["state"] == "INCOMPLETE":
-            mut_summary = f"No resistance-associated variants detected; panel incomplete ({assessment['callable_positions']}/{assessment['positions']} sites callable)"
-            mut_action, mut_action_style = "INCOMPLETE", 6
-        elif not det_muts and not subcl_muts and assessment["state"] == "COMPLETENESS_UNVERIFIED":
-            mut_summary, mut_action, mut_action_style = "No resistance-associated variants detected; panel completeness unverified", "REVIEW", 6
-        elif assessment["state"] == "INCOMPLETE":
-            mut_summary += f"; panel incomplete ({assessment['callable_positions']}/{assessment['positions']} sites callable)"
-        if unclassified:
-            names = ", ".join(r.get("mutation", "?") for r in unclassified)
-            mut_summary += f" (Unclassified for review: {names})"
-        review = review_mutations(bcr_abl_mutation_rows)
-        if review:
-            mut_summary += f" (For review, rare neighbour on the same reads: {describe_review(review)})"
-            if not det_muts and not subcl_muts:
-                mut_action, mut_action_style = "REVIEW", 6
-
-        phase_summary = summarize_phasing(bcr_abl_phasing_rows)
-        phase_flag = "REVIEW PHASING" if bcr_abl_phasing_rows else "NOT ASSESSED"
-        phase_flag_style = 6 if bcr_abl_phasing_rows else 0
-        if any(str(r.get("phase_state", "")).strip().upper() == "CIS (COMPOUND)" for r in bcr_abl_phasing_rows):
-            phase_flag = "COMPOUND MUTATION (CIS)"
-            phase_flag_style = 4
-        elif any(str(r.get("phase_state", "")).strip().upper() == "COEXISTING (COMPOUND + POLYCLONAL)" for r in bcr_abl_phasing_rows):
-            phase_flag = "COEXISTING PHASE EVIDENCE"
-            phase_flag_style = 4
-        elif any(str(r.get("phase_state", "")).strip().upper() == "TRANS (POLYCLONAL)" for r in bcr_abl_phasing_rows):
-            phase_flag = "TRANS PHASE EVIDENCE"
-            phase_flag_style = 6
-
-        overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-        overview.append([("BCR-ABL1 TARGETED ASSAY SUMMARY", 3), ("", 3), ("", 3), ("", 3)])
-        overview.append([("Primary Fusion Isoform", 7), ("Major/Minor BCR breakpoint", 0), (prim_iso, 8), ("PASS" if prim_iso != "None detected" else "INFO", 5 if prim_iso != "None detected" else 0)])
-        overview.append([("Resistance Mutations", 7), ("Branford ABL1 panel", 0), (mut_summary, 4 if det_muts else (6 if subcl_muts or unclassified or review or assessment["state"] != "ASSESSED" else 5)), (mut_action, mut_action_style)])
-        overview.append([("Compound Phasing Status", 7), ("Single-molecule read phasing", 0), (phase_summary, phase_flag_style), (phase_flag, phase_flag_style)])
-
-    # Add clinical findings preview tables directly on the Overview tab
-    if pathogenic_snvs:
-        overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-        overview.append([("PATHOGENIC & LIKELY PATHOGENIC VARIANTS (CLINVAR)", 4), ("", 4), ("", 4), ("", 4), ("", 4), ("", 4), ("", 4)])
-        overview.append([("Gene", 1), ("Chr", 1), ("Position", 1), ("Change", 1), ("VAF", 1), ("Consequence", 1), ("ClinVar Significance", 1)])
-        snv_preview, snv_omitted = preview_rows(pathogenic_snvs, 15)
-        for v in snv_preview:
-            overview.append([
-                (v.get("Gene", ""), 0),
-                (v.get("Chromosome", ""), 0),
-                (v.get("Position", 0), 0),
-                (f"{v.get('Reference', '')}>{v.get('Alternate', '')}", 0),
-                (v.get("VAF", ""), 0),
-                (v.get("Consequence", ""), 0),
-                (v.get("ClinVar_Significance", ""), 4),
-            ])
-        if snv_omitted:
-            overview.append([
-                (f"... {snv_omitted} further variant(s) on the SNVs and indels sheet", 0),
-                ("", 0), ("", 0), ("", 0), ("", 0), ("", 0), ("", 0),
-            ])
-
-    if cnv_non_diploid:
-        overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-        overview.append([("COPY NUMBER ALTERATIONS (RINDELS)", 6), ("", 6), ("", 6), ("", 6), ("", 6), ("", 6), ("", 6)])
-        overview.append([("Chr", 1), ("Start", 1), ("End", 1), ("Length [kb]", 1), ("Copy Number", 1), ("Type", 1), ("Cytoband", 1)])
-        cnv_preview, cnv_omitted = preview_rows(
-            cnv_non_diploid,
-            25,
-            # A segment overlapping the design, or an outright amplification or
-            # loss, is the finding. It must not be crowded out by balanced
-            # whole-chromosome gains that happen to sort earlier.
-            priority=lambda c: str(c.get("is_target_region", "")).lower() in ("true", "1")
-            or str(c.get("event_type", "")).upper() in ("AMPLIFICATION", "LOSS"),
-            rank=lambda c: _float_or_zero(c.get("log2_ratio", 0)),
+        caller_display = bcr_abl_caller_label(
+            bcr_abl_mutation_rows, bcr_abl_vardictrust_vcf, bcr_abl_rindels_vcf,
+            bcr_abl_bcftools_vcf, detected_caller,
         )
-        for c in cnv_preview:
-            cn_style = 4 if str(c.get("event_type", "")).upper() == "LOSS" else 6
-            overview.append([
-                (c.get("chrom", ""), 0),
-                (c.get("start", 0), 0),
-                (c.get("end", 0), 0),
-                (c.get("length_kb", 0), 0),
-                (c.get("copy_number", "") or c.get("state", ""), cn_style),
-                (c.get("event_type", ""), cn_style),
-                (c.get("cytoband", "") or c.get("target_genes", ""), 0),
-            ])
-        if cnv_omitted:
-            overview.append([
-                (f"... {cnv_omitted} further segment(s) on the CNVs sheet", 0),
-                ("", 0), ("", 0), ("", 0), ("", 0), ("", 0), ("", 0),
-            ])
-
-    if translocations:
-        overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-        overview.append([("TRANSLOCATIONS & REARRANGEMENTS", 8), ("", 8), ("", 8), ("", 8), ("", 8), ("", 8), ("", 8)])
-        overview.append([("Sample", 1), ("Type", 1), ("Chr1", 1), ("Pos1", 1), ("Chr2", 1), ("Pos2", 1), ("Notation", 1), ("Genes", 1)])
-        trans_preview, trans_omitted = preview_rows(
-            translocations,
-            15,
-            # A breakend that lands in a design gene is the reportable one.
-            priority=lambda t: bool(t.get("genes")) and t.get("genes") != ".",
+        quality_rows = bcr_abl_quality_rows(metrics, bcr_abl_fusion_rows, kd_val, kd_depth_label)
+    else:
+        caller_display = small_variant_caller_label(detected_caller, platform)
+        quality_rows = targeted_quality_rows(
+            metrics, wgs_cov, target_cov, target_dist, bool(target_cramino_rows)
         )
-        for t in trans_preview:
-            overview.append([
-                (t.get("sample", sample), 0),
-                (t.get("svtype", "BND"), 0),
-                (t.get("chrom", ""), 0),
-                (t.get("pos", 0), 0),
-                (t.get("chrom2", ""), 0),
-                (t.get("pos2", ""), 0),
-                (t.get("Cytogenetic_Notation", "") or t.get("svtype", ""), 8),
-                (t.get("genes", ""), 0),
-            ])
-        if trans_omitted:
-            overview.append([
-                (f"... {trans_omitted} further breakend(s) on the Translocations sheet", 0),
-                ("", 0), ("", 0), ("", 0), ("", 0), ("", 0), ("", 0), ("", 0),
-            ])
 
-    if low_cov_20x:
-        overview.append([("", 0), ("", 0), ("", 0), ("", 0)])
-        overview.append([("LOW-COVERAGE TARGET REGIONS (<20x)", 6), ("", 6), ("", 6), ("", 6)])
-        overview.append([("Region / Target", 1), ("Mean Depth", 1), ("Status", 1), ("Description", 1)])
-        low_cov_preview = low_cov_20x[:15]
-        for reg, d in low_cov_preview:
-            st = "SEVERELY LOW (<10x)" if d < 10.0 else "SUBOPTIMAL (<20x)"
-            st_style = 4 if d < 10.0 else 6
-            overview.append([
-                (reg, 0),
-                (f"{d:.1f}x", st_style),
-                (st, st_style),
-                ("Target depth below 20x threshold", 0),
-            ])
-        if len(low_cov_20x) > len(low_cov_preview):
-            overview.append([
-                (
-                    f"... {len(low_cov_20x) - len(low_cov_preview)} further region(s) "
-                    "below 20x",
-                    0,
-                ),
-                ("", 0), ("", 0), ("", 0),
-            ])
+    overview = metadata_rows(
+        sample, sample_type, reference_build, annotation, dna_number, barcode,
+        caller_display, has_bcr_abl, design_bed, demux_summary,
+    )
+    overview += quality_rows
+    overview += variant_summary_rows(findings, snvs, cnvs, translocations, has_bcr_abl, low_cov_20x)
+    if has_bcr_abl:
+        overview += bcr_abl_overview_rows(
+            bcr_abl_fusion_rows, bcr_abl_mutation_rows, bcr_abl_phasing_rows, bcr_abl_all_sites_rows
+        )
+    overview += pathogenic_preview_rows(findings.pathogenic_snvs)
+    overview += cnv_preview_rows(findings.cnv_non_diploid)
+    overview += translocation_preview_rows(translocations, sample)
+    overview += low_coverage_rows(low_cov_20x)
 
     sheets = [
         ("Overview", overview, LAYOUT),
@@ -869,36 +338,14 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         )
         sheets.append(("BCR-ABL1", bcr_layout, LAYOUT))
 
-    # The ideogram goes on its own sheet rather than onto the CNVs table: the
-    # image would sit under a sheet whose row count varies with the sample, and
-    # a whole-genome picture is what a reader opens first.
-    if cnv_ideogram and os.path.isfile(cnv_ideogram) and os.path.getsize(cnv_ideogram) > 0:
-        ideogram_rows = [
-            [("WHOLE-GENOME IDEOGRAM", 2), ("", 2), ("", 2), ("", 2)],
-            [("Sample", 7), (sample, 0), ("Reference Genome", 7), (reference_build, 0)],
-            [("Source", 7), ("Rindels read-count density and BAF", 0), ("", 0), ("", 0)],
-            [("", 0), ("", 0), ("", 0), ("", 0)],
-        ]
-        sheets.append(
-            (
-                "Ideogram",
-                ReportLayout(
-                    ideogram_rows,
-                    image_info={
-                        "path": cnv_ideogram,
-                        "cell": "A6",
-                        "x_scale": 0.45,
-                        "y_scale": 0.45,
-                    },
-                ),
-                LAYOUT,
-            )
-        )
+    ideogram = _ideogram_sheet(cnv_ideogram, sample, reference_build)
+    if ideogram:
+        sheets.append(ideogram)
 
     sheets.extend([
         ("SNVs and indels", table(snv_columns, snvs)),
         ("CNVs", table(cnv_columns, cnvs)),
-        ("SVs", table(sv_columns, svs_intra)),
+        ("SVs", table(sv_columns, findings.svs_intra)),
         ("Translocations", table(translocation_columns, translocations)),
         ("WGS coverage", table(wgs_columns, wgs_rows)),
         ("Target coverage", table(target_columns, target_rows)),
