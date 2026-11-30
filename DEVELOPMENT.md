@@ -302,7 +302,7 @@ med samma områdesnamn. Ett skript och dess test hittas alltså genom att byta r
 | `bcr_abl/` | allt som är specifikt för BCR-ABL1-assayn: caller, phaser, fusionsräkning, exontäckning, figurer, rapporthjälp, och `draw_fusions.r` som `bcr_abl_draw_fusions.*` använder |
 | `cnv_sv/` | CNV- och SV-sammanfattningar, CNV-HTML-rapporten, `run_rindels.py`, centromerer ur cytoband |
 | `dorado/` | demultiplexering: `dorado_demux_collect.py` och `dorado_demux_summary.py` |
-| `report/` | Excelrapporterna (`nagini_report.py`, `nagini_summary_report.py`) |
+| `report/` | Excelrapporterna: `nagini_report.py` (ingång och `generate_report`) med `nagini_report_parse.py` (läser indatafilerna), `nagini_report_xlsx.py` (skriver arbetsboken) och `nagini_report_bcr_abl.py` (BCR-ABL1-bladet), samt `nagini_summary_report.py` |
 | `common/` | det flera steg delar: `nagini_routing.py` (assay → parametrar), `snakemake_cli.py`, `pad_bed.py` |
 
 Regler som håller layouten hanterbar:
@@ -317,6 +317,14 @@ Regler som håller layouten hanterbar:
   `except ImportError`-grenen, som i `report/nagini_report.py` (mot `bcr_abl/`) och i
   `if "snakemake" in globals()`-blocken (mot `common/`). Skriv ingen ny sådan import utan att
   fråga om beroendet verkligen ska gå åt det hållet.
+- **Stora skript är delade i moduler men har kvar sin ingång.** `nagini_report.py` och
+  `bcr_abl_branford_caller.py` är fortfarande det Snakemake kör (`script:`), med argumenttolkning,
+  `snakemake_argv` och `main`. Det som flyttats ut ligger i syskonmoduler (`nagini_report_*`,
+  `bcr_abl_branford_*`) och importeras tillbaka under samma namn, så att
+  `nagini_summary_report.py` och testerna kan fortsätta skriva `report.write_xlsx` och
+  `caller.evaluate_site`. Nya hjälpfunktioner läggs i den modul de hör till. Modulerna importerar
+  bara nedåt (`parse` ← `xlsx` ← `bcr_abl`; `codons`/`masks` ← `scan` ← `calls`), aldrig
+  tillbaka mot ingångsskriptet.
 - **Filer som skriptet hittar relativt sig själv** räknas från mappen:
   `bcr_abl_annotations.py` hittar `workflow/resources/bcr_abl/` med `parents[2]`.
 - En `script:`-sökväg i en regel är `"../scripts/<område>/<fil>.py"`, och i `shell:` är den

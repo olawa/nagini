@@ -202,6 +202,17 @@ class HydraStructureContractTest(unittest.TestCase):
             self.assertFalse(any(line.startswith(("rule ", "checkpoint ")) for line in lines),
                              f"{part} defines a rule; rules belong in workflow/rules/<name>.smk")
 
+    def test_manifest_lists_every_script(self):
+        import yaml
+        manifest = yaml.safe_load((ROOT / "workflow/manifest.yaml").read_text())
+        listed = sorted(manifest["scripts"]["pipeline_specific"])
+        on_disk = sorted(
+            str(p.relative_to(ROOT))
+            for p in (ROOT / "workflow/scripts").glob("*/*")
+            if p.is_file() and p.suffix in {".py", ".sh", ".r"}
+        )
+        self.assertEqual(listed, on_disk)
+
     def test_every_local_rule_declares_container_and_standard_logs_and_benchmarks(self):
         import re
         for smk_path in sorted((ROOT / "workflow/rules").glob("*.smk")):

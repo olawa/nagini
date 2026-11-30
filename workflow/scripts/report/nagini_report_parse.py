@@ -1,0 +1,513 @@
+"""Read the files a nagini report is made from: VCFs, TSVs, cramino, mosdepth and demux summaries."""
+
+import bisect
+import collections
+import csv
+import gzip
+import os
+import re
+
+
+def open_text(path):
+    return gzip.open(path, "rt") if str(path).endswith(".gz") else open(path, "r")
+
+
+def parse_info(value):
+    result = {}
+    for item in value.split(";"):
+        if "=" in item:
+            key, item_value = item.split("=", 1)
+            result[key] = item_value
+        elif item:
+            result[item] = True
+    return result
+
+
+class CytobandLookup:
+    """Lookup UCSC cytobands from plain or gzip-compressed BED-like files."""
+
+    def __init__(self, path=""):
+        self.bands = collections.defaultdict(list)
+        if path and os.path.isfile(path):
+            self._load(path)
+
+    def _load(self, path):
+        with open_text(path) as handle:
+            for line in handle:
+                if not line.strip() or line.startswith("#"):
+                    continue
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) < 4:
+                    continue
+                try:
+                    start, end = int(fields[1]), int(fields[2])
+                except ValueError:
+                    continue
+                self.bands[fields[0]].append((end, fields[3], start))
+        for chrom in self.bands:
+            self.bands[chrom].sort()
+
+    def get_band(self, chrom, position):
+        if not self.bands or not chrom or not position:
+            return ""
+        keys = (chrom, chrom.removeprefix("chr"), f"chr{chrom.removeprefix('chr')}")
+        entries = next((self.bands[key] for key in keys if key in self.bands), None)
+        if not entries:
+            return ""
+        position = int(position)
+        index = bisect.bisect_left(entries, (position, "", 0))
+        if index >= len(entries):
+            return ""
+        end, band, start = entries[index]
+        return band if start <= position <= end else ""
+
+
+def _first_annotation_value(annotation, *names):
+    for name in names:
+        value = annotation.get(name, "")
+        if value not in ("", "."):
+            return value
+    return ""
+
+
+def _first_annotation(raw_value, field_count):
+    """Extract one VEP annotation without splitting commas inside a field."""
+
+    if not raw_value:
+        return ""
+    separators = 0
+    for index, character in enumerate(str(raw_value)):
+        if character == "|":
+            separators += 1
+        elif character == "," and separators >= field_count - 1:
+            return str(raw_value)[:index]
+    return str(raw_value)
+
+
+def _annotation_fields(header_line, annotation_id):
+    if f"ID={annotation_id}" not in header_line:
+        return []
+    match = re.search(r"(?:Format:|Functional annotations:)[ ']*([^\"'>]+)", header_line)
+    return [field.strip() for field in match.group(1).rstrip(" '").split("|")] if match else []
+
+
+def parse_mosdepth_dist(path):
+    """Parse mosdepth global.dist.txt into a depth -> proportion mapping."""
+    if not path or not os.path.exists(path):
+        return {}
+    dist = {}
+    with open_text(path) as handle:
+        for line in handle:
+            parts = line.strip().split("\t")
+            if len(parts) >= 3 and parts[0].lower() == "total":
+                try:
+                    cutoff = int(parts[1])
+                    prop = float(parts[2])
+                    dist[cutoff] = prop
+                except ValueError:
+                    continue
+    return dist
+
+
+def parse_demux_info(path, sample="", barcode=""):
+    """Extract sample/barcode demux read count and % of run from demux TSV."""
+    if not path or not os.path.exists(path):
+        return {"barcode": barcode, "reads": "", "fraction": "", "status": ""}
+    norm_sample = str(sample or "").strip().lower()
+    norm_barcode = str(barcode or "").strip().lower()
+    match_row = None
+    with open_text(path) as handle:
+        reader = csv.DictReader(
+            (line for line in handle if not line.startswith("#")),
+            delimiter="\t",
+        )
+        for row in reader:
+            r_samp = str(row.get("Sample", row.get("sample", "")) or "").strip().lower()
+            r_bar = str(row.get("Barcode", row.get("barcode", "")) or "").strip().lower()
+            if (norm_sample and r_samp == norm_sample) or (norm_barcode and r_bar == norm_barcode):
+                match_row = row
+                break
+    if match_row:
+        reads = match_row.get("Reads", match_row.get("reads", ""))
+        frac = match_row.get("Percent of run", match_row.get("percent_of_run", ""))
+        bar = match_row.get("Barcode", match_row.get("barcode", barcode))
+        return {
+            "barcode": bar or barcode,
+            "reads": reads,
+            "fraction": f"{frac}%" if frac and "%" not in str(frac) else str(frac),
+            "status": match_row.get("Status", match_row.get("status", "OK")),
+        }
+    return {"barcode": barcode, "reads": "", "fraction": "", "status": ""}
+
+
+def parse_small_variant_vcf(path, default_caller=""):
+    columns = [
+        "Caller", "Chromosome", "Position", "Reference", "Alternate", "Filter", "Quality",
+        "VAF", "Depth", "Allele depth", "Gene", "Consequence", "Impact",
+        "HGVSc", "HGVSp", "Existing variation", "gnomAD_AF", "ClinVar_Significance",
+        "ClinVar_Disease", "ClinVar_Review",
+    ]
+    records = []
+    csq_fields = []
+    ann_fields = []
+    detected_caller = default_caller
+
+    path_str = str(path).lower()
+    if "vardict" in path_str:
+        detected_caller = "VarDictRust"
+    elif "rindels" in path_str:
+        detected_caller = "Rindels"
+    elif "bcftools" in path_str:
+        detected_caller = "bcftools"
+    elif "deepsomatic" in path_str:
+        detected_caller = "DeepSomatic"
+    elif "deepvariant" in path_str:
+        detected_caller = "DeepVariant"
+    elif "clairs" in path_str:
+        detected_caller = "ClairS-TO"
+    elif "mutect" in path_str:
+        detected_caller = "Mutect2"
+
+    if not path or not os.path.exists(path):
+        return columns, records, (detected_caller or "ClairS-TO")
+
+    actual_path = str(path)
+    if actual_path.endswith(".gz") and os.path.getsize(actual_path) == 0:
+        uncompressed = actual_path[:-3]
+        if os.path.isfile(uncompressed) and os.path.getsize(uncompressed) > 0:
+            actual_path = uncompressed
+
+    if os.path.getsize(actual_path) == 0:
+        return columns, records, (detected_caller or "ClairS-TO")
+
+    with open_text(actual_path) as handle:
+        for line in handle:
+            if line.startswith("##"):
+                line_lower = line.lower()
+                if "vardict" in line_lower:
+                    detected_caller = "VarDictRust"
+                elif "rindels" in line_lower:
+                    detected_caller = "Rindels"
+                elif "bcftools" in line_lower:
+                    detected_caller = "bcftools"
+                elif "deepsomatic" in line_lower:
+                    detected_caller = "DeepSomatic"
+                elif "deepvariant" in line_lower:
+                    # DeepSomatic writes a DeepVariant version line too.
+                    if detected_caller != "DeepSomatic":
+                        detected_caller = "DeepVariant"
+                elif "clairs-to" in line_lower or "clairs_to" in line_lower or "source=clairs-to" in line_lower:
+                    detected_caller = "ClairS-TO"
+                elif "gatkcommandline=mutect2" in line_lower or "mutect2" in line_lower:
+                    detected_caller = "Mutect2"
+                if line.startswith("##INFO=<ID=CSQ"):
+                    csq_fields = _annotation_fields(line, "CSQ")
+                elif line.startswith("##INFO=<ID=ANN"):
+                    ann_fields = _annotation_fields(line, "ANN")
+                continue
+            if line.startswith("#"):
+                continue
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) < 8:
+                continue
+            chrom, pos, _record_id, ref, alt, qual, filter_value, info_text = fields[:8]
+            info = parse_info(info_text)
+
+            # Skip structural variants, breakends, and symbolic non-SNV/indel alleles
+            if (
+                info.get("SVTYPE")
+                or any(b in alt for b in ("[", "]", "<", ">"))
+            ):
+                continue
+
+            sample_values = {}
+            if len(fields) > 9:
+                sample_values = dict(zip(fields[8].split(":"), fields[9].split(":")))
+
+            annotation = {}
+            if csq_fields and info.get("CSQ"):
+                annotation = dict(
+                    zip(csq_fields, _first_annotation(info["CSQ"], len(csq_fields)).split("|"))
+                )
+            elif ann_fields and info.get("ANN"):
+                annotation = dict(
+                    zip(ann_fields, _first_annotation(info["ANN"], len(ann_fields)).split("|"))
+                )
+
+            clinvar_significance = _first_annotation_value(
+                annotation, "ClinVar_CLNSIG", "CLIN_SIG", "CLNSIG"
+            ) or str(info.get("CLNSIG", ""))
+            clinvar_disease = _first_annotation_value(
+                annotation, "ClinVar_CLNDN", "CLNDN"
+            ) or str(info.get("CLNDN", ""))
+            clinvar_review = _first_annotation_value(
+                annotation, "ClinVar_CLNREVSTAT", "CLNREVSTAT"
+            ) or str(info.get("CLNREVSTAT", ""))
+
+            gnomad_af = _first_annotation_value(
+                annotation, "gnomAD_AF", "gnomADg_AF", "gnomADe_AF", "MAX_AF", "AF"
+            ) or str(info.get("gnomAD_AF", info.get("AF", "")))
+            try:
+                gnomad_float = float(str(gnomad_af).split(",")[0])
+                gnomad_display = f"{gnomad_float:.5f}"
+            except (ValueError, TypeError, AttributeError):
+                gnomad_display = gnomad_af
+
+            raw_vaf = sample_values.get("AF", sample_values.get("VAF", ""))
+            if not raw_vaf and info.get("AF"):
+                raw_vaf = info.get("AF")
+            if not raw_vaf and sample_values.get("AD") and "," in str(sample_values.get("AD")):
+                try:
+                    ad_parts = [float(x) for x in str(sample_values["AD"]).split(",")]
+                    if len(ad_parts) >= 2 and sum(ad_parts) > 0:
+                        raw_vaf = ad_parts[1] / sum(ad_parts)
+                except (ValueError, TypeError):
+                    pass
+            elif not raw_vaf and sample_values.get("VD") and sample_values.get("DP"):
+                try:
+                    vd_f = float(sample_values["VD"])
+                    dp_f = float(sample_values["DP"])
+                    if dp_f > 0:
+                        raw_vaf = vd_f / dp_f
+                except (ValueError, TypeError):
+                    pass
+
+            try:
+                vaf_float = float(str(raw_vaf).split(",")[0])
+                vaf_display = f"{vaf_float:.3f}"
+            except (ValueError, TypeError, AttributeError):
+                vaf_display = raw_vaf
+
+            ad_val = sample_values.get("AD", "")
+            if not ad_val and "VD" in sample_values:
+                ad_val = sample_values.get("VD", "")
+
+            gene_name = annotation.get("SYMBOL", annotation.get("Gene_Name", ""))
+            if not gene_name:
+                c_clean = str(chrom).removeprefix("chr").lower()
+                if c_clean in ("9", "abl1"):
+                    gene_name = "ABL1"
+                elif c_clean in ("22", "bcr"):
+                    gene_name = "BCR"
+
+            records.append({
+                "Caller": detected_caller or "ClairS-TO",
+                "Chromosome": chrom,
+                "Position": int(pos),
+                "Reference": ref,
+                "Alternate": alt,
+                "Filter": filter_value,
+                "Quality": qual,
+                "VAF": vaf_display,
+                "Depth": sample_values.get("DP", info.get("DP", "")),
+                "Allele depth": ad_val,
+                "Gene": gene_name,
+                "Consequence": annotation.get("Consequence", annotation.get("Annotation", "")),
+                "Impact": annotation.get("IMPACT", annotation.get("Annotation_Impact", "")),
+                "HGVSc": annotation.get("HGVSc", annotation.get("HGVS.c", "")),
+                "HGVSp": annotation.get("HGVSp", annotation.get("HGVS.p", "")),
+                "Existing variation": annotation.get("Existing_variation", ""),
+                "gnomAD_AF": gnomad_display,
+                "ClinVar_Significance": clinvar_significance,
+                "ClinVar_Disease": clinvar_disease,
+                "ClinVar_Review": clinvar_review,
+            })
+    return columns, records, (detected_caller or "ClairS-TO")
+
+
+def parse_tsv(path):
+    if not path or not os.path.exists(path):
+        return [], []
+    with open_text(path) as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        rows = list(reader)
+        return list(reader.fieldnames or []), rows
+
+
+def _sv_position(value, default=0):
+    try:
+        return int(str(value).split(",", 1)[0])
+    except (TypeError, ValueError):
+        return default
+
+
+def preview_rows(rows, limit, priority=None, rank=None):
+    """Choose which rows a preview table shows, and say what it left out.
+
+    The Overview previews the full sheets, so it has to cap. Taking the first
+    N in genomic order dropped exactly the rows that matter: an iAMP21 segment
+    on chr21 sits past row 20 and vanished while fifteen balanced whole-
+    chromosome gains were shown. Rows that `priority` marks are always kept,
+    the rest are filled by `rank` descending, and the result is returned in
+    the caller's original order with the number omitted.
+    """
+
+    if len(rows) <= limit:
+        return list(rows), 0
+
+    order = {id(row): index for index, row in enumerate(rows)}
+    must = [row for row in rows if priority and priority(row)]
+    rest = [row for row in rows if not (priority and priority(row))]
+    if rank is not None:
+        rest.sort(key=rank, reverse=True)
+
+    selected = must[:limit] + rest[: max(limit - len(must), 0)]
+    selected.sort(key=lambda row: order[id(row)])
+    return selected, len(rows) - len(selected)
+
+
+def _float_or_zero(value):
+    try:
+        return abs(float(str(value).strip()))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def merge_caller_rows(*sources):
+    """Combine per-caller tables into one, with a leading Caller column.
+
+    Column sets can differ between callers -- an older summary may lack a
+    column a newer one writes -- so the union is taken and missing values are
+    left blank rather than shifting a row's fields.
+    """
+
+    columns = ["caller"]
+    for source_columns, _rows, _name in sources:
+        for column in source_columns:
+            if column != "caller" and column not in columns:
+                columns.append(column)
+
+    merged = []
+    for _source_columns, rows, name in sources:
+        for row in rows:
+            new_row = dict(row)
+            new_row["caller"] = str(row.get("caller", "") or name)
+            merged.append({column: new_row.get(column, "") for column in columns})
+    return columns, merged
+
+
+def annotate_sv_rows(columns, rows, cytobands):
+    """Add cytoband columns to SV summaries when a UCSC file is configured."""
+
+    if not cytobands.bands or not rows:
+        return columns, rows
+    columns = list(columns)
+    for name in ("Start_Band", "End_Band", "Cytogenetic_Notation"):
+        if name not in columns:
+            columns.append(name)
+    for row in rows:
+        chrom = row.get("chrom", row.get("Chr", ""))
+        chrom2 = row.get("chrom2", "")
+        pos = _sv_position(row.get("pos", row.get("Start", 0)))
+        end = _sv_position(row.get("end", row.get("End", pos)), pos)
+        band1 = row.get("Start_Band") or row.get("cytoband") or cytobands.get_band(chrom, pos)
+        band2 = row.get("End_Band") or row.get("cytoband2") or cytobands.get_band(chrom2 or chrom, end)
+        row["Start_Band"] = band1
+        row["End_Band"] = band2
+        svtype = row.get("svtype", row.get("SV_Type", "SV"))
+        if row.get("Cytogenetic_Notation") or row.get("cytogenetic_notation"):
+            row["Cytogenetic_Notation"] = row.get("Cytogenetic_Notation") or row.get("cytogenetic_notation")
+            continue
+        if chrom2 and chrom2 != chrom:
+            c1 = str(chrom).removeprefix("chr")
+            c2 = str(chrom2).removeprefix("chr")
+            row["Cytogenetic_Notation"] = (
+                f"t({c1};{c2})({band1};{band2})" if band1 and band2 else f"t({c1};{c2})"
+            )
+        elif str(svtype).upper() == "DEL" and band1 and band2:
+            row["Cytogenetic_Notation"] = (
+                f"del({str(chrom).removeprefix('chr')})({band1}{band2})"
+            )
+        else:
+            row["Cytogenetic_Notation"] = ""
+    return columns, rows
+
+
+def _is_pathogenic_clinvar(value):
+    normalized = re.sub(r"[\s-]+", "_", str(value or "").lower())
+    if "benign" in normalized or "not_pathogenic" in normalized:
+        return False
+    return bool(re.search(r"(?:^|[|&,;/_])(?:likely_)?pathogenic(?:$|[|&,;/_])", normalized))
+
+
+def parse_cramino(path):
+    rows = []
+    if not path or not os.path.exists(path):
+        return ["Metric", "Value"], rows
+    with open_text(path) as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            if "\t" in line:
+                key, value = line.split("\t", 1)
+            elif ":" in line:
+                key, value = line.split(":", 1)
+            else:
+                continue
+            rows.append({"Metric": key.strip(), "Value": value.strip()})
+    return ["Metric", "Value"], rows
+
+
+def _identity_metric(data_dict, keys):
+    """The first identity metric present, and which key it came from.
+
+    The label has to say whether it is a median or a mean, so the caller needs
+    to know which key matched rather than only the value.
+    """
+
+    for key in keys:
+        value = _find_metric(data_dict, key)
+        if value:
+            return value, key
+    return "", ""
+
+
+def _find_metric(data_dict, *keywords):
+    """Lookup a metric from Cramino or QC summary dict with priority matching."""
+    # 1. Exact match (case-insensitive)
+    for kw in keywords:
+        kw_lower = kw.strip().lower()
+        for k, v in data_dict.items():
+            if k.strip().lower() == kw_lower:
+                return str(v).strip()
+
+    # 2. Match normalized names (without units/brackets)
+    for kw in keywords:
+        kw_norm = re.sub(r"\[.*?\]|\(.*?\)", "", kw).strip().lower()
+        if not kw_norm:
+            continue
+        for k, v in data_dict.items():
+            k_norm = re.sub(r"\[.*?\]|\(.*?\)", "", k).strip().lower()
+            if k_norm == kw_norm:
+                return str(v).strip()
+
+    # 3. Substring match, skipping percentage/fraction fields when searching for counts
+    for kw in keywords:
+        kw_lower = kw.strip().lower()
+        for k, v in data_dict.items():
+            k_lower = k.strip().lower()
+            if kw_lower in ("reads", "total reads", "number of reads"):
+                if "aligned" in k_lower or "%" in k_lower or "fraction" in k_lower:
+                    continue
+            if kw_lower in k_lower:
+                return str(v).strip()
+    return ""
+
+
+def parse_bcr_abl_tsv(path):
+    rows = []
+    if not path or not os.path.exists(path):
+        return rows
+    with open_text(path) as handle:
+        header = None
+        for line in handle:
+            text = line.rstrip("\r\n")
+            if not text or text.startswith("#"):
+                continue
+            fields = text.split("\t")
+            if header is None:
+                header = fields
+                continue
+            rows.append(dict(zip(header, fields)))
+    return rows
