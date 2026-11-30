@@ -164,5 +164,5 @@ grep -vc '^#' workflow/resources/bcr_abl/branford_positions_hg19.bed   # 73
 snakemake -s workflow/Snakefile --configfile <config> -n --quiet       # 43
 
 # transkripttyperna
-grep -A 6 'ISOFORMS' workflow/scripts/bcr_abl_fusion_counter.py
+grep -A 6 'ISOFORMS' workflow/scripts/bcr_abl/bcr_abl_fusion_counter.py
 ```

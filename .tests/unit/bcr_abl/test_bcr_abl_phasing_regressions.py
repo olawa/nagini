@@ -7,10 +7,10 @@ from unittest import mock
 from pathlib import Path
 
 import pysam
+from nagini_paths import script_path
 
 
-HERE = Path(__file__).parent
-SPEC = importlib.util.spec_from_file_location("bcr_abl_phaser", HERE / "bcr_abl_phaser.py")
+SPEC = importlib.util.spec_from_file_location("bcr_abl_phaser", script_path("bcr_abl_phaser"))
 PHASER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PHASER)
 

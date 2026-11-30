@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pandas as pd
 import yaml
+from nagini_paths import ROOT, script_path
 
 
-HERE = Path(__file__).parent
-REPO = HERE.parents[1]
+REPO = ROOT
 
-_spec = importlib.util.spec_from_file_location("nagini_routing", HERE / "nagini_routing.py")
+_spec = importlib.util.spec_from_file_location("nagini_routing", script_path("nagini_routing"))
 routing = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(routing)
 

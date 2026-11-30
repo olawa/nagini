@@ -2,9 +2,10 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from nagini_paths import script_path
 
 
-SCRIPT = Path(__file__).with_name("sv_summary.py")
+SCRIPT = script_path("sv_summary")
 SPEC = importlib.util.spec_from_file_location("sv_summary", SCRIPT)
 SUMMARY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SUMMARY)

@@ -58,30 +58,30 @@ hydra_modules:
 
 scripts:
   pipeline_specific:
-    - workflow/scripts/bcr_abl_annotations.py
-    - workflow/scripts/bcr_abl_branford_caller.py
-    - workflow/scripts/bcr_abl_draw_fusions.py
-    - workflow/scripts/bcr_abl_draw_fusions.sh
-    - workflow/scripts/bcr_abl_exon_coverage.py
-    - workflow/scripts/bcr_abl_fusion_counter.py
-    - workflow/scripts/bcr_abl_phaser.py
-    - workflow/scripts/bcr_abl_read_quality.py
-    - workflow/scripts/bcr_abl_report_utils.py
-    - workflow/scripts/centromeres_from_cytoband.py
-    - workflow/scripts/cnv_html_report.py
-    - workflow/scripts/cnv_summary.py
-    - workflow/scripts/dorado_demux_collect.py
-    - workflow/scripts/dorado_demux_summary.py
-    - workflow/scripts/draw_bcr_abl_fusion.py
-    - workflow/scripts/draw_fusions.r
-    - workflow/scripts/merge_cnv_json.py
-    - workflow/scripts/nagini_report.py
-    - workflow/scripts/nagini_routing.py
-    - workflow/scripts/nagini_summary_report.py
-    - workflow/scripts/pad_bed.py
-    - workflow/scripts/run_rindels.py
-    - workflow/scripts/snakemake_cli.py
-    - workflow/scripts/sv_summary.py
+    - workflow/scripts/bcr_abl/bcr_abl_annotations.py
+    - workflow/scripts/bcr_abl/bcr_abl_branford_caller.py
+    - workflow/scripts/bcr_abl/bcr_abl_draw_fusions.py
+    - workflow/scripts/bcr_abl/bcr_abl_draw_fusions.sh
+    - workflow/scripts/bcr_abl/bcr_abl_exon_coverage.py
+    - workflow/scripts/bcr_abl/bcr_abl_fusion_counter.py
+    - workflow/scripts/bcr_abl/bcr_abl_phaser.py
+    - workflow/scripts/bcr_abl/bcr_abl_read_quality.py
+    - workflow/scripts/bcr_abl/bcr_abl_report_utils.py
+    - workflow/scripts/cnv_sv/centromeres_from_cytoband.py
+    - workflow/scripts/cnv_sv/cnv_html_report.py
+    - workflow/scripts/cnv_sv/cnv_summary.py
+    - workflow/scripts/dorado/dorado_demux_collect.py
+    - workflow/scripts/dorado/dorado_demux_summary.py
+    - workflow/scripts/bcr_abl/draw_bcr_abl_fusion.py
+    - workflow/scripts/bcr_abl/draw_fusions.r
+    - workflow/scripts/cnv_sv/merge_cnv_json.py
+    - workflow/scripts/report/nagini_report.py
+    - workflow/scripts/common/nagini_routing.py
+    - workflow/scripts/report/nagini_summary_report.py
+    - workflow/scripts/common/pad_bed.py
+    - workflow/scripts/cnv_sv/run_rindels.py
+    - workflow/scripts/common/snakemake_cli.py
+    - workflow/scripts/cnv_sv/sv_summary.py
 
 launch:
   profile: profiles/{SITE}

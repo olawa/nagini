@@ -8,10 +8,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import yaml
+from nagini_paths import ROOT
 
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def common_section(title):

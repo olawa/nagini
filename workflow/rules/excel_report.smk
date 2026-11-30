@@ -68,7 +68,7 @@ rule nagini_excel_report:
     message:
         "{rule}: compile Excel report for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/nagini_report.py"
+        "../scripts/report/nagini_report.py"
 
 
 rule nagini_summary_excel_report:
@@ -157,6 +157,6 @@ rule nagini_summary_excel_report:
     message:
         "{rule}: compile multi-sample Excel summary report"
     script:
-        "../scripts/nagini_summary_report.py"
+        "../scripts/report/nagini_summary_report.py"
 
 

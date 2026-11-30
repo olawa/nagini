@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 
 import pysam
+from nagini_paths import script_path
 
-HERE = Path(__file__).parent
 
 
 def load_module(name: str):
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, script_path(name))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

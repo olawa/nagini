@@ -50,8 +50,9 @@ from hydra_genetics.utils.software_versions import touch_software_version_file
 from hydra_genetics.utils.software_versions import use_container
 
 # Routing lives in a plain module so that it can be unit tested without
-# Snakemake.  workflow.basedir is workflow/, so scripts/ sits next to rules/.
-SCRIPTS = os.path.join(workflow.basedir, "scripts")
+# Snakemake.  workflow.basedir is workflow/, so scripts/ sits next to rules/;
+# the shared modules are in scripts/common/.
+SCRIPTS = os.path.join(workflow.basedir, "scripts", "common")
 sys.path.insert(0, SCRIPTS)
 import nagini_routing
 
@@ -733,7 +734,7 @@ def get_deepvariant_shards(wildcards, template):
 #   library_type  what the molecules are, and therefore how they align
 #   assay         what the sample was sequenced for, and therefore what runs
 #
-# The logic lives in workflow/scripts/nagini_routing.py so that it is testable
+# The logic lives in workflow/scripts/common/nagini_routing.py so that it is testable
 # without Snakemake.  The wrappers below bind it to this workflow's `units`
 # table and resolved assay registry.
 

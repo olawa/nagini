@@ -16,8 +16,9 @@ try:
         review_mutations,
         summarize_phasing,
     )
-except ImportError:
-    from .bcr_abl_report_utils import (
+except ImportError:  # run as a Snakemake script: the BCR-ABL1 helpers live in a sibling folder
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bcr_abl"))
+    from bcr_abl_report_utils import (
         active_resistance_mutations,
         calculate_bcr_abl_depth_cutoff,
         format_vaf,

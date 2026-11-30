@@ -70,7 +70,7 @@ rule cnv_rindels:
         "{rule}: call whole-genome copy number variations with Rindels for {wildcards.sample}_{wildcards.type}"
     shell:
         """
-        python3 {workflow.basedir}/scripts/run_rindels.py cnv \
+        python3 {workflow.basedir}/scripts/cnv_sv/run_rindels.py cnv \
             --binary={params.binary:q} \
             --bam {input.bam} \
             --ref {input.ref} \
@@ -116,7 +116,7 @@ rule cnv_summary:
     message:
         "{rule}: summarise copy number alterations for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/cnv_summary.py"
+        "../scripts/cnv_sv/cnv_summary.py"
 
 
 rule cytoband_centromeres:
@@ -152,7 +152,7 @@ rule cytoband_centromeres:
     message:
         "{rule}: derive centromere intervals from the cytoband table"
     script:
-        "../scripts/centromeres_from_cytoband.py"
+        "../scripts/cnv_sv/centromeres_from_cytoband.py"
 
 
 rule cnv_rindels_ideogram:
@@ -205,7 +205,7 @@ rule cnv_rindels_ideogram:
         "{rule}: draw the whole-genome ideogram for {wildcards.sample}_{wildcards.type}"
     shell:
         """
-        python3 {workflow.basedir}/scripts/run_rindels.py ideogram \
+        python3 {workflow.basedir}/scripts/cnv_sv/run_rindels.py ideogram \
             --binary={params.binary:q} \
             --bins {input.bins} \
             --parquet={params.parquet:q} \

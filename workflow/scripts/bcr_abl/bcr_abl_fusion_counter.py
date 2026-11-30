@@ -699,7 +699,7 @@ if __name__ == "__main__":
         try:
             from snakemake_cli import run
         except ImportError:
-            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
             from snakemake_cli import run
         sys.exit(run(main, snakemake_argv(snakemake), snakemake.log))
     main()

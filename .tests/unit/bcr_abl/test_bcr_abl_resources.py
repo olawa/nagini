@@ -17,10 +17,10 @@ import re
 import subprocess
 import unittest
 from pathlib import Path
+from nagini_paths import ROOT, script_path
 
 
-HERE = Path(__file__).parent
-RESOURCES = HERE.parent / "resources" / "bcr_abl"
+RESOURCES = ROOT / "workflow" / "resources" / "bcr_abl"
 PICKETT_BED = (
     Path.home()
     / "dev/cgu_pipelines/wp2/pickett_bcr_abl_pipeline/config/annotations_hg19"
@@ -28,7 +28,7 @@ PICKETT_BED = (
 )
 
 _spec = importlib.util.spec_from_file_location(
-    "bcr_abl_fusion_counter", HERE / "bcr_abl_fusion_counter.py"
+    "bcr_abl_fusion_counter", script_path("bcr_abl_fusion_counter")
 )
 fusion_counter = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fusion_counter)
@@ -125,7 +125,7 @@ class BranfordBedTest(unittest.TestCase):
             if fasta is None:
                 self.skipTest("no local hg19 FASTA available")
             script = (
-                HERE.parent.parent.parent
+                ROOT.parent
                 / "bcr_abl_af_eval/workflow/scripts/branford_bed_to_vcf.py"
             )
             if not script.is_file():

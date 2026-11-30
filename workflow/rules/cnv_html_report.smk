@@ -128,7 +128,7 @@ rule merge_cnvkit_json:
     message:
         "{rule}: Merging CNV JSON data for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/merge_cnv_json.py"
+        "../scripts/cnv_sv/merge_cnv_json.py"
 
 
 rule compile_cnv_html_report:
@@ -170,4 +170,4 @@ rule compile_cnv_html_report:
     message:
         "{rule}: Compiling CNV HTML report for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/cnv_html_report.py"
+        "../scripts/cnv_sv/cnv_html_report.py"

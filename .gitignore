@@ -22,3 +22,4 @@ nagini
 # Analysis and poster scripts that are not part of the pipeline. Kept
 # locally, never pushed: their inputs are patient data.
 /local/
+.pytest_cache

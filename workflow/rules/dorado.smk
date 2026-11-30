@@ -132,7 +132,7 @@ rule dorado_demux_summary:
         "{rule}: take the demultiplexing summary from {input.raw_dir}"
     shell:
         """
-        python3 {workflow.basedir}/scripts/dorado_demux_collect.py summary \
+        python3 {workflow.basedir}/scripts/dorado/dorado_demux_collect.py summary \
             --raw-dir {input.raw_dir:q} \
             --output {output.summary:q} > {log} 2>&1
         """
@@ -182,7 +182,7 @@ rule dorado_demux_barcode_bam:
         "{rule}: retain unaligned reads assigned to {wildcards.dorado_barcode}"
     shell:
         r"""
-        python3 {workflow.basedir}/scripts/dorado_demux_collect.py barcode \
+        python3 {workflow.basedir}/scripts/dorado/dorado_demux_collect.py barcode \
             --raw-dir {input.raw_dir:q} \
             --barcode {params.barcode:q} \
             --basecalled {input.basecalled:q} \
@@ -275,4 +275,4 @@ rule dorado_demux_qc:
     message:
         "{rule}: summarise reads per barcode for the run report"
     script:
-        "../scripts/dorado_demux_summary.py"
+        "../scripts/dorado/dorado_demux_summary.py"

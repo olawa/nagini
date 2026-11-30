@@ -292,6 +292,45 @@ experimentell för ONT tills den är validerad mot en ONT-lämplig felmodell,
 provtagningsdesign och truth set. Excelrapporten är en teknisk sammanställning,
 inte ett kliniskt validerat utlåtande. Sniffles2 är den primära SV-kallaren.
 
+## Kodlayout: skript och tester
+
+Skripten ligger i `workflow/scripts/<område>/` och testerna i `.tests/unit/<område>/`
+med samma områdesnamn. Ett skript och dess test hittas alltså genom att byta rot.
+
+| område | innehåll |
+|---|---|
+| `bcr_abl/` | allt som är specifikt för BCR-ABL1-assayn: caller, phaser, fusionsräkning, exontäckning, figurer, rapporthjälp, och `draw_fusions.r` som `bcr_abl_draw_fusions.*` använder |
+| `cnv_sv/` | CNV- och SV-sammanfattningar, CNV-HTML-rapporten, `run_rindels.py`, centromerer ur cytoband |
+| `dorado/` | demultiplexering: `dorado_demux_collect.py` och `dorado_demux_summary.py` |
+| `report/` | Excelrapporterna (`nagini_report.py`, `nagini_summary_report.py`) |
+| `common/` | det flera steg delar: `nagini_routing.py` (assay → parametrar), `snakemake_cli.py`, `pad_bed.py` |
+
+Regler som håller layouten hanterbar:
+
+- **Nya assayspecifika skript** får en egen mapp (`workflow/scripts/<assay>/`) med motsvarande
+  testmapp. Bara BCR-ABL1 är assayspecifikt idag; resten är generiskt över assays och styrs av
+  routingen i `common/nagini_routing.py`.
+- **Ett skript importerar syskon i samma mapp med bara modulnamnet** (`from bcr_abl_read_quality
+  import ...`). Mappen läggs på `sys.path` av Snakemake, av skriptets egen katalog vid körning
+  från prompten och av `.tests/unit/conftest.py` i testerna.
+- **Import över mappgräns** görs med en explicit `sys.path.insert` mot syskonmappen i
+  `except ImportError`-grenen, som i `report/nagini_report.py` (mot `bcr_abl/`) och i
+  `if "snakemake" in globals()`-blocken (mot `common/`). Skriv ingen ny sådan import utan att
+  fråga om beroendet verkligen ska gå åt det hållet.
+- **Filer som skriptet hittar relativt sig själv** räknas från mappen:
+  `bcr_abl_annotations.py` hittar `workflow/resources/bcr_abl/` med `parents[2]`.
+- En `script:`-sökväg i en regel är `"../scripts/<område>/<fil>.py"`, och i `shell:` är den
+  `{workflow.basedir}/scripts/<område>/<fil>`. `workflow/manifest.yaml` listar varje skript med
+  fullständig sökväg.
+- Testerna hittar skripten via `script_path("<modulnamn>")` i `.tests/unit/nagini_paths.py`, inte
+  via sin egen plats.
+
+Enhetstesterna körs med
+
+```bash
+.venv/bin/python -m pytest .tests/unit
+```
+
 ## Verifiering
 
 En liten test-DAG finns under `.tests/integration`. Den kan kontrolleras utan

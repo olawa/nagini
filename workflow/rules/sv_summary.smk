@@ -49,7 +49,7 @@ rule sv_summary:
     message:
         "{rule}: summarise structural variants in {input.vcf}"
     script:
-        "../scripts/sv_summary.py"
+        "../scripts/cnv_sv/sv_summary.py"
 
 
 rule sv_summary_rindels:
@@ -95,7 +95,7 @@ rule sv_summary_rindels:
     message:
         "{rule}: summarise Rindels structural variants for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/sv_summary.py"
+        "../scripts/cnv_sv/sv_summary.py"
 
 
 rule sv_summary_savana:
@@ -135,7 +135,7 @@ rule sv_summary_savana:
     message:
         "{rule}: summarise SAVANA somatic structural variants for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/sv_summary.py"
+        "../scripts/cnv_sv/sv_summary.py"
 
 
 rule sv_summary_sniffles2_mosaic:
@@ -175,5 +175,5 @@ rule sv_summary_sniffles2_mosaic:
     message:
         "{rule}: summarise mosaic Sniffles2 structural variants for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/sv_summary.py"
+        "../scripts/cnv_sv/sv_summary.py"
 

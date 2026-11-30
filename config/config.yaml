@@ -149,7 +149,7 @@ references:
 # those apart is what lets a cDNA amplicon be spliced *and* variant called.
 #
 # The definitions below are merged over the built-in ones in
-# workflow/scripts/nagini_routing.py, so adding an assay is a config edit:
+# workflow/scripts/common/nagini_routing.py, so adding an assay is a config edit:
 #
 #   assays:
 #     my_panel:

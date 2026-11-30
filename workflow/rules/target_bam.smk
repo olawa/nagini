@@ -31,7 +31,7 @@ rule pad_target_bed:
     message:
         "{rule}: pad design BED intervals by +/-25kb for target region BAM extraction"
     script:
-        "../scripts/pad_bed.py"
+        "../scripts/common/pad_bed.py"
 
 
 rule extract_target_bam:

@@ -6,9 +6,10 @@ import unittest
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
+from nagini_paths import script_path
 
 
-SCRIPT = Path(__file__).with_name("nagini_report.py")
+SCRIPT = script_path("nagini_report")
 SPEC = importlib.util.spec_from_file_location("nagini_report", SCRIPT)
 REPORT = importlib.util.module_from_spec(SPEC)
 try:

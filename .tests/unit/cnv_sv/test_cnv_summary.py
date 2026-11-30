@@ -3,8 +3,9 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from nagini_paths import script_path
 
-SCRIPT = Path(__file__).with_name("cnv_summary.py")
+SCRIPT = script_path("cnv_summary")
 SPEC = importlib.util.spec_from_file_location("cnv_summary", SCRIPT)
 CNV_SUMMARY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CNV_SUMMARY)

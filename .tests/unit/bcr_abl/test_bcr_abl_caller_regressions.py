@@ -6,12 +6,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pysam
+from nagini_paths import script_path
 
-HERE = Path(__file__).parent
-spec = importlib.util.spec_from_file_location("bcr_abl_branford_caller", HERE / "bcr_abl_branford_caller.py")
+spec = importlib.util.spec_from_file_location("bcr_abl_branford_caller", script_path("bcr_abl_branford_caller"))
 caller = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(caller)
-phaser_spec = importlib.util.spec_from_file_location("bcr_abl_phaser", HERE / "bcr_abl_phaser.py")
+phaser_spec = importlib.util.spec_from_file_location("bcr_abl_phaser", script_path("bcr_abl_phaser"))
 phaser = importlib.util.module_from_spec(phaser_spec)
 phaser_spec.loader.exec_module(phaser)
 

@@ -40,7 +40,7 @@ rule bcr_abl_fusion_counts:
     message:
         "{rule}: count BCR-ABL1 fusion-spanning reads for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/bcr_abl_fusion_counter.py"
+        "../scripts/bcr_abl/bcr_abl_fusion_counter.py"
 
 
 rule bcr_abl_branford_calling:
@@ -102,7 +102,7 @@ rule bcr_abl_branford_calling:
     message:
         "{rule}: force-call BCR-ABL1 kinase domain mutations for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/bcr_abl_branford_caller.py"
+        "../scripts/bcr_abl/bcr_abl_branford_caller.py"
 
 
 
@@ -139,7 +139,7 @@ rule bcr_abl_phasing:
     message:
         "{rule}: phase BCR-ABL1 resistance mutations for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/bcr_abl_phaser.py"
+        "../scripts/bcr_abl/bcr_abl_phaser.py"
 
 
 rule bcr_abl_exon_coverage:
@@ -172,7 +172,7 @@ rule bcr_abl_exon_coverage:
     message:
         "{rule}: measure coverage across BCR and ABL1 exons for {wildcards.sample}_{wildcards.type}"
     script:
-        "../scripts/bcr_abl_exon_coverage.py"
+        "../scripts/bcr_abl/bcr_abl_exon_coverage.py"
 
 
 
@@ -215,7 +215,7 @@ rule bcr_abl_draw_fusions:
         "{rule}: draw the BCR-ABL1 fusion plots for {wildcards.sample}_{wildcards.type}"
     shell:
         """
-        bash {workflow.basedir}/scripts/bcr_abl_draw_fusions.sh \
+        bash {workflow.basedir}/scripts/bcr_abl/bcr_abl_draw_fusions.sh \
             --sample {wildcards.sample} \
             --fusions {input.fusions} \
             --fusion-summary {input.fusion_summary} \
@@ -316,7 +316,7 @@ rule bcr_abl_rindels:
         "{rule}: run Rindels in BCR-ABL1 mode for {wildcards.sample}_{wildcards.type}"
     shell:
         """
-        python3 {workflow.basedir}/scripts/run_rindels.py bcr-abl \
+        python3 {workflow.basedir}/scripts/cnv_sv/run_rindels.py bcr-abl \
             --binary={params.binary:q} \
             --bam {input.bam} \
             --ref {input.ref} \

@@ -1,6 +1,7 @@
 import importlib.util, io, tempfile, unittest
 from pathlib import Path
-SCRIPT = Path(__file__).with_name("centromeres_from_cytoband.py")
+from nagini_paths import ROOT, SCRIPTS_ROOT, script_path
+SCRIPT = script_path("centromeres_from_cytoband")
 SPEC = importlib.util.spec_from_file_location("cent", SCRIPT)
 CENT = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(CENT)
 
@@ -44,10 +45,10 @@ class ScriptDirectiveCompatibilityTest(unittest.TestCase):
 
         import re
 
-        rules = Path(__file__).resolve().parents[1] / "rules"
+        rules = ROOT / "workflow" / "rules"
         scripts = set()
         for rule_file in rules.glob("*.smk"):
-            scripts.update(re.findall(r'"\.\./scripts/([a-z_0-9]+\.py)"', rule_file.read_text()))
+            scripts.update(re.findall(r'"\.\./scripts/([a-z_0-9]+/[a-z_0-9]+\.py)"', rule_file.read_text()))
         self.assertTrue(scripts, "no script: directives found; the pattern may be stale")
 
         # Parsed, not grepped: a comment explaining the rule is not a violation
@@ -56,7 +57,7 @@ class ScriptDirectiveCompatibilityTest(unittest.TestCase):
 
         offenders = []
         for name in sorted(scripts):
-            tree = ast.parse((Path(__file__).with_name(name)).read_text())
+            tree = ast.parse((SCRIPTS_ROOT / name).read_text())
             if any(
                 isinstance(node, ast.ImportFrom) and node.module == "__future__"
                 for node in ast.walk(tree)

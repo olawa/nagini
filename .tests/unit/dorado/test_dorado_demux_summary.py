@@ -4,11 +4,11 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from nagini_paths import script_path
 
 
-HERE = Path(__file__).parent
 _spec = importlib.util.spec_from_file_location(
-    "dorado_demux_summary", HERE / "dorado_demux_summary.py"
+    "dorado_demux_summary", script_path("dorado_demux_summary")
 )
 summary = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(summary)

@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 
-DEFAULT_FEATURES_PATH = Path(__file__).resolve().parents[1] / "resources" / "bcr_abl" / "bcr_abl_features.json"
+DEFAULT_FEATURES_PATH = Path(__file__).resolve().parents[2] / "resources" / "bcr_abl" / "bcr_abl_features.json"
 TKI_NAMES = ("Imatinib", "Dasatinib", "Nilotinib", "Bosutinib", "Ponatinib", "Asciminib")
 RESPONSE_VALUES = {"Sensitive", "Intermediate", "Reduced", "Resistant", "Unknown"}
 

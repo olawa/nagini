@@ -10,12 +10,12 @@ from unittest.mock import patch
 import pysam
 
 import bcr_abl_read_quality as rq
+from nagini_paths import script_path
 
-HERE = Path(__file__).parent
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, script_path(name))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
