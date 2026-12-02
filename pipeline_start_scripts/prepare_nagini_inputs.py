@@ -95,9 +95,15 @@ def _routing_module(pipeline_root: Path):
     """Import the workflow's routing module so the launcher validates the same
     vocabulary the pipeline will use, rather than a second copy of it."""
 
-    scripts = (pipeline_root / "workflow" / "scripts").resolve()
-    if str(scripts) not in sys.path:
-        sys.path.insert(0, str(scripts))
+    # The module lives in workflow/scripts/common since the scripts were grouped
+    # by area; the flat folder is still searched for older checkouts.
+    for folder in (
+        pipeline_root / "workflow" / "scripts",
+        pipeline_root / "workflow" / "scripts" / "common",
+    ):
+        folder = folder.resolve()
+        if folder.is_dir() and str(folder) not in sys.path:
+            sys.path.insert(0, str(folder))
     import nagini_routing
 
     return nagini_routing
