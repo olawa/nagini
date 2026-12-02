@@ -65,21 +65,23 @@ def _resolve_nanostream_binary():
             return resolved
         raise WorkflowError(f"read_filter.binary={repr(configured)} is not on PATH.")
 
-    for name in ("nanostream", "nanofilter"):
-        resolved = shutil.which(name)
-        if resolved:
-            return resolved
-
-    # Resolved on the submitting host, so a bundled binary has to be one the
-    # compute nodes can also execute; keep it in the repo on shared storage.
+    # A bundled binary is preferred over PATH: the one shipped with the pipeline
+    # matches its flags, while a stale system copy (e.g. /usr/local/bin) does not.
+    # Resolved on the submitting host, so it has to be one the compute nodes can
+    # also execute; keep it in the repo on shared storage.
     system = platform.system().lower()
     machine = platform.machine().lower()
     arch_alias = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "x86_64", "amd64": "x86_64"}.get(
         machine, machine
     )
-    bundled = os.path.join(workflow.basedir, "bin", f"{system}-{arch_alias}", "nanostream")
-    if os.path.exists(bundled) and os.access(bundled, os.X_OK):
-        return bundled
+    # nanostream before the legacy nanofilter wrapper, bundled before PATH within each.
+    for name in ("nanostream", "nanofilter"):
+        bundled = os.path.join(workflow.basedir, "bin", f"{system}-{arch_alias}", name)
+        if os.path.exists(bundled) and os.access(bundled, os.X_OK):
+            return bundled
+        resolved = shutil.which(name)
+        if resolved:
+            return resolved
 
     raise WorkflowError(
         "read_filter is enabled but nanostream was not found. Put it on PATH, set "
