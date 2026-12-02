@@ -28,4 +28,6 @@ singularity_binds:
   - /var/lib/minknow/data
   - /home
   - /coldstorage
+  # External drives that runs are read from in place (unbarcoded BAM/FASTQ is not copied).
+  - /media
 
