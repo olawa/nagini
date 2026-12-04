@@ -50,6 +50,7 @@ aligner=""
 flashmap_binary=""
 sequence_id=""
 sample_regex=""
+sample_name=""
 barcode_map=""
 init_sample_sheet=""
 barcode="NB"
@@ -130,6 +131,9 @@ Options:
   --flashmap-binary PATH        flashmap executable (default: flashmap-next, then flashmap on PATH).
   --sequenceid ID               Run identifier; defaults to inbox directory name.
                                 Also names the summary, <ID>_summary.xlsx.
+  --sample-name NAME            One sample for every BAM that --sample-regex does not name. By
+                                default the BAMs of a single MinKNOW flowcell are one sample
+                                named after the flowcell.
   --sample-regex REGEX          Regex for FASTQ sample extraction (named group: sample).
   --barcode-map PATH            CSV/TSV barcode-to-sample map for barcode-demultiplexed FASTQ/BAM.
                                 sample_sheet*.csv/tsv is auto-detected for existing FASTQ when omitted.
@@ -307,6 +311,11 @@ while [[ $# -gt 0 ]]; do
         --sequenceid|--sequence-id)
             [[ $# -ge 2 ]] || die "$1 requires a value"
             sequence_id="$2"
+            shift 2
+            ;;
+        --sample-name)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            sample_name="$2"
             shift 2
             ;;
         --sample-regex)
@@ -775,6 +784,7 @@ $dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
 [[ -n "$aligner" ]] && prepare_cmd+=(--aligner "$aligner")
 [[ -n "$flashmap_binary" ]] && prepare_cmd+=(--flashmap-binary "$flashmap_binary")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")
+[[ -n "$sample_name" ]] && prepare_cmd+=(--sample-name "$sample_name")
 [[ -n "$barcode_map" ]] && prepare_cmd+=(--barcode-map "$barcode_map")
 [[ "$input_type" == "minknow" ]] && prepare_cmd+=(--dorado-input "$input_dir" --dorado-model "$basecalling_model")
 # The kit is forwarded for every input type, not only minknow. Demultiplexing

@@ -60,6 +60,13 @@ SUMMARY_COLUMNS = (
     "start_time",
 )
 DEFAULT_SAMPLE_REGEX = r"(?P<sample>[^_]+)(?:_.*)?\.(?:fastq|fq)(?:\.gz)?$"
+# MinKNOW writes a run's BAM output as numbered chunks of one sample:
+# <flowcell>_<pass|fail|skip>[_<barcode>]_<hash>_<hash>_<n>.bam
+MINKNOW_BAM_CHUNK = re.compile(
+    r"^(?P<flowcell>[A-Za-z0-9]+)_(?:pass|fail|skip)(?:_[A-Za-z0-9-]+)?"
+    r"_[0-9a-f]{8}_[0-9a-f]{8}_\d+\.bam$",
+    re.IGNORECASE,
+)
 DEFAULT_BASECALLING_MODEL = "dna_r10.4.1_e8.2_400bps_sup@v5.0.0"
 
 
@@ -205,6 +212,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--sequence-id", default="")
     parser.add_argument("--sample-regex", default=DEFAULT_SAMPLE_REGEX)
+    parser.add_argument(
+        "--sample-name",
+        default="",
+        help=(
+            "Name of the one sample every BAM without a --sample-regex match "
+            "belongs to. Without it, BAMs that are all MinKNOW chunks of one "
+            "flowcell become one sample named after the flowcell."
+        ),
+    )
     parser.add_argument(
         "--barcode-map",
         type=Path,
@@ -1822,6 +1838,12 @@ def make_bam_tables(args: argparse.Namespace) -> tuple[list[dict[str, str]], lis
         raise SystemExit(f"No BAM files found below {args.input_dir}.")
 
     pattern = re.compile(args.sample_regex) if args.sample_regex else None
+    default_sample = str(getattr(args, "sample_name", "") or "").strip()
+    if not default_sample:
+        chunks = [MINKNOW_BAM_CHUNK.match(path.name) for path in files]
+        flowcells = {m.group("flowcell") for m in chunks if m}
+        if all(chunks) and len(flowcells) == 1:
+            default_sample = flowcells.pop()
     counters: defaultdict[str, int] = defaultdict(int)
     units: list[dict[str, str]] = []
     samples_by_name: dict[str, dict[str, str]] = {}
@@ -1841,6 +1863,8 @@ def make_bam_tables(args: argparse.Namespace) -> tuple[list[dict[str, str]], lis
                     sample = match.group(0)
                 sample_type = match.groupdict().get("type", args.sample_type)
                 barcode_name = match.groupdict().get("barcode", "")
+        if not sample and default_sample:
+            sample = default_sample
         if not sample:
             stem = path.stem
             if stem.endswith(("_T", "_N", "_R")):

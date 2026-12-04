@@ -1912,3 +1912,41 @@ class AlignerOptionTest(unittest.TestCase):
         self.assertEqual(config["aligner"], "flashmap")
         self.assertEqual(config["flashmap"]["binary"], "/opt/flashmap/bin/flashmap")
         self.assertEqual(config["flashmap"]["bedmethyl"], "auto")
+
+
+class MinknowBamChunkSampleTest(unittest.TestCase):
+    def _tables(self, names, **extra):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for name in names:
+                (Path(tmpdir) / name).write_bytes(b"")
+            args = type("Args", (), {})()
+            args.input_dir = Path(tmpdir)
+            args.sample_regex = PREPARE.DEFAULT_SAMPLE_REGEX
+            args.sample_type = "N"
+            args.run_id = ""
+            args.sequence_id = ""
+            args.methylation = "No"
+            args.basecalling_model = "sup"
+            args.default_barcode = "NB"
+            args.barcode = "NB"
+            args.input_type = "unmapped_bam"
+            args.assay = ""
+            args.library_type = ""
+            for key, value in extra.items():
+                setattr(args, key, value)
+            with contextlib.redirect_stdout(io.StringIO()):
+                return PREPARE.make_bam_tables(args)
+
+    def test_chunks_of_one_flowcell_are_one_sample(self):
+        samples, units = self._tables(
+            [f"PBK99998_pass_2a49c42c_e45a113f_{n}.bam" for n in range(4)]
+        )
+        self.assertEqual([s["sample"] for s in samples], ["PBK99998"])
+        self.assertEqual(len(units), 4)
+
+    def test_sample_name_overrides(self):
+        samples, _ = self._tables(
+            [f"PBK99998_pass_2a49c42c_e45a113f_{n}.bam" for n in range(2)],
+            sample_name="patient1",
+        )
+        self.assertEqual([s["sample"] for s in samples], ["patient1"])
