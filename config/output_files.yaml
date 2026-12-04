@@ -23,6 +23,14 @@ files:
   - name: aligned BAM index
     input: null
     output: "alignment/merged/{sample}_{type}.bam.bai"
+  - name: bedMethyl pileup (flashmap)
+    input: null
+    output: "methylation/{sample}_{type}.bedmethyl.gz"
+    when: flashmap_bedmethyl
+  - name: coverage bedGraph (flashmap)
+    input: null
+    output: "coverage/flashmap/{sample}_{type}.bedgraph.gz"
+    when: flashmap_bedgraph
   - name: merged FASTQ per sample
     input: null
     output: "reads/merged/{sample}_{type}.fastq.gz"

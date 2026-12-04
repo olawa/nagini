@@ -74,6 +74,15 @@ The launcher writes one merged `input_fastq/barcodeXX.fastq.gz` and one
 sample sheets provide the mapping. Use `--input-type minknow` only when the
 POD5 data should be basecalled again.
 
+`--aligner flashmap` aligns ONT DNA with flashmap instead of minimap2 (the
+binary is `flashmap-next` or `flashmap` on `PATH`, or `--flashmap-binary`). One
+pass over the reads writes the sorted BAM, a coverage bedGraph
+(`coverage/flashmap/`) and, for samples run with `--methylation Yes`, a
+bedMethyl (`methylation/`, modkit format). A sample with several units gets its
+bedMethyl from `flashmap methyl` on the merged BAM and no bedGraph (mosdepth
+still covers it). DNA only: cDNA stays on minimap2, and the run stops if they
+are mixed. flashmap writes no `MD` tag.
+
 `--reference-fasta PATH` swaps the genome of the selected `--reference-build`
 for another FASTA, for example the NCBI T2T assembly (`NC_...` contig names).
 Create `PATH.fai` and a `.dict` beside it first. Contigs are read from the

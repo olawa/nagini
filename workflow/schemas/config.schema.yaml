@@ -634,6 +634,53 @@ properties:
       BAM input only.
 
       '
+  aligner:
+    type: string
+    enum:
+    - minimap2
+    - flashmap
+    description: aligner for ONT DNA units
+  flashmap:
+    type: object
+    description: flashmap settings (aligner, coverage bedGraph and bedMethyl)
+    properties:
+      binary:
+        type: string
+      preset:
+        type: string
+      effort:
+        type: string
+      extra:
+        type: string
+      index_extra:
+        type: string
+      sort_memory:
+        type: string
+      threads:
+        type: integer
+      bedgraph:
+        type: boolean
+      bedmethyl:
+        description: true, false or "auto" (on when flashmap is the aligner)
+      methyl_format:
+        type: string
+        enum:
+        - modkit
+        - bedmethyl
+        - dss
+      methyl_motif:
+        type: string
+      methyl_thresholds:
+        type: string
+  flashmap_align:
+    type: object
+    description: resources for flashmap_align_fastq and flashmap_align_ubam
+  flashmap_index:
+    type: object
+    description: resources for flashmap_index
+  flashmap_methyl:
+    type: object
+    description: resources for the per-sample bedMethyl and bedGraph rules
   minimap2_align:
     type: object
     properties:

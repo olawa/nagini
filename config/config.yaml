@@ -195,6 +195,31 @@ read_filter:
   extra: ""
   threads: 4
 
+# Aligner for ONT DNA units: minimap2 (default) or flashmap. flashmap writes the
+# sorted BAM, a coverage bedGraph and a bedMethyl pileup in one pass over the
+# reads. DNA only (cdna/direct_rna stay on minimap2, and the run stops if they
+# are mixed in); flashmap writes no MD tag. Needs flashmap on PATH (flashmap-next
+# or flashmap) or flashmap.binary; it runs on the host, not in a container.
+aligner: "minimap2"
+flashmap:
+  binary: ""
+  preset: "ont"
+  effort: "standard"
+  extra: ""
+  index_extra: ""
+  sort_memory: ""
+  threads: 16
+  # Coverage bedGraph of a sample with one unit (several units: use mosdepth).
+  bedgraph: true
+  # bedMethyl for samples declared methylation Yes: "auto" is on when flashmap
+  # is the aligner; true also pileups a minimap2 BAM with `flashmap methyl`.
+  bedmethyl: "auto"
+  methyl_format: "modkit"   # modkit | bedmethyl | dss
+  methyl_motif: "CG"
+  methyl_thresholds: "0.8,0.8"
+flashmap_align:
+  threads: 16
+
 # Passed verbatim to minimap2. Add/remove methylation- or SAM-related flags
 
 # here, for example --MD or -y, according to the basecaller and downstream

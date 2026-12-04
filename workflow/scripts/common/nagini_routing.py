@@ -461,6 +461,8 @@ PIPELINE_CONDITION_NAMES = {
     "savana_enabled",
     "sniffles2_mosaic_enabled",
     "rindels_sv",
+    "flashmap_bedmethyl",
+    "flashmap_bedgraph",
     "dorado_demux",
     "dorado_demux_bam",
     "dorado_demux_fastq",
@@ -492,6 +494,8 @@ SAMPLE_CONDITION_NAMES = {
     "savana_enabled",
     "sniffles2_mosaic_enabled",
     "rindels_sv",
+    "flashmap_bedmethyl",
+    "flashmap_bedgraph",
 }
 
 # Config flags that are legitimate `when:` values even though they are plain

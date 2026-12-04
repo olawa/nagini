@@ -46,6 +46,8 @@ library_type=""
 assay=""
 reference_build=""
 reference_fasta=""
+aligner=""
+flashmap_binary=""
 sequence_id=""
 sample_regex=""
 barcode_map=""
@@ -122,6 +124,10 @@ Options:
                                 Contig names are taken from the .fai, so NCBI names
                                 (NC_...) work; cytoband and gene annotation are dropped
                                 unless the contigs are chr-prefixed.
+  --aligner minimap2|flashmap   Aligner for ONT DNA (default: config.yaml, minimap2). flashmap writes
+                                the BAM, a coverage bedGraph and (with --methylation Yes) a bedMethyl
+                                in one pass.
+  --flashmap-binary PATH        flashmap executable (default: flashmap-next, then flashmap on PATH).
   --sequenceid ID               Run identifier; defaults to inbox directory name.
                                 Also names the summary, <ID>_summary.xlsx.
   --sample-regex REGEX          Regex for FASTQ sample extraction (named group: sample).
@@ -280,6 +286,17 @@ while [[ $# -gt 0 ]]; do
             [[ $# -ge 2 ]] || die "$1 requires a value"
             reference_fasta="$(absolute_path "$2")"
             [[ -f "$reference_fasta" ]] || die "Reference FASTA does not exist: $reference_fasta"
+            shift 2
+            ;;
+        --aligner)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            aligner="$2"
+            [[ "$aligner" =~ ^(minimap2|flashmap)$ ]] || die "--aligner must be minimap2 or flashmap"
+            shift 2
+            ;;
+        --flashmap-binary)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            flashmap_binary="$2"
             shift 2
             ;;
         --library-type)
@@ -695,6 +712,7 @@ field_if "library type" "$library_type"
 field_if "sample type" "$sample_type"
 field_if "reference build" "$reference_build"
 field_if "reference fasta" "$reference_fasta"
+field_if "aligner" "$aligner"
 if [[ "$assay" == "bcr_abl" ]]; then
     callers=("Branford Pileup Caller")
     [[ "$enable_rindels" == "true" ]] && callers+=("Rindels")
@@ -754,6 +772,8 @@ $dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
 [[ -n "$assay" ]] && prepare_cmd+=(--assay "$assay")
 [[ -n "$reference_build" ]] && prepare_cmd+=(--reference-build "$reference_build")
 [[ -n "$reference_fasta" ]] && prepare_cmd+=(--reference-fasta "$reference_fasta")
+[[ -n "$aligner" ]] && prepare_cmd+=(--aligner "$aligner")
+[[ -n "$flashmap_binary" ]] && prepare_cmd+=(--flashmap-binary "$flashmap_binary")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")
 [[ -n "$barcode_map" ]] && prepare_cmd+=(--barcode-map "$barcode_map")
 [[ "$input_type" == "minknow" ]] && prepare_cmd+=(--dorado-input "$input_dir" --dorado-model "$basecalling_model")

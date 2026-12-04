@@ -178,6 +178,17 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--aligner",
+        choices=("minimap2", "flashmap"),
+        default="",
+        help="Aligner for ONT DNA units. Empty keeps config['aligner'] (minimap2).",
+    )
+    parser.add_argument(
+        "--flashmap-binary",
+        default="",
+        help="flashmap executable. Empty: flashmap-next, then flashmap on PATH.",
+    )
+    parser.add_argument(
         "--assay",
         default="",
         help=(
@@ -2402,6 +2413,13 @@ def make_runtime_config(args: argparse.Namespace, analysis_dir: Path) -> Path:
 
     if getattr(args, "small_variant_caller", ""):
         config["small_variant_caller"] = args.small_variant_caller
+
+    if getattr(args, "aligner", ""):
+        config["aligner"] = args.aligner
+    if getattr(args, "flashmap_binary", ""):
+        config.setdefault("flashmap", {})["binary"] = str(
+            Path(args.flashmap_binary).expanduser()
+        )
 
     if getattr(args, "enable_all_callers", False):
         config["enable_all_callers"] = True

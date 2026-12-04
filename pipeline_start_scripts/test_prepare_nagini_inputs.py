@@ -1893,3 +1893,22 @@ class ReferenceFastaOverrideTest(unittest.TestCase):
             with self.assertRaises(SystemExit) as caught:
                 self._runtime(fasta, tmpdir)
         self.assertIn("samtools faidx", str(caught.exception))
+
+
+class AlignerOptionTest(unittest.TestCase):
+    def test_aligner_and_binary_reach_the_runtime_config(self):
+        args = type("Args", (), {})()
+        args.base_config = REPO / "config/config.yaml"
+        args.site_config = REPO / "config/site_configs/site_config_workstation.yaml"
+        args.reference_files = REPO / "config/reference_files/reference_files_workstation.yaml"
+        args.library_root = None
+        args.pipeline_root = REPO
+        args.aligner = "flashmap"
+        args.flashmap_binary = "/opt/flashmap/bin/flashmap"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with contextlib.redirect_stdout(io.StringIO()):
+                runtime = PREPARE.make_runtime_config(args, Path(tmpdir))
+            config = yaml.safe_load(runtime.read_text())
+        self.assertEqual(config["aligner"], "flashmap")
+        self.assertEqual(config["flashmap"]["binary"], "/opt/flashmap/bin/flashmap")
+        self.assertEqual(config["flashmap"]["bedmethyl"], "auto")

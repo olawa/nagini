@@ -36,6 +36,8 @@ _PIPELINE_CONDITIONS = {
     "rindels_sv": lambda: any(
         sample_has_rindels_sv(s) for s in get_samples(samples)
     ),
+    "flashmap_bedmethyl": lambda: any(sample_has_flashmap_bedmethyl(s) for s in get_samples(samples)),
+    "flashmap_bedgraph": lambda: any(sample_has_flashmap_bedgraph(s) for s in get_samples(samples)),
     "dorado_demux": lambda: bool(dorado_barcodes),
     "dorado_demux_bam": lambda: bool(dorado_barcodes) and dorado_demux_output_format in ("bam", "both"),
     "dorado_demux_fastq": lambda: bool(dorado_barcodes) and dorado_demux_output_format in ("fastq", "both"),
@@ -75,6 +77,8 @@ _SAMPLE_CONDITIONS = {
     "target_restricted": sample_is_target_restricted,
     "target_metrics": sample_has_target_metrics,
     "merged_fastq": sample_has_merged_fastq,
+    "flashmap_bedmethyl": lambda s: sample_has_flashmap_bedmethyl(s),
+    "flashmap_bedgraph": lambda s: sample_has_flashmap_bedgraph(s),
     "rindels_sv": sample_has_rindels_sv,
     "enable_all_callers": lambda s: sample_has_assay_module(s, "bcr_abl") and all_callers_enabled(s),
     "enable_bcftools_pileup": lambda s: sample_has_assay_module(s, "bcr_abl") and bcr_abl_bcftools_enabled(s),
