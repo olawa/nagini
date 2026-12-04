@@ -169,6 +169,15 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--reference-fasta",
+        type=Path,
+        default=None,
+        help=(
+            "Genome FASTA to use for the selected reference build instead of the "
+            "registry's. Its .fai and .dict must sit beside it."
+        ),
+    )
+    parser.add_argument(
         "--assay",
         default="",
         help=(
@@ -2097,6 +2106,62 @@ def run_name(sequence_id: str, input_dir: Path | None) -> str:
     return sequence_id
 
 
+MITOCHONDRIAL_CONTIGS = {"chrm", "mt", "m", "nc_012920.1"}
+
+
+def apply_reference_fasta_override(config: dict, fasta: Path) -> None:
+    """Point the active reference build at a user-supplied FASTA.
+
+    Contigs come from the .fai, because a sequence that is the same genome under
+    other names (NCBI NC_... instead of chr...) would otherwise find none of the
+    configured chromosomes and shard the small-variant calling into nothing.
+    Cytoband and gene annotation are keyed on contig names, so they are dropped
+    unless the contigs are chr-prefixed, rather than silently matching nothing.
+    """
+
+    fasta = fasta.expanduser().resolve()
+    build = config.get("reference_build", "hg38")
+    reference = (config.get("references") or {}).get(build)
+    if not isinstance(reference, dict):
+        raise SystemExit(
+            f"--reference-fasta: reference build {build!r} is not in config['references']."
+        )
+    stem = fasta.with_suffix("")
+    fai = Path(f"{fasta}.fai")
+    if not fai.is_file():
+        raise SystemExit(f"--reference-fasta needs {fai}. Create it with: samtools faidx {fasta}")
+    dict_file = next((c for c in (Path(f"{fasta}.dict"), Path(f"{stem}.dict")) if c.is_file()), None)
+    if dict_file is None:
+        raise SystemExit(
+            f"--reference-fasta needs a sequence dictionary beside the FASTA. "
+            f"Create it with: samtools dict {fasta} -o {stem}.dict"
+        )
+    mmi = next((c for c in (Path(f"{fasta}.mmi"), Path(f"{stem}.mmi")) if c.is_file()), None)
+
+    contigs = [line.split("\t", 1)[0] for line in fai.read_text().splitlines() if line.strip()]
+    nuclear = [c for c in contigs if c.lower() not in MITOCHONDRIAL_CONTIGS]
+    reference.update(
+        {
+            "fasta": str(fasta),
+            "fai": str(fai),
+            "dict": str(dict_file),
+            "mmi": str(mmi) if mmi else "",
+            "chromosomes": nuclear,
+            "skip_chrs": [c for c in contigs if c.lower() in MITOCHONDRIAL_CONTIGS],
+        }
+    )
+    print(f"NOTE: reference build {build} uses {fasta} ({len(nuclear)} contigs from the .fai).")
+    if not any(c.startswith("chr") for c in contigs):
+        dropped = [k for k in ("cytoband", "gene_annotation") if reference.get(k)]
+        for key in dropped:
+            reference[key] = ""
+        if dropped:
+            print(
+                f"NOTE: contigs are not chr-prefixed, so {' and '.join(dropped)} "
+                "for this build are disabled (they are keyed on chr names)."
+            )
+
+
 def make_runtime_config(args: argparse.Namespace, analysis_dir: Path) -> Path:
     base_config = args.base_config.resolve()
     config = read_yaml(base_config)
@@ -2267,6 +2332,9 @@ def make_runtime_config(args: argparse.Namespace, analysis_dir: Path) -> Path:
         ):
             if key in reference and reference[key]:
                 reference[key] = resolve_config_path(reference[key], base_dir)
+    if getattr(args, "reference_fasta", None):
+        apply_reference_fasta_override(config, args.reference_fasta)
+
     for section, keys in {
         "vep": ("vep_cache",),
         "snpeff": ("db",),

@@ -45,6 +45,7 @@ sample_type="N"
 library_type=""
 assay=""
 reference_build=""
+reference_fasta=""
 sequence_id=""
 sample_regex=""
 barcode_map=""
@@ -115,6 +116,12 @@ Options:
   --reference-build BUILD       Override config['reference_build'] for this run, e.g. hg19
                                 for --assay bcr_abl (default: whatever config.yaml says,
                                 normally hg38). One run uses one build for every sample.
+  --reference-fasta PATH        Use this genome FASTA for the selected --reference-build instead
+                                of the registry's. Needs PATH.fai and a .dict beside it
+                                (PATH.dict or <stem>.dict); a .mmi is used if present.
+                                Contig names are taken from the .fai, so NCBI names
+                                (NC_...) work; cytoband and gene annotation are dropped
+                                unless the contigs are chr-prefixed.
   --sequenceid ID               Run identifier; defaults to inbox directory name.
                                 Also names the summary, <ID>_summary.xlsx.
   --sample-regex REGEX          Regex for FASTQ sample extraction (named group: sample).
@@ -267,6 +274,12 @@ while [[ $# -gt 0 ]]; do
         --reference-build)
             [[ $# -ge 2 ]] || die "$1 requires a value"
             reference_build="$2"
+            shift 2
+            ;;
+        --reference-fasta)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            reference_fasta="$(absolute_path "$2")"
+            [[ -f "$reference_fasta" ]] || die "Reference FASTA does not exist: $reference_fasta"
             shift 2
             ;;
         --library-type)
@@ -681,6 +694,7 @@ field_if "assay" "${assay:-from barcode map}"
 field_if "library type" "$library_type"
 field_if "sample type" "$sample_type"
 field_if "reference build" "$reference_build"
+field_if "reference fasta" "$reference_fasta"
 if [[ "$assay" == "bcr_abl" ]]; then
     callers=("Branford Pileup Caller")
     [[ "$enable_rindels" == "true" ]] && callers+=("Rindels")
@@ -739,6 +753,7 @@ $dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
 [[ -n "$merge_jobs" ]] && prepare_cmd+=(--merge-jobs "$merge_jobs")
 [[ -n "$assay" ]] && prepare_cmd+=(--assay "$assay")
 [[ -n "$reference_build" ]] && prepare_cmd+=(--reference-build "$reference_build")
+[[ -n "$reference_fasta" ]] && prepare_cmd+=(--reference-fasta "$reference_fasta")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")
 [[ -n "$barcode_map" ]] && prepare_cmd+=(--barcode-map "$barcode_map")
 [[ "$input_type" == "minknow" ]] && prepare_cmd+=(--dorado-input "$input_dir" --dorado-model "$basecalling_model")

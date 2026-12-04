@@ -74,6 +74,12 @@ The launcher writes one merged `input_fastq/barcodeXX.fastq.gz` and one
 sample sheets provide the mapping. Use `--input-type minknow` only when the
 POD5 data should be basecalled again.
 
+`--reference-fasta PATH` swaps the genome of the selected `--reference-build`
+for another FASTA, for example the NCBI T2T assembly (`NC_...` contig names).
+Create `PATH.fai` and a `.dict` beside it first. Contigs are read from the
+`.fai`; cytoband and gene annotation are dropped when the contigs are not
+`chr`-prefixed. The design BED must use the same contig names as the FASTA.
+
 ## Analysis & Variant Calling
 
 For each sample, Nagini performs:

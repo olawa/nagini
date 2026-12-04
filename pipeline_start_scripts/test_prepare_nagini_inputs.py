@@ -1840,3 +1840,56 @@ class SummarySelectionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReferenceFastaOverrideTest(unittest.TestCase):
+    def _runtime(self, fasta, tmpdir, **extra):
+        args = type("Args", (), {})()
+        args.base_config = REPO / "config/config.yaml"
+        args.site_config = REPO / "config/site_configs/site_config_workstation.yaml"
+        args.reference_files = REPO / "config/reference_files/reference_files_workstation.yaml"
+        args.library_root = None
+        args.pipeline_root = REPO
+        args.reference_build = "hs1"
+        args.reference_fasta = fasta
+        for key, value in extra.items():
+            setattr(args, key, value)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            runtime = PREPARE.make_runtime_config(args, Path(tmpdir))
+        return yaml.safe_load(runtime.read_text())["references"]["hs1"], out.getvalue()
+
+    def _genome(self, tmpdir, contigs, dict_name="genome.dict", mmi=False):
+        fasta = Path(tmpdir) / "genome.fna"
+        fasta.write_text(">x\nACGT\n")
+        Path(f"{fasta}.fai").write_text("".join(f"{c}\t100\t0\t60\t61\n" for c in contigs))
+        (Path(tmpdir) / dict_name).write_text("@HD\n")
+        if mmi:
+            (Path(tmpdir) / "genome.mmi").write_text("")
+        return fasta
+
+    def test_ncbi_contigs_come_from_the_fai_and_drop_chr_keyed_annotation(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fasta = self._genome(tmpdir, ["NC_060925.1", "NC_060926.1", "NC_012920.1"], mmi=True)
+            ref, out = self._runtime(fasta, tmpdir)
+        self.assertEqual(ref["fasta"], str(fasta.resolve()))
+        self.assertEqual(ref["chromosomes"], ["NC_060925.1", "NC_060926.1"])
+        self.assertEqual(ref["skip_chrs"], ["NC_012920.1"])
+        self.assertTrue(ref["mmi"].endswith("genome.mmi"))
+        self.assertFalse(ref["cytoband"])
+        self.assertFalse(ref["gene_annotation"])
+        self.assertIn("not chr-prefixed", out)
+
+    def test_chr_contigs_keep_annotation(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fasta = self._genome(tmpdir, ["chr1", "chrM"])
+            ref, _ = self._runtime(fasta, tmpdir)
+        self.assertEqual(ref["chromosomes"], ["chr1"])
+        self.assertTrue(ref["cytoband"])
+
+    def test_missing_index_names_the_command(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fasta = Path(tmpdir) / "genome.fna"
+            fasta.write_text(">x\nA\n")
+            with self.assertRaises(SystemExit) as caught:
+                self._runtime(fasta, tmpdir)
+        self.assertIn("samtools faidx", str(caught.exception))
