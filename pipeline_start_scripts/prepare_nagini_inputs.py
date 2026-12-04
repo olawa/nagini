@@ -73,7 +73,7 @@ def resolve_library_type_for_assay(
     norm_assay = str(assay or "").strip().lower()
     if norm_assay in ("bcr_abl", "cdna"):
         return "cdna"
-    if norm_assay in ("wgs", "adaptive"):
+    if norm_assay in ("wgs", "adaptive", "rindels"):
         return "wgs"
     default_clean = str(default_lib or "").strip().lower()
     return default_clean if default_clean else "wgs"

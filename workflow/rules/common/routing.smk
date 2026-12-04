@@ -80,7 +80,10 @@ def cnvkit_enabled(sample):
     """
     if not sample_needs_cnv_calling(sample):
         return False
-    return config.get("cnv_engine", "both") != "rindels_only"
+    engine = _routing_call(
+        nagini_routing.get_assay_definition, units, sample, assays
+    ).get("cnv_engine") or config.get("cnv_engine", "both")
+    return engine != "rindels_only"
 
 
 def sniffles2_enabled(sample):

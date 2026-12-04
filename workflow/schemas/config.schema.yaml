@@ -63,6 +63,14 @@ properties:
           type: boolean
         target_restricted:
           type: boolean
+        cnv_calling:
+          type: boolean
+        cnv_engine:
+          type: string
+          enum:
+          - ''
+          - both
+          - rindels_only
         modules:
           type: array
           items:

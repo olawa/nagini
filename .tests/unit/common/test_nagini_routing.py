@@ -64,6 +64,14 @@ class AssayRegistryTest(unittest.TestCase):
         self.assertTrue(adaptive["target_restricted"])
         self.assertEqual(routing.minimap2_preset(adaptive["library_type"]), "map-ont")
 
+    def test_rindels_assay_runs_nothing_but_rindels(self):
+        rindels = routing.resolve_assays({})["rindels"]
+        self.assertFalse(rindels["snv_calling"])
+        self.assertFalse(rindels["sv_calling"])
+        self.assertTrue(rindels["cnv_calling"])
+        self.assertEqual(rindels["cnv_engine"], "rindels_only")
+        self.assertEqual(routing.resolve_assays({})["adaptive"]["cnv_engine"], "")
+
     def test_adaptive_cnv_sv_drops_the_small_variant_callers(self):
         """A structural workup should not pay for ClairS-TO and DeepVariant.
 

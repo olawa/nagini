@@ -53,6 +53,8 @@ ASSAY_DEFAULTS = {
     "sv_calling": False,
     "cnv_calling": False,
     "target_restricted": False,
+    # Empty: follow the global cnv_engine. "rindels_only" skips CNVkit.
+    "cnv_engine": "",
     "modules": [],
     # Tool settings that differ for this assay, as {section: {key: value}}.
     # A 20 000x amplicon and a 30x genome cannot share a minimum allele
@@ -96,6 +98,18 @@ BUILTIN_ASSAYS = {
         "snv_calling": False,
         "sv_calling": True,
         "cnv_calling": True,
+        "target_restricted": True,
+    },
+    # Fastest first look at a run: Rindels alone (binned counts, BAF
+    # segmentation, --sv-lite calls) -- no small-variant caller, no
+    # Sniffles2/SAVANA, no CNVkit.
+    "rindels": {
+        "description": "Rindels only: copy number and its SV-lite calls, no other callers",
+        "library_type": "wgs",
+        "snv_calling": False,
+        "sv_calling": False,
+        "cnv_calling": True,
+        "cnv_engine": "rindels_only",
         "target_restricted": True,
     },
     "bcr_abl": {
