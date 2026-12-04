@@ -535,3 +535,59 @@ def merge_small_variants(snvs, *other_lists):
     all_snvs.sort(key=_sort_snv)
     return all_snvs
 
+
+
+def read_bed_regions(path):
+    """A design BED as {chrom: [(start, end), ...]}, unmerged, comments skipped."""
+    regions = {}
+    if not path or not os.path.exists(path):
+        return regions
+    with open_text(path) as handle:
+        for line in handle:
+            if not line.strip() or line.startswith(("#", "track", "browser")):
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3:
+                continue
+            try:
+                regions.setdefault(parts[0], []).append((int(parts[1]), int(parts[2])))
+            except ValueError:
+                continue
+    return regions
+
+
+def _hits(regions, chrom, start, end):
+    """Whether [start, end] (1-based, inclusive) overlaps any BED interval on chrom."""
+    for bed_start, bed_end in regions.get(str(chrom), ()):
+        if start <= bed_end and end > bed_start:
+            return True
+    return False
+
+
+def _as_int(value, default=0):
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
+def filter_small_variants_to_regions(rows, regions):
+    """Small variants whose position lies inside the design."""
+    return [
+        r for r in rows
+        if _hits(regions, r.get("Chromosome", ""), _as_int(r.get("Position")), _as_int(r.get("Position")))
+    ]
+
+
+def filter_svs_to_regions(rows, regions):
+    """SVs and breakends with at least one breakpoint (or the span) inside the design."""
+    kept = []
+    for r in rows:
+        chrom, pos = r.get("chrom", ""), _as_int(r.get("pos"))
+        end = max(_as_int(r.get("end")), pos)
+        chrom2, pos2 = r.get("chrom2", ""), _as_int(r.get("pos2"))
+        if _hits(regions, chrom, pos, end) or (
+            chrom2 and chrom2 not in (".", "") and _hits(regions, chrom2, pos2, pos2)
+        ):
+            kept.append(r)
+    return kept

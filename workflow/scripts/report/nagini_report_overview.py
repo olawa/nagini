@@ -261,7 +261,7 @@ def small_variant_caller_label(detected_caller, platform):
 
 
 def metadata_rows(sample, sample_type, reference_build, annotation, dna_number, barcode,
-                  caller_display, has_bcr_abl, design_bed, demux_summary):
+                  caller_display, has_bcr_abl, design_bed, demux_summary, sv_caller="Sniffles2"):
     """Title and the sample and pipeline metadata block."""
     target_display = (
         "BCR-ABL1 Target Exons"
@@ -289,7 +289,7 @@ def metadata_rows(sample, sample_type, reference_build, annotation, dna_number, 
         [("Sample Type", 7), (f"Tumor ({sample_type})" if sample_type == "T" else f"Normal ({sample_type})", 0), ("Reference Genome", 7), (reference_build, 0)],
         [("Sequencing Platform", 7), ("Oxford Nanopore (ONT)", 0), ("Barcode / Demux ID", 7), (barcode_display, 0)],
         [("Demux Pool Fraction", 7), (demux_yield_display, 0), ("Pipeline Status", 7), ("COMPLETED", 5)],
-        [("Small Variant Caller", 7), (caller_display, 0), ("Structural Variant Caller", 7), ("Sniffles2", 0)],
+        [("Small Variant Caller", 7), (caller_display, 0), ("Structural Variant Caller", 7), (sv_caller, 0)],
         [("Variant Annotation", 7), (annotation, 0), ("Target Region / Panel", 7), (target_display, 0)],
         [("Report Generated", 7), (datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 0), ("", 0), ("", 0)],
         [("", 0), ("", 0), ("", 0), ("", 0)],

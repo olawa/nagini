@@ -40,6 +40,7 @@ rule_groups:
   target_bam: workflow/rules/target_bam.smk
   sv_summary: workflow/rules/sv_summary.smk
   cnv: workflow/rules/cnv.smk
+  rsnap_snapshot: workflow/rules/rsnap_snapshot.smk
   cnvkit: workflow/rules/cnvkit.smk
   cnv_html_report: workflow/rules/cnv_html_report.smk
   snv_postprocess: workflow/rules/snv_postprocess.smk
@@ -86,6 +87,7 @@ scripts:
     - workflow/scripts/cnv_sv/sv_summary.py
     - workflow/scripts/common/nagini_routing.py
     - workflow/scripts/common/pad_bed.py
+    - workflow/scripts/common/rsnap_snapshot.py
     - workflow/scripts/common/snakemake_cli.py
     - workflow/scripts/dorado/dorado_demux_collect.py
     - workflow/scripts/dorado/dorado_demux_summary.py

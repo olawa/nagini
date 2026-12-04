@@ -69,6 +69,18 @@ def get_report_snv_vcf(wildcards):
     return []
 
 
+def get_report_rindels_snv_vcf(wildcards):
+    """Rindels' own small-variant calls, for an assay that has no other caller.
+
+    cnv_rindels runs without --only-cnv, so its VCF carries SNVs and indels
+    next to the SV-lite records; the report reads the former from it.
+    """
+
+    if sample_needs_dna_variant_calling(wildcards.sample) or not sample_has_rindels_sv(wildcards.sample):
+        return []
+    return get_sample_type_path(wildcards, "cnv/rindels", ".vcf.gz")
+
+
 def get_report_snv_tbi(wildcards):
     if sample_needs_dna_variant_calling(wildcards.sample):
         return get_small_variant_report_vcf_index(wildcards)
@@ -108,6 +120,14 @@ def get_report_cnv_ideogram(wildcards):
 
     if sample_needs_cnv_calling(wildcards.sample):
         return get_sample_type_path(wildcards, "reports/cnv_ideogram", ".ideogram.png")
+    return []
+
+
+def get_report_rsnap_png(wildcards):
+    """The snapshot of the first target region, for samples confined to a design."""
+
+    if sample_has_target_metrics(wildcards.sample):
+        return get_sample_type_path(wildcards, "qc/rsnap", ".first_target.png")
     return []
 
 
@@ -180,7 +200,7 @@ def get_report_target_coverage(wildcards):
 def get_report_target_dist(wildcards):
     if sample_has_target_metrics(wildcards.sample):
         return get_sample_type_path(
-            wildcards, "qc/mosdepth_bed", ".mosdepth.global.dist.txt"
+            wildcards, "qc/mosdepth_bed", ".mosdepth.region.dist.txt"
         )
     return []
 

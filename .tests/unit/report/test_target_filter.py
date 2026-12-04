@@ -1,0 +1,41 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import nagini_report_parse as parse
+
+
+def bed(text):
+    handle = tempfile.NamedTemporaryFile("w", suffix=".bed", delete=False)
+    handle.write(text)
+    handle.close()
+    return handle.name
+
+
+class TargetFilterTest(unittest.TestCase):
+    def setUp(self):
+        self.regions = parse.read_bed_regions(bed("# c\nNC_1\t100\t200\nNC_2\t0\t50\n"))
+
+    def test_small_variants_use_one_based_positions(self):
+        rows = [
+            {"Chromosome": "NC_1", "Position": 100},  # last base before the 0-based start
+            {"Chromosome": "NC_1", "Position": 101},
+            {"Chromosome": "NC_1", "Position": 200},
+            {"Chromosome": "NC_1", "Position": 201},
+            {"Chromosome": "NC_3", "Position": 150},
+        ]
+        kept = parse.filter_small_variants_to_regions(rows, self.regions)
+        self.assertEqual([r["Position"] for r in kept], [101, 200])
+
+    def test_sv_kept_when_span_or_either_breakpoint_is_inside(self):
+        rows = [
+            {"chrom": "NC_1", "pos": "50", "end": "150", "chrom2": "", "pos2": "0"},   # span overlaps
+            {"chrom": "NC_3", "pos": "10", "end": "10", "chrom2": "NC_2", "pos2": "20"},  # mate inside
+            {"chrom": "NC_3", "pos": "10", "end": "10", "chrom2": "NC_4", "pos2": "20"},  # neither
+            {"chrom": "NC_1", "pos": "500", "end": "900", "chrom2": "", "pos2": "0"},  # outside
+        ]
+        kept = parse.filter_svs_to_regions(rows, self.regions)
+        self.assertEqual([r["pos"] for r in kept], ["50", "10"])
+
+    def test_missing_bed_gives_no_regions(self):
+        self.assertEqual(parse.read_bed_regions(""), {})

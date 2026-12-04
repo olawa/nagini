@@ -71,6 +71,9 @@ class AssayRegistryTest(unittest.TestCase):
         self.assertTrue(rindels["cnv_calling"])
         self.assertEqual(rindels["cnv_engine"], "rindels_only")
         self.assertEqual(routing.resolve_assays({})["adaptive"]["cnv_engine"], "")
+        # Only the rindels assay narrows the workbook to the design.
+        self.assertTrue(rindels["report_target_only"])
+        self.assertFalse(routing.resolve_assays({})["adaptive"]["report_target_only"])
 
     def test_adaptive_cnv_sv_drops_the_small_variant_callers(self):
         """A structural workup should not pay for ClairS-TO and DeepVariant.

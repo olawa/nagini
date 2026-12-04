@@ -70,6 +70,10 @@ files:
     input: null
     output: "qc/mosdepth_bed/{sample}_{type}.per-base.bed.gz"
     when: target_metrics
+  - name: read snapshot of the first target region
+    input: "qc/rsnap/{sample}_{type}.first_target.png"
+    output: "results/qc/rsnap/{sample}_{type}.first_target.png"
+    when: target_metrics
   - name: target coverage distribution
     input: "qc/mosdepth_bed/{sample}_{type}.mosdepth.global.dist.txt"
     output: "results/qc/mosdepth_bed/{sample}_{type}.mosdepth.global.dist.txt"

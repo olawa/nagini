@@ -53,6 +53,9 @@ ASSAY_DEFAULTS = {
     "sv_calling": False,
     "cnv_calling": False,
     "target_restricted": False,
+    # True: the workbook lists small variants, SVs and translocations that fall
+    # inside the design BED only. Calling still covers the whole genome.
+    "report_target_only": False,
     # Empty: follow the global cnv_engine. "rindels_only" skips CNVkit.
     "cnv_engine": "",
     "modules": [],
@@ -111,6 +114,7 @@ BUILTIN_ASSAYS = {
         "cnv_calling": True,
         "cnv_engine": "rindels_only",
         "target_restricted": True,
+        "report_target_only": True,
     },
     "bcr_abl": {
         "description": "BCR-ABL1 cDNA amplicon: fusion isoforms and kinase-domain resistance",
@@ -204,7 +208,7 @@ def resolve_assays(config=None) -> dict:
             )
         definition["library_type"] = library_type
         definition["description"] = str(definition.get("description") or "")
-        for key in ("snv_calling", "sv_calling", "target_restricted"):
+        for key in ("snv_calling", "sv_calling", "target_restricted", "report_target_only"):
             definition[key] = _as_bool(definition[key], key, name)
         definition["modules"] = [normalize(module) for module in definition["modules"] if normalize(module)]
         overrides_for_assay = definition.get("config_overrides") or {}
@@ -305,6 +309,10 @@ def sample_needs_cnv_calling(units, sample: str, assays: dict) -> bool:
 
 def sample_is_target_restricted(units, sample: str, assays: dict) -> bool:
     return bool(get_assay_definition(units, sample, assays)["target_restricted"])
+
+
+def sample_report_target_only(units, sample: str, assays: dict) -> bool:
+    return bool(get_assay_definition(units, sample, assays).get("report_target_only", False))
 
 
 def get_sample_caller(units, sample: str, assays: dict, global_caller: str = "auto", unit_type: str = "") -> str:

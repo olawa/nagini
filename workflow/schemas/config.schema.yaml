@@ -63,6 +63,8 @@ properties:
           type: boolean
         target_restricted:
           type: boolean
+        report_target_only:
+          type: boolean
         cnv_calling:
           type: boolean
         cnv_engine:

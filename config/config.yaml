@@ -429,6 +429,12 @@ arriba:
 # Whole-genome read-count binning and segmentation (ASCAT model)
 # Operates genome-wide even in adaptive sampling mode.
 cnv_calling: true
+# rsnap: read snapshot over the first design-BED region, shown on the QC sheet.
+# Found beside the Rindels binary or on PATH unless binary is set.
+rsnap:
+  margin: 200
+  width: 1400
+  height: 900
 rindels:
   binary: "rindels"
   cnv_bin_size: 50000

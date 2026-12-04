@@ -158,6 +158,18 @@ def _find_rindels_binary():
     return "rindels"
 
 
+def _find_rsnap_binary():
+    """Locate rsnap from config, then the Rindels binary's directory, then PATH."""
+    override = config.get("rsnap", {}).get("binary", "")
+    if override and (os.path.isfile(override) or shutil.which(override)):
+        return override
+    rindels_dir = os.path.dirname(_find_rindels_binary())
+    beside_rindels = os.path.join(rindels_dir, "rsnap") if rindels_dir else ""
+    if beside_rindels and os.path.isfile(beside_rindels) and os.access(beside_rindels, os.X_OK):
+        return beside_rindels
+    return shutil.which("rsnap") or "rsnap"
+
+
 def sample_needs_rna_analysis(sample):
     """Whether the library is spliced and needs RNA-aware handling."""
 
@@ -168,6 +180,14 @@ def sample_is_target_restricted(sample):
     """Whether analysis for this sample is confined to the design BED."""
 
     return _routing_call(nagini_routing.sample_is_target_restricted, units, sample, assays)
+
+
+def sample_report_target_only(sample):
+    """Whether the workbook lists only calls inside the design BED."""
+
+    return bool(get_sample_design_bed(sample)) and _routing_call(
+        nagini_routing.sample_report_target_only, units, sample, assays
+    )
 
 
 def sample_has_assay_module(sample, module):

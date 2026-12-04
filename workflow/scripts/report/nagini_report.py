@@ -57,6 +57,9 @@ from nagini_report_parse import (
     _first_annotation,
     _annotation_fields,
     parse_mosdepth_dist,
+    read_bed_regions,
+    filter_small_variants_to_regions,
+    filter_svs_to_regions,
     parse_demux_info,
     parse_small_variant_vcf,
     parse_tsv,
@@ -131,8 +134,14 @@ def _resolve_vcf(path):
     return path
 
 
-def load_small_variants(snv_vcf, caller, vardictrust_vcf, rindels_vcf, bcftools_vcf):
-    """The primary caller's variants, and those of the extra BCR-ABL1 callers kept apart."""
+def load_small_variants(snv_vcf, caller, vardictrust_vcf, rindels_vcf, bcftools_vcf, rindels_snv_vcf=""):
+    """The primary caller's variants, and those of the extra BCR-ABL1 callers kept apart.
+
+    With no small-variant caller of its own (the rindels assay) the primary
+    set is read from Rindels' VCF instead.
+    """
+    if not snv_vcf and rindels_snv_vcf:
+        snv_vcf, caller = _resolve_vcf(rindels_snv_vcf), "Rindels"
     snv_columns, snvs, detected_caller = parse_small_variant_vcf(snv_vcf, default_caller=caller)
 
     other_caller_snvs = []
@@ -238,7 +247,8 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
                     bcr_abl_rindels_vcf="",
                     bcr_abl_bcftools_vcf="",
                     bcr_abl_min_relative_depth=0.10,
-                    bcr_abl_min_depth=50.0):
+                    bcr_abl_min_depth=50.0,
+                    rindels_snv_vcf="", target_only=False, rsnap_png=""):
     """Read every input, build the sheets and write the workbook.
 
     The steps, in order: parse the inputs; decide whether this is a BCR-ABL1
@@ -246,7 +256,8 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
     tables; add the BCR-ABL1 and Ideogram sheets and one sheet per table.
     """
     snv_columns, snvs, detected_caller, other_caller_snvs = load_small_variants(
-        snv_vcf, caller, bcr_abl_vardictrust_vcf, bcr_abl_rindels_vcf, bcr_abl_bcftools_vcf
+        snv_vcf, caller, bcr_abl_vardictrust_vcf, bcr_abl_rindels_vcf, bcr_abl_bcftools_vcf,
+        rindels_snv_vcf=rindels_snv_vcf,
     )
 
     cnv_columns, cnvs = parse_tsv(cnv_tsv)
@@ -255,6 +266,17 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         savana_sv_tsv, savana_translocations_tsv,
         sniffles2_mosaic_sv_tsv, sniffles2_mosaic_translocations_tsv,
     )
+    sv_callers = [
+        name for name, path in (
+            ("Sniffles2", sv_tsv), ("Sniffles2-mosaic", sniffles2_mosaic_sv_tsv),
+            ("Rindels", rindels_sv_tsv), ("SAVANA", savana_sv_tsv),
+        ) if path
+    ]
+    if target_only and design_bed:
+        regions = read_bed_regions(design_bed)
+        snvs = filter_small_variants_to_regions(snvs, regions)
+        svs = filter_svs_to_regions(svs, regions)
+        translocations = filter_svs_to_regions(translocations, regions)
     wgs_columns, wgs_rows = parse_tsv(wgs_coverage)
     target_columns, target_rows = parse_tsv(target_coverage)
     cramino_columns, cramino_rows = parse_cramino(cramino)
@@ -315,6 +337,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
     overview = metadata_rows(
         sample, sample_type, reference_build, annotation, dna_number, barcode,
         caller_display, has_bcr_abl, design_bed, demux_summary,
+        sv_caller="Sniffles2" if (sv_tsv or not sv_callers) else ", ".join(sv_callers),
     )
     overview += quality_rows
     overview += variant_summary_rows(findings, snvs, cnvs, translocations, has_bcr_abl, low_cov_20x)
@@ -351,6 +374,12 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         ("Target coverage", table(target_columns, target_rows)),
         ("Cramino QC", table(cramino_columns, cramino_rows)),
     ])
+    if rsnap_png:
+        # The snapshot sits under the Cramino table, on the QC sheet.
+        sheets[-1] = (
+            "Cramino QC", sheets[-1][1], TABLE,
+            {"path": rsnap_png, "cell": f"A{len(cramino_rows) + 4}", "x_scale": 0.6, "y_scale": 0.6},
+        )
     write_xlsx(output, sheets)
 
 
@@ -368,6 +397,9 @@ def run_from_snakemake(snakemake):
         reference_build=str(snakemake.params.reference_build),
         annotation=str(snakemake.params.snv_annotation),
         snv_vcf=_first_or_str(getattr(snakemake.input, "snv_vcf", "")),
+        rindels_snv_vcf=_first_or_str(getattr(snakemake.input, "rindels_snv_vcf", "")),
+        rsnap_png=_first_or_str(getattr(snakemake.input, "rsnap_png", "")),
+        target_only=bool(getattr(snakemake.params, "target_only", False)),
         sv_tsv=_first_or_str(getattr(snakemake.input, "sv", "")),
         translocations_tsv=_first_or_str(getattr(snakemake.input, "translocations", "")),
         target_cramino=_first_or_str(getattr(snakemake.input, "target_cramino", "")),
@@ -450,6 +482,9 @@ def main():
     parser.add_argument("--bcr-abl-rindels-vcf", default="")
     parser.add_argument("--bcr-abl-bcftools-vcf", default="")
     parser.add_argument("--cnv-tsv", default="")
+    parser.add_argument("--rindels-snv-vcf", default="")
+    parser.add_argument("--target-only", action="store_true")
+    parser.add_argument("--rsnap-png", default="")
     parser.add_argument("--bcr-abl-min-relative-depth", type=float, default=0.10)
     parser.add_argument("--bcr-abl-min-depth", type=float, default=50.0)
     args = parser.parse_args()
@@ -471,6 +506,9 @@ def main():
         bcr_abl_rindels_vcf=args.bcr_abl_rindels_vcf,
         bcr_abl_bcftools_vcf=args.bcr_abl_bcftools_vcf,
         cnv_tsv=args.cnv_tsv,
+        rindels_snv_vcf=args.rindels_snv_vcf,
+        target_only=args.target_only,
+        rsnap_png=args.rsnap_png,
         rindels_sv_tsv=args.rindels_sv_tsv,
         rindels_translocations_tsv=args.rindels_translocations_tsv,
         savana_sv_tsv=args.savana_sv_tsv,
