@@ -17,8 +17,35 @@ import subprocess
 import sys
 
 
+def chrom_length(fai_path, chrom):
+    """Length of a contig from a FASTA index, or None when it is not there."""
+    try:
+        with open(fai_path) as handle:
+            for line in handle:
+                fields = line.split("\t")
+                if fields[0] == chrom and len(fields) > 1:
+                    return int(fields[1])
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def snapshot_region(chrom, start, end, flank, max_target, length=None):
+    """Window of the target plus a flank on each side, as 'chrom:start-end' (1-based).
+
+    A target longer than max_target is cut to its first max_target bases, so a
+    large design region still gives a readable picture.
+    """
+    end = min(end, start + max_target)
+    first = max(start + 1 - flank, 1)
+    last = end + flank
+    if length:
+        last = min(last, length)
+    return f"{chrom}:{first}-{last}"
+
+
 def first_region(bed_path):
-    """The first BED interval as an rsnap region 'chrom:start-end' (1-based), or None."""
+    """The first BED interval as (chrom, start, end), 0-based half-open, or None."""
     with open(bed_path) as handle:
         for line in handle:
             if not line.strip() or line.startswith(("#", "track", "browser")):
@@ -26,7 +53,7 @@ def first_region(bed_path):
             parts = line.split("\t")
             if len(parts) >= 3:
                 try:
-                    return f"{parts[0]}:{int(parts[1]) + 1}-{int(parts[2])}"
+                    return parts[0], int(parts[1]), int(parts[2])
                 except ValueError:
                     continue
     return None
@@ -35,7 +62,7 @@ def first_region(bed_path):
 def command(args, region):
     cmd = [
         args.binary, "-b", args.bam, "-p", region, "-r", args.ref, "-o", args.output,
-        "--margin", str(args.margin), "--width", str(args.width), "--height", str(args.height),
+        "--margin", "0", "--width", str(args.width), "--height", str(args.height),
     ]
     if args.extra:
         cmd += shlex.split(args.extra)
@@ -49,7 +76,8 @@ def main(argv=None):
     parser.add_argument("--bed", required=True)
     parser.add_argument("--ref", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--margin", type=int, default=200)
+    parser.add_argument("--flank", type=int, default=10000)
+    parser.add_argument("--max-target", type=int, default=50000)
     parser.add_argument("--width", type=int, default=1400)
     parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--extra", default="")
@@ -61,10 +89,14 @@ def main(argv=None):
     if not (shutil.which(args.binary) or (os.path.isfile(args.binary) and os.access(args.binary, os.X_OK))):
         print(f"rsnap not found ({args.binary}); no snapshot made", file=sys.stderr)
         return 0
-    region = first_region(args.bed)
-    if not region:
+    target = first_region(args.bed)
+    if not target:
         print(f"no region in {args.bed}; no snapshot made", file=sys.stderr)
         return 0
+    chrom, start, end = target
+    region = snapshot_region(
+        chrom, start, end, args.flank, args.max_target, chrom_length(args.ref + ".fai", chrom)
+    )
     cmd = command(args, region)
     print("+ " + " ".join(shlex.quote(c) for c in cmd), flush=True)
     if subprocess.run(cmd).returncode != 0:

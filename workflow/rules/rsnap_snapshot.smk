@@ -20,7 +20,8 @@ rule rsnap_target_snapshot:
         png="qc/rsnap/{sample}_{type}.first_target.png",
     params:
         binary=lambda wildcards: _find_rsnap_binary(),
-        margin=config.get("rsnap", {}).get("margin", 200),
+        flank=config.get("rsnap", {}).get("flank", 10000),
+        max_target=config.get("rsnap", {}).get("max_target", 50000),
         width=config.get("rsnap", {}).get("width", 1400),
         height=config.get("rsnap", {}).get("height", 900),
         extra=config.get("rsnap", {}).get("extra", ""),
@@ -49,7 +50,8 @@ rule rsnap_target_snapshot:
             --bam {input.bam} \
             --bed {input.bed} \
             --ref {input.ref} \
-            --margin {params.margin} \
+            --flank {params.flank} \
+            --max-target {params.max_target} \
             --width {params.width} \
             --height {params.height} \
             --extra={params.extra:q} \

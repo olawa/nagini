@@ -432,7 +432,10 @@ cnv_calling: true
 # rsnap: read snapshot over the first design-BED region, shown on the QC sheet.
 # Found beside the Rindels binary or on PATH unless binary is set.
 rsnap:
-  margin: 200
+  # Window: the first target region plus a flank each side; a target longer
+  # than max_target is cut to its first max_target bases.
+  flank: 10000
+  max_target: 50000
   width: 1400
   height: 900
 rindels:
