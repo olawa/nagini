@@ -283,8 +283,40 @@ class SummaryNameTest(unittest.TestCase):
         spec = yaml.safe_load((ROOT / "config/output_files.yaml").read_text())
         entry = next(e for e in spec["files"] if e["name"] == "Nagini multi-sample summary Excel report")
         self.assertEqual(entry["input"], "reports/{run}_summary.xlsx")
-        self.assertEqual(entry["output"], "results/" + entry["input"])
+        self.assertEqual(entry["output"], "results/report/{run}_summary.xlsx")
         self.assertNotIn("nagini_summary_report.xlsx", (ROOT / "config/output_files.yaml").read_text())
+
+
+class ResultsLayoutTest(unittest.TestCase):
+    """results/ is organised by purpose, and every copy has one source."""
+
+    SPEC = yaml.safe_load((ROOT / "config/output_files.yaml").read_text())
+
+    def test_copied_deliverables_land_under_results_without_clashes(self):
+        outputs = [e["output"] for e in self.SPEC["files"]]
+        self.assertEqual(len(outputs), len(set(outputs)))
+        for entry in self.SPEC["files"]:
+            if entry["input"]:
+                self.assertTrue(entry["output"].startswith("results/"), entry["output"])
+            else:
+                self.assertFalse(entry["output"].startswith("results/"), entry["output"])
+
+    def test_results_is_grouped_by_purpose(self):
+        tops = {
+            e["output"].split("/")[1] for e in self.SPEC["files"] if e["input"]
+        }
+        self.assertEqual(tops, {"report", "qc", "variants", "bcr_abl"})
+        variant_kinds = {
+            e["output"].split("/")[2] for e in self.SPEC["files"]
+            if e["input"] and e["output"].startswith("results/variants/")
+        }
+        self.assertEqual(variant_kinds, {"small", "sv", "cnv"})
+
+    def test_a_workbook_and_an_intermediate_no_longer_share_a_directory(self):
+        by_name = {e["name"]: e for e in self.SPEC["files"]}
+        workbook = by_name["Nagini multi-sample summary Excel report"]
+        self.assertEqual(workbook["input"], "reports/{run}_summary.xlsx")
+        self.assertTrue(workbook["output"].startswith("results/report/"))
 
 
 class BarcodeDisplayTest(unittest.TestCase):

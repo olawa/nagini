@@ -146,14 +146,35 @@ On workstations and local compute, Nagini dynamically scales compute-heavy seque
 
 ## Results
 
+Intermediates stay in the working directories (`alignment/`, `qc/`, `snv_indels/`,
+`cnv_sv/`, `cnv/`, `reports/`). What a run delivers is copied into `results/`,
+organised by purpose rather than by the tool that made it:
+
+```
+results/
+├── report/                     <sample>_<type>.nagini_report.xlsx, <run>_summary.xlsx
+├── qc/                         cramino, mosdepth, mosdepth_bed, rsnap, multiqc
+├── variants/
+│   ├── small/<caller>/         SNV/indel VCFs (clairs_to, deepvariant, deepsomatic, mutect2, rindels)
+│   ├── sv/<caller>/            VCFs, summaries and translocation tables (sniffles2, sniffles2_mosaic, savana, rindels)
+│   └── cnv/<caller>/           segments, summary, ideogram, PDF/HTML (rindels, cnvkit)
+├── bcr_abl/                    BCR-ABL1 assay tables and plots
+└── versions/
+```
+
+Read-level data (merged and target BAMs, merged FASTQ, per-base coverage, bedMethyl,
+bedGraph) is delivered where it is made, to avoid doubling a run's footprint.
+`config/output_files.yaml` is the single place that names each delivery: `input` is
+the file in the working directory and `output` is where it lands.
+
 The workflow produces:
 
 - **Alignments:** Sorted, indexed BAM files under `alignment/merged/`;
-- **Quality Control:** Cramino read metrics, Mosdepth WGS/target coverage under `qc/`, and an aggregated `qc/multiqc/multiqc_nanopore.html` dashboard;
-- **Small Variants:** Filtered, normalized VCFs under `snv_indels/`;
-- **Structural Variants:** Sniffles2 (ordinary and mosaic), SAVANA and Rindels VCFs under `cnv_sv/` and `cnv/rindels/`, with SV summaries and translocation tables under `reports/sv_summary*/`;
-- **Copy Number:** Rindels segments and PDF under `cnv/rindels/`, CNVkit `.cnr`/`.cns` under `cnv/cnvkit/`, and the summary, ideogram and HTML report under `reports/`;
-- **Excel Report:** One consolidated Excel workbook per sample under `reports/{sample}_{type}.nagini_report.xlsx` containing:
+- **Quality Control:** Cramino read metrics, Mosdepth WGS/target coverage, a read snapshot of the first target region and an aggregated MultiQC dashboard (`results/qc/`);
+- **Small Variants:** Filtered, normalized VCFs (`results/variants/small/`);
+- **Structural Variants:** Sniffles2 (ordinary and mosaic), SAVANA and Rindels calls, SV summaries and translocation tables (`results/variants/sv/`);
+- **Copy Number:** Rindels segments, summary, ideogram and PDF, and CNVkit `.cnr`/`.cns` with its HTML report (`results/variants/cnv/`);
+- **Excel Report:** One consolidated Excel workbook per sample as `results/report/{sample}_{type}.nagini_report.xlsx` containing:
   - **Overview:** Sample metadata, caller provenance, sequencing QC KPIs, and variant summary;
   - **SNVs and indels:** Annotated small variants with VAF, depth, Gene, Consequence, and ClinVar significance;
   - **CNVs** and **Ideogram:** Copy-number segments with cytobands and design overlap, and the whole-genome picture;

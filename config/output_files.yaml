@@ -84,295 +84,295 @@ files:
     when: target_metrics
   - name: Sniffles2 structural variant VCF
     input: "cnv_sv/sniffles2_call/{sample}_{type}.vcf.gz"
-    output: "results/cnv_sv/sniffles2_call/{sample}_{type}.vcf.gz"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.vcf.gz"
     when: sniffles2_enabled
   - name: Sniffles2 structural variant index
     input: "cnv_sv/sniffles2_call/{sample}_{type}.vcf.gz.tbi"
-    output: "results/cnv_sv/sniffles2_call/{sample}_{type}.vcf.gz.tbi"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.vcf.gz.tbi"
     when: sniffles2_enabled
   - name: Sniffles2 SNF evidence
     input: "cnv_sv/sniffles2_call/{sample}_{type}.snf"
-    output: "results/cnv_sv/sniffles2_call/{sample}_{type}.snf"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.snf"
     when: sniffles2_enabled
   - name: structural variant summary
     input: "reports/sv_summary/{sample}_{type}.tsv"
-    output: "results/reports/sv_summary/{sample}_{type}.tsv"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.tsv"
     when: sniffles2_enabled
   - name: translocation summary
     input: "reports/sv_summary/{sample}_{type}.translocations.tsv"
-    output: "results/reports/sv_summary/{sample}_{type}.translocations.tsv"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.translocations.tsv"
     when: sniffles2_enabled
   - name: structural variant summary JSON
     input: "reports/sv_summary/{sample}_{type}.json"
-    output: "results/reports/sv_summary/{sample}_{type}.json"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.json"
     when: sniffles2_enabled
   - name: Sniffles2 mosaic structural variant VCF
     input: "cnv_sv/sniffles2_mosaic/{sample}_{type}.vcf.gz"
-    output: "results/cnv_sv/sniffles2_mosaic/{sample}_{type}.vcf.gz"
+    output: "results/variants/sv/sniffles2_mosaic/{sample}_{type}.vcf.gz"
     when: sniffles2_mosaic_enabled
   - name: Sniffles2 mosaic structural variant index
     input: "cnv_sv/sniffles2_mosaic/{sample}_{type}.vcf.gz.tbi"
-    output: "results/cnv_sv/sniffles2_mosaic/{sample}_{type}.vcf.gz.tbi"
+    output: "results/variants/sv/sniffles2_mosaic/{sample}_{type}.vcf.gz.tbi"
     when: sniffles2_mosaic_enabled
   - name: Sniffles2 mosaic structural variant summary
     input: "reports/sv_summary_sniffles2_mosaic/{sample}_{type}.tsv"
-    output: "results/reports/sv_summary_sniffles2_mosaic/{sample}_{type}.tsv"
+    output: "results/variants/sv/sniffles2_mosaic/{sample}_{type}.tsv"
     when: sniffles2_mosaic_enabled
   - name: Sniffles2 mosaic translocation summary
     input: "reports/sv_summary_sniffles2_mosaic/{sample}_{type}.translocations.tsv"
-    output: "results/reports/sv_summary_sniffles2_mosaic/{sample}_{type}.translocations.tsv"
+    output: "results/variants/sv/sniffles2_mosaic/{sample}_{type}.translocations.tsv"
     when: sniffles2_mosaic_enabled
   - name: SAVANA somatic structural variant VCF
     input: "cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.classified.somatic.vcf.gz"
-    output: "results/cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.classified.somatic.vcf.gz"
+    output: "results/variants/sv/savana/{sample}_{type}.classified.somatic.vcf.gz"
     when: savana_enabled
   - name: SAVANA somatic structural variant index
     input: "cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.classified.somatic.vcf.gz.tbi"
-    output: "results/cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.classified.somatic.vcf.gz.tbi"
+    output: "results/variants/sv/savana/{sample}_{type}.classified.somatic.vcf.gz.tbi"
     when: savana_enabled
   - name: SAVANA structural variant breakpoints BEDPE
     input: "cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.sv_breakpoints.bedpe"
-    output: "results/cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.sv_breakpoints.bedpe"
+    output: "results/variants/sv/savana/{sample}_{type}.sv_breakpoints.bedpe"
     when: savana_enabled
   - name: SAVANA breakpoint read support TSV
     input: "cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.sv_breakpoints_read_support.tsv"
-    output: "results/cnv_sv/savana_ont_to/{sample}_{type}/{sample}_{type}.sv_breakpoints_read_support.tsv"
+    output: "results/variants/sv/savana/{sample}_{type}.sv_breakpoints_read_support.tsv"
     when: savana_enabled
   - name: SAVANA structural variant summary
     input: "reports/sv_summary_savana/{sample}_{type}.tsv"
-    output: "results/reports/sv_summary_savana/{sample}_{type}.tsv"
+    output: "results/variants/sv/savana/{sample}_{type}.tsv"
     when: savana_enabled
   - name: SAVANA translocation summary
     input: "reports/sv_summary_savana/{sample}_{type}.translocations.tsv"
-    output: "results/reports/sv_summary_savana/{sample}_{type}.translocations.tsv"
+    output: "results/variants/sv/savana/{sample}_{type}.translocations.tsv"
     when: savana_enabled
   - name: SAVANA structural variant summary JSON
     input: "reports/sv_summary_savana/{sample}_{type}.json"
-    output: "results/reports/sv_summary_savana/{sample}_{type}.json"
+    output: "results/variants/sv/savana/{sample}_{type}.json"
     when: savana_enabled
   - name: whole genome CNV summary
     input: "reports/cnv_summary/{sample}_{type}.cnv.tsv"
-    output: "results/reports/cnv_summary/{sample}_{type}.cnv.tsv"
+    output: "results/variants/cnv/rindels/{sample}_{type}.cnv.tsv"
     when: cnv_calling
   - name: whole genome CNV summary JSON
     input: "reports/cnv_summary/{sample}_{type}.cnv.json"
-    output: "results/reports/cnv_summary/{sample}_{type}.cnv.json"
+    output: "results/variants/cnv/rindels/{sample}_{type}.cnv.json"
     when: cnv_calling
   - name: CNV ideogram
     input: "reports/cnv_ideogram/{sample}_{type}.ideogram.png"
-    output: "results/reports/cnv_ideogram/{sample}_{type}.ideogram.png"
+    output: "results/variants/cnv/rindels/{sample}_{type}.ideogram.png"
     when: cnv_calling
   - name: Rindels ASCAT segments
     input: "cnv/rindels/{sample}_{type}.ascat.bed"
-    output: "results/cnv/rindels/{sample}_{type}.ascat.bed"
+    output: "results/variants/cnv/rindels/{sample}_{type}.ascat.bed"
     when: cnv_calling
   - name: Rindels CNV PDF report
     input: "cnv/rindels/{sample}_{type}_report.pdf"
-    output: "results/cnv/rindels/{sample}_{type}_report.pdf"
+    output: "results/variants/cnv/rindels/{sample}_{type}_report.pdf"
     when: cnv_calling
   - name: Rindels structural variant summary
     input: "reports/sv_summary_rindels/{sample}_{type}.tsv"
-    output: "results/reports/sv_summary_rindels/{sample}_{type}.tsv"
+    output: "results/variants/sv/rindels/{sample}_{type}.tsv"
     when: rindels_sv
   - name: Rindels translocation table
     input: "reports/sv_summary_rindels/{sample}_{type}.translocations.tsv"
-    output: "results/reports/sv_summary_rindels/{sample}_{type}.translocations.tsv"
+    output: "results/variants/sv/rindels/{sample}_{type}.translocations.tsv"
     when: rindels_sv
   - name: Rindels variant VCF
     input: "cnv/rindels/{sample}_{type}.vcf.gz"
-    output: "results/cnv/rindels/{sample}_{type}.vcf.gz"
+    output: "results/variants/small/rindels/{sample}_{type}.vcf.gz"
     when: cnv_calling
   - name: Rindels variant VCF index
     input: "cnv/rindels/{sample}_{type}.vcf.gz.tbi"
-    output: "results/cnv/rindels/{sample}_{type}.vcf.gz.tbi"
+    output: "results/variants/small/rindels/{sample}_{type}.vcf.gz.tbi"
     when: cnv_calling
   - name: CNVkit copy ratio bins
     input: "cnv/cnvkit/{sample}_{type}.cnr"
-    output: "results/cnv/cnvkit/{sample}_{type}.cnr"
+    output: "results/variants/cnv/cnvkit/{sample}_{type}.cnr"
     when: cnvkit_enabled
   - name: CNVkit segments
     input: "cnv/cnvkit/{sample}_{type}.cns"
-    output: "results/cnv/cnvkit/{sample}_{type}.cns"
+    output: "results/variants/cnv/cnvkit/{sample}_{type}.cns"
     when: cnvkit_enabled
   - name: CNV interactive HTML report
     input: "reports/cnv_html_report/{sample}_{type}.cnv_report.html"
-    output: "results/reports/cnv_html_report/{sample}_{type}.cnv_report.html"
+    output: "results/variants/cnv/cnvkit/{sample}_{type}.cnv_report.html"
     when: cnvkit_enabled
   - name: ClairS-TO concatenated VCF
     input: "snv_indels/clairs_to/{sample}_{type}.snv-indels.vcf.gz"
-    output: "results/snv_indels/clairs_to/{sample}_{type}.snv-indels.vcf.gz"
+    output: "results/variants/small/clairs_to/{sample}_{type}.snv-indels.vcf.gz"
     when: clairs_to_enabled
   - name: ClairS-TO concatenated VCF index
     input: "snv_indels/clairs_to/{sample}_{type}.snv-indels.vcf.gz.tbi"
-    output: "results/snv_indels/clairs_to/{sample}_{type}.snv-indels.vcf.gz.tbi"
+    output: "results/variants/small/clairs_to/{sample}_{type}.snv-indels.vcf.gz.tbi"
     when: clairs_to_enabled
   - name: ClairS-TO normalized VCF
     input: "snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
-    output: "results/snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
+    output: "results/variants/small/clairs_to/{sample}_{type}.filtered.norm.vcf.gz"
     when: clairs_to_enabled
   - name: ClairS-TO normalized VCF index
     input: "snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
-    output: "results/snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
+    output: "results/variants/small/clairs_to/{sample}_{type}.filtered.norm.vcf.gz.tbi"
     when: clairs_to_enabled
   - name: ClairS-TO VEP annotation
     input: "snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
-    output: "results/snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
+    output: "results/variants/small/clairs_to/{sample}_{type}.filtered.norm.vep.vcf.gz"
     when: clairs_to_vep_enabled
   - name: ClairS-TO VEP annotation index
     input: "snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
-    output: "results/snv_indels/clairs_to_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
+    output: "results/variants/small/clairs_to/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
     when: clairs_to_vep_enabled
   - name: DeepVariant concatenated VCF
     input: "snv_indels/deepvariant/{sample}_{type}.vcf.gz"
-    output: "results/snv_indels/deepvariant/{sample}_{type}.vcf.gz"
+    output: "results/variants/small/deepvariant/{sample}_{type}.vcf.gz"
     when: deepvariant_enabled
   - name: DeepVariant concatenated VCF index
     input: "snv_indels/deepvariant/{sample}_{type}.vcf.gz.tbi"
-    output: "results/snv_indels/deepvariant/{sample}_{type}.vcf.gz.tbi"
+    output: "results/variants/small/deepvariant/{sample}_{type}.vcf.gz.tbi"
     when: deepvariant_enabled
   - name: DeepVariant normalized VCF
     input: "snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
-    output: "results/snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
+    output: "results/variants/small/deepvariant/{sample}_{type}.filtered.norm.vcf.gz"
     when: deepvariant_enabled
   - name: DeepVariant normalized VCF index
     input: "snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
-    output: "results/snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
+    output: "results/variants/small/deepvariant/{sample}_{type}.filtered.norm.vcf.gz.tbi"
     when: deepvariant_enabled
   - name: DeepVariant VEP annotation
     input: "snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
-    output: "results/snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
+    output: "results/variants/small/deepvariant/{sample}_{type}.filtered.norm.vep.vcf.gz"
     when: deepvariant_vep_enabled
   - name: DeepVariant VEP annotation index
     input: "snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
-    output: "results/snv_indels/deepvariant_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
+    output: "results/variants/small/deepvariant/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
     when: deepvariant_vep_enabled
   - name: DeepSomatic VCF
     input: "snv_indels/deepsomatic/{sample}_{type}.vcf.gz"
-    output: "results/snv_indels/deepsomatic/{sample}_{type}.vcf.gz"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.vcf.gz"
     when: deepsomatic_enabled
   - name: DeepSomatic VCF index
     input: "snv_indels/deepsomatic/{sample}_{type}.vcf.gz.tbi"
-    output: "results/snv_indels/deepsomatic/{sample}_{type}.vcf.gz.tbi"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.vcf.gz.tbi"
     when: deepsomatic_enabled
   - name: DeepSomatic normalized VCF
     input: "snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
-    output: "results/snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.filtered.norm.vcf.gz"
     when: deepsomatic_enabled
   - name: DeepSomatic normalized VCF index
     input: "snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
-    output: "results/snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.filtered.norm.vcf.gz.tbi"
     when: deepsomatic_enabled
   - name: DeepSomatic VEP annotation
     input: "snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
-    output: "results/snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.filtered.norm.vep.vcf.gz"
     when: deepsomatic_vep_enabled
   - name: DeepSomatic VEP annotation index
     input: "snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
-    output: "results/snv_indels/deepsomatic_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
+    output: "results/variants/small/deepsomatic/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
     when: deepsomatic_vep_enabled
   - name: Mutect2 merged unfiltered VCF
     input: "snv_indels/bcftools_concat/{sample}_{type}.unfiltered.vcf.gz"
-    output: "results/snv_indels/bcftools_concat/{sample}_{type}.unfiltered.vcf.gz"
+    output: "results/variants/small/mutect2/{sample}_{type}.unfiltered.vcf.gz"
     when: mutect2_enabled
   - name: Mutect2 merged VCF index
     input: "snv_indels/bcftools_concat/{sample}_{type}.unfiltered.vcf.gz.tbi"
-    output: "results/snv_indels/bcftools_concat/{sample}_{type}.unfiltered.vcf.gz.tbi"
+    output: "results/variants/small/mutect2/{sample}_{type}.unfiltered.vcf.gz.tbi"
     when: mutect2_enabled
   - name: Mutect2 filtered VCF
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.vcf.gz"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.vcf.gz"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.vcf.gz"
     when: mutect2_enabled
   - name: Mutect2 filtered VCF index
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.vcf.gz.tbi"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.vcf.gz.tbi"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.vcf.gz.tbi"
     when: mutect2_enabled
   - name: Mutect2 filtering statistics
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filteringStats.tsv"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filteringStats.tsv"
+    output: "results/variants/small/mutect2/{sample}_{type}.filteringStats.tsv"
     when: mutect2_enabled
   - name: Mutect2 normalized filtered VCF
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vcf.gz"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.vcf.gz"
     when: mutect2_enabled
   - name: Mutect2 normalized filtered VCF index
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vcf.gz.tbi"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.vcf.gz.tbi"
     when: mutect2_enabled
   - name: Mutect2 VEP annotation
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.vep.vcf.gz"
     when: mutect2_vep_enabled
   - name: Mutect2 VEP annotation index
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.vep.vcf.gz.tbi"
     when: mutect2_vep_enabled
   - name: Mutect2 SnpEff annotation
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.snpeff_annotated.vcf.gz"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.snpeff_annotated.vcf.gz"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.snpeff_annotated.vcf.gz"
     when: annotate_small_variants
   - name: Mutect2 SnpEff statistics
     input: "snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.snpeff.csv"
-    output: "results/snv_indels/mutect2_postprocess/{sample}_{type}.filtered.norm.snpeff.csv"
+    output: "results/variants/small/mutect2/{sample}_{type}.filtered.norm.snpeff.csv"
     when: annotate_small_variants
   - name: Sniffles2 SnpEff annotation
     input: "cnv_sv/sniffles2_call/{sample}_{type}.snpeff_annotated.vcf.gz"
-    output: "results/cnv_sv/sniffles2_call/{sample}_{type}.snpeff_annotated.vcf.gz"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.snpeff_annotated.vcf.gz"
     when: annotate_svs
   - name: Sniffles2 simple SV annotation
     input: "cnv_sv/sniffles2_call/{sample}_{type}.snpeff_annotated.ss_annotated.vcf"
-    output: "results/cnv_sv/sniffles2_call/{sample}_{type}.snpeff_annotated.ss_annotated.vcf"
+    output: "results/variants/sv/sniffles2/{sample}_{type}.snpeff_annotated.ss_annotated.vcf"
     when: annotate_svs
   - name: BCR-ABL1 fusion summary TSV
     input: "reports/bcr_abl/{sample}_{type}.fusion_summary.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.fusion_summary.tsv"
+    output: "results/bcr_abl/{sample}_{type}.fusion_summary.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 fusion summary JSON
     input: "reports/bcr_abl/{sample}_{type}.fusion_summary.json"
-    output: "results/reports/bcr_abl/{sample}_{type}.fusion_summary.json"
+    output: "results/bcr_abl/{sample}_{type}.fusion_summary.json"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 all Branford sites TSV
     input: "reports/bcr_abl/{sample}_{type}.branford_all_sites.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.branford_all_sites.tsv"
+    output: "results/bcr_abl/{sample}_{type}.branford_all_sites.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 detected resistance mutations TSV
     input: "reports/bcr_abl/{sample}_{type}.branford_mutations.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.branford_mutations.tsv"
+    output: "results/bcr_abl/{sample}_{type}.branford_mutations.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 detected resistance mutations VCF
     input: "reports/bcr_abl/{sample}_{type}.branford_mutations.vcf"
-    output: "results/reports/bcr_abl/{sample}_{type}.branford_mutations.vcf"
+    output: "results/bcr_abl/{sample}_{type}.branford_mutations.vcf"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 compound mutation phasing TSV
     input: "reports/bcr_abl/{sample}_{type}.phasing.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.phasing.tsv"
+    output: "results/bcr_abl/{sample}_{type}.phasing.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 compound mutation phasing JSON
     input: "reports/bcr_abl/{sample}_{type}.phasing.json"
-    output: "results/reports/bcr_abl/{sample}_{type}.phasing.json"
+    output: "results/bcr_abl/{sample}_{type}.phasing.json"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 Arriba fusions TSV
     input: "reports/bcr_abl/{sample}_{type}.arriba_fusions.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.arriba_fusions.tsv"
+    output: "results/bcr_abl/{sample}_{type}.arriba_fusions.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 exon coverage TSV
     input: "reports/bcr_abl/{sample}_{type}.exon_coverage.tsv"
-    output: "results/reports/bcr_abl/{sample}_{type}.exon_coverage.tsv"
+    output: "results/bcr_abl/{sample}_{type}.exon_coverage.tsv"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 Arriba fusion plot PDF
     input: "reports/bcr_abl/{sample}_{type}.fusion_plot.pdf"
-    output: "results/reports/bcr_abl/{sample}_{type}.fusion_plot.pdf"
+    output: "results/bcr_abl/{sample}_{type}.fusion_plot.pdf"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 Arriba fusion plot PNG
     input: "reports/bcr_abl/{sample}_{type}.fusion_plot.png"
-    output: "results/reports/bcr_abl/{sample}_{type}.fusion_plot.png"
+    output: "results/bcr_abl/{sample}_{type}.fusion_plot.png"
     when: "assay_module:bcr_abl"
   - name: BCR-ABL1 bcftools mpileup VCF
     input: "snv_indels/bcftools_mpileup/{sample}_{type}.bcr_abl.vcf.gz"
-    output: "results/snv_indels/bcftools_mpileup/{sample}_{type}.bcr_abl.vcf.gz"
+    output: "results/variants/small/bcftools_mpileup/{sample}_{type}.bcr_abl.vcf.gz"
     when: "enable_bcftools_pileup"
   - name: BCR-ABL1 Rindels VCF
     input: "snv_indels/rindels/{sample}_{type}.rindels.vcf.gz"
-    output: "results/snv_indels/rindels/{sample}_{type}.rindels.vcf.gz"
+    output: "results/variants/small/rindels/{sample}_{type}.rindels.vcf.gz"
     when: "enable_rindels"
   - name: MultiQC Nanopore report
     input: "qc/multiqc/multiqc_nanopore.html"
@@ -380,9 +380,9 @@ files:
     output: "results/qc/multiqc/multiqc_nanopore.html"
   - name: Nagini Excel report
     input: "reports/{sample}_{type}.nagini_report.xlsx"
-    output: "results/reports/{sample}_{type}.nagini_report.xlsx"
+    output: "results/report/{sample}_{type}.nagini_report.xlsx"
   - name: Nagini multi-sample summary Excel report
     input: "reports/{run}_summary.xlsx"
-    output: "results/reports/{run}_summary.xlsx"
+    output: "results/report/{run}_summary.xlsx"
 
 

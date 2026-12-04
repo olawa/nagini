@@ -883,7 +883,7 @@ cd "$analysis_dir"
 # Named after the run (D26). Should the directory hold more than one, after a
 # re-run under another name, the newest is this run's.
 summary_file=""
-for candidate in "$analysis_dir"/reports/*_summary.xlsx; do
+for candidate in "$analysis_dir"/results/report/*_summary.xlsx "$analysis_dir"/reports/*_summary.xlsx; do
     if [[ -f "$candidate" && ( -z "$summary_file" || "$candidate" -nt "$summary_file" ) ]]; then
         summary_file="$candidate"
     fi

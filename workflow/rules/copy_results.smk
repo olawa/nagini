@@ -7,7 +7,9 @@ __license__ = "GPL-3"
 
 An entry in config/output_files.yaml with an `input:` path is produced in
 place by its own rule and copied here, so results/ holds the run's
-deliverables while the working directories keep the intermediates. Entries
+deliverables while the working directories keep the intermediates. The
+entry's `output` names where it lands, organised by purpose (report/, qc/,
+variants/small|sv|cnv/<caller>/, bcr_abl/); it need not mirror `input`. Entries
 with `input: null` are delivered in place only; read-level data (the merged
 and target BAMs, the merged FASTQ, per-base coverage) is deliberately among
 them, since copying it would roughly double a run's footprint.
@@ -23,15 +25,16 @@ rule, and mem_mb was emitted as a string. One generic rule needs none of it.
 rule copy_to_results:
     """Copy one deliverable into results/, leaving the in-place file alone."""
     input:
-        src=lambda wildcards: wildcards.path,
+        src=get_delivery_source,
     output:
         dst="results/{path}",
     params:
         extra=config.get("_copy", {}).get("extra", ""),
     wildcard_constraints:
-        # results/<path> comes from <path>; the constraint stops results/
-        # from being its own source.
-        path=r"(?!results/).+",
+        # The source comes from the output spec (get_delivery_source); the
+        # constraint stops results/ from being its own source, and leaves
+        # results/versions/, which is written in place, to its writer.
+        path=r"(?!results/|versions/).+",
     log:
         "logs/copy_to_results/{path}.log",
     benchmark:

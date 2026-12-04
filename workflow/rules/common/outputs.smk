@@ -147,9 +147,17 @@ def get_run_name():
     return re.sub(r"[^\w.-]", "_", name) or "nagini"
 
 
-def compile_output_file_list(wildcards):
+def _expand_deliveries():
+    """Every file the run delivers, as (destination, source) pairs.
+
+    The source is the in-place file a deliverable is copied from, or None for
+    a file that is delivered where it is made. The destination is the
+    spec's `output`, so results/ can be organised by purpose instead of
+    mirroring the working directories.
+    """
+
     outdir = pathlib.Path(output_spec.get("directory", "./"))
-    output_files = []
+    deliveries = []
     for file_definition in output_spec["files"]:
         condition = file_definition.get("when")
         allowed_types = file_definition.get("types")
@@ -157,7 +165,21 @@ def compile_output_file_list(wildcards):
         if not _pipeline_condition_met(condition):
             continue
 
-        template = str(file_definition["output"]).strip().replace("{run}", get_run_name())
+        run = get_run_name()
+        template = str(file_definition["output"]).strip().replace("{run}", run)
+        source_template = file_definition.get("input")
+        if source_template:
+            source_template = str(source_template).strip().replace("{run}", run)
+
+        def pair(**fields):
+            destination = outdir / clean_report_path(template.format(**fields))
+            source = (
+                clean_report_path(source_template.format(**fields))
+                if source_template
+                else None
+            )
+            return destination, source
+
         if "{sample}" in template:
             for sample in get_samples(samples):
                 clean_sample = clean_report_path(sample)
@@ -167,21 +189,36 @@ def compile_output_file_list(wildcards):
                 for unit_type in get_unit_types_for_sample(sample):
                     if allowed_types and unit_type not in allowed_types:
                         continue
-                    clean_type = clean_report_path(unit_type)
-                    output_files.append(
-                        outdir
-                        / clean_report_path(
-                            template.format(
-                                sample=clean_sample,
-                                type=clean_type,
-                            )
-                        )
+                    deliveries.append(
+                        pair(sample=clean_sample, type=clean_report_path(unit_type))
                     )
         elif "{barcode}" in template:
-            output_files.extend(
-                outdir / clean_report_path(template.format(barcode=barcode))
-                for barcode in dorado_barcodes
-            )
+            deliveries.extend(pair(barcode=barcode) for barcode in dorado_barcodes)
         else:
-            output_files.append(outdir / clean_report_path(template))
-    return output_files
+            deliveries.append(pair())
+    return deliveries
+
+
+def compile_output_file_list(wildcards):
+    return [destination for destination, _source in _expand_deliveries()]
+
+
+_DELIVERY_SOURCES = {}
+
+
+def get_delivery_source(wildcards):
+    """The in-place file that results/<path> is copied from."""
+
+    if "sources" not in _DELIVERY_SOURCES:
+        _DELIVERY_SOURCES["sources"] = {
+            str(destination): source
+            for destination, source in _expand_deliveries()
+            if source
+        }
+    destination = f"results/{wildcards.path}"
+    if destination in _DELIVERY_SOURCES["sources"]:
+        return _DELIVERY_SOURCES["sources"][destination]
+    raise WorkflowError(
+        f"{destination} is not a delivery named in {config['output']}; "
+        "nothing to copy it from."
+    )
