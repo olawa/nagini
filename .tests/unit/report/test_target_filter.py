@@ -39,3 +39,21 @@ class TargetFilterTest(unittest.TestCase):
 
     def test_missing_bed_gives_no_regions(self):
         self.assertEqual(parse.read_bed_regions(""), {})
+
+
+class CoverageSheetRowsTest(unittest.TestCase):
+    ROWS = [
+        {"chrom": "c1", "length": "100", "mean": "9"},
+        {"chrom": "c1_region", "length": "100", "mean": "9"},
+        {"chrom": "c2_region", "length": "0", "mean": "0"},
+        {"chrom": "total", "length": "100", "mean": "9"},
+        {"chrom": "total_region", "length": "40", "mean": "85"},
+    ]
+
+    def test_wgs_sheet_has_contigs_and_total_only(self):
+        import nagini_report_overview as ov
+        self.assertEqual([r["chrom"] for r in ov.whole_genome_rows(self.ROWS)], ["c1", "total"])
+
+    def test_target_sheet_has_in_design_rows_only(self):
+        import nagini_report_overview as ov
+        self.assertEqual([r["chrom"] for r in ov.target_region_rows(self.ROWS)], ["c1_region", "total_region"])

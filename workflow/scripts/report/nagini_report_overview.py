@@ -135,6 +135,36 @@ def read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats):
     )
 
 
+def _is_region_row(row):
+    return str(row.get("chrom", "")).strip().lower().endswith("_region")
+
+
+def whole_genome_rows(rows):
+    """Rows for whole contigs and the total. mosdepth --by also writes a
+    "<chrom>_region" row per contig for the part inside the windows or BED;
+    on the genome run those span everything and repeat the contig depth."""
+    return [row for row in rows if not _is_region_row(row)]
+
+
+def target_region_rows(rows):
+    """Only the in-design rows: "<chrom>_region" with bases covered, and total_region.
+
+    A contig the design never touches still gets a _region row of length 0;
+    those, and the whole-contig rows, describe the background, not the targets.
+    """
+    kept = []
+    for row in rows:
+        if not _is_region_row(row):
+            continue
+        try:
+            length = float(str(row.get("length", 0)).split()[0])
+        except (ValueError, TypeError):
+            length = 0.0
+        if length > 0:
+            kept.append(row)
+    return kept
+
+
 def mean_coverages(wgs_rows, target_rows):
     """Mean depth of the whole genome and of the target, as the strings mosdepth wrote."""
     wgs_cov = next(

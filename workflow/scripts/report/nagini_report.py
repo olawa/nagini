@@ -108,6 +108,8 @@ from nagini_report_overview import (
     read_metrics,
     mean_coverages,
     low_coverage_regions,
+    whole_genome_rows,
+    target_region_rows,
     classify_findings,
     small_variant_caller_label,
     metadata_rows,
@@ -370,8 +372,8 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         ("CNVs", table(cnv_columns, cnvs)),
         ("SVs", table(sv_columns, findings.svs_intra)),
         ("Translocations", table(translocation_columns, translocations)),
-        ("WGS coverage", table(wgs_columns, wgs_rows)),
-        ("Target coverage", table(target_columns, target_rows)),
+        ("WGS coverage", table(wgs_columns, whole_genome_rows(wgs_rows))),
+        ("Target coverage", table(target_columns, target_region_rows(target_rows) or target_rows)),
         ("Cramino QC", table(cramino_columns, cramino_rows)),
     ])
     if rsnap_png:
