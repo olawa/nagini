@@ -185,6 +185,16 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--callers",
+        choices=("default", "rindels"),
+        default="default",
+        help=(
+            "rindels: Rindels makes every variant call (small variants, SVs, "
+            "translocations, CNV) for the DNA assays, whatever the assay would "
+            "otherwise run. default: the assay's own callers."
+        ),
+    )
+    parser.add_argument(
         "--aligner",
         choices=("minimap2", "flashmap"),
         default="",
@@ -2161,6 +2171,27 @@ def run_name(sequence_id: str, input_dir: Path | None) -> str:
 MITOCHONDRIAL_CONTIGS = {"chrm", "mt", "m", "nc_012920.1"}
 
 
+RINDELS_ONLY_ASSAYS = ("wgs", "adaptive", "adaptive_cnv_sv")
+
+
+def apply_rindels_only_callers(config: dict) -> None:
+    """Make Rindels the only caller of the DNA assays.
+
+    The assays keep what else defines them (target restriction, library type);
+    only the callers change, and the workbook lists on-target calls only.
+    """
+    assays = config.setdefault("assays", {})
+    for name in RINDELS_ONLY_ASSAYS:
+        assays[name] = {
+            **(assays.get(name) or {}),
+            "snv_calling": False,
+            "sv_calling": False,
+            "cnv_calling": True,
+            "cnv_engine": "rindels_only",
+            "report_target_only": True,
+        }
+
+
 def apply_reference_fasta_override(config: dict, fasta: Path) -> None:
     """Point the active reference build at a user-supplied FASTA.
 
@@ -2457,6 +2488,8 @@ def make_runtime_config(args: argparse.Namespace, analysis_dir: Path) -> Path:
 
     if getattr(args, "aligner", ""):
         config["aligner"] = args.aligner
+    if getattr(args, "callers", "default") == "rindels":
+        apply_rindels_only_callers(config)
     if getattr(args, "flashmap_binary", ""):
         config.setdefault("flashmap", {})["binary"] = str(
             Path(args.flashmap_binary).expanduser()

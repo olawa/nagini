@@ -1987,3 +1987,27 @@ class MinknowBamChunkSampleTest(unittest.TestCase):
             sample_name="patient1",
         )
         self.assertEqual([s["sample"] for s in samples], ["patient1"])
+
+
+class RindelsOnlyCallersTest(unittest.TestCase):
+    def test_dna_assays_get_rindels_only_routing(self):
+        sys_path = str(Path(__file__).resolve().parents[1] / "workflow" / "scripts" / "common")
+        import sys
+        sys.path.insert(0, sys_path)
+        import nagini_routing as routing
+
+        config = {}
+        PREPARE.apply_rindels_only_callers(config)
+        assays = routing.resolve_assays(config)
+        for name in ("wgs", "adaptive", "adaptive_cnv_sv"):
+            self.assertFalse(assays[name]["snv_calling"], name)
+            self.assertFalse(assays[name]["sv_calling"], name)
+            self.assertTrue(assays[name]["cnv_calling"], name)
+            self.assertEqual(assays[name]["cnv_engine"], "rindels_only")
+            self.assertTrue(assays[name]["report_target_only"])
+        # What defines the assay is kept.
+        self.assertTrue(assays["adaptive"]["target_restricted"])
+        self.assertFalse(assays["wgs"]["target_restricted"])
+        # RNA/amplicon assays are left alone.
+        self.assertTrue(assays["bcr_abl"]["target_restricted"])
+        self.assertFalse(assays["bcr_abl"]["cnv_calling"])

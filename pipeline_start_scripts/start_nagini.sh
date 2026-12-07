@@ -47,6 +47,7 @@ assay=""
 reference_build=""
 reference_fasta=""
 aligner=""
+callers="default"
 flashmap_binary=""
 sequence_id=""
 sample_regex=""
@@ -125,6 +126,11 @@ Options:
                                 Contig names are taken from the .fai, so NCBI names
                                 (NC_...) work; cytoband and gene annotation are dropped
                                 unless the contigs are chr-prefixed.
+  --callers default|rindels     rindels: Rindels makes every variant call (small variants, SVs,
+                                translocations, CNV) in the DNA assays (wgs, adaptive,
+                                adaptive_cnv_sv); no ClairS-TO, DeepVariant, Sniffles2, SAVANA or
+                                CNVkit. The assay still decides target restriction. Default: the
+                                assay's own callers.
   --aligner minimap2|flashmap   Aligner for ONT DNA (default: config.yaml, minimap2). flashmap writes
                                 the BAM, a coverage bedGraph and (with --methylation Yes) a bedMethyl
                                 in one pass.
@@ -290,6 +296,12 @@ while [[ $# -gt 0 ]]; do
             [[ $# -ge 2 ]] || die "$1 requires a value"
             reference_fasta="$(absolute_path "$2")"
             [[ -f "$reference_fasta" ]] || die "Reference FASTA does not exist: $reference_fasta"
+            shift 2
+            ;;
+        --callers)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            callers="$2"
+            [[ "$callers" =~ ^(default|rindels)$ ]] || die "--callers must be default or rindels"
             shift 2
             ;;
         --aligner)
@@ -722,7 +734,9 @@ field_if "sample type" "$sample_type"
 field_if "reference build" "$reference_build"
 field_if "reference fasta" "$reference_fasta"
 field_if "aligner" "$aligner"
-if [[ "$assay" == "bcr_abl" ]]; then
+if [[ "$callers" == "rindels" && "$assay" != "bcr_abl" ]]; then
+    caller_display="Rindels only (small variants, SV, translocations, CNV)"
+elif [[ "$assay" == "bcr_abl" ]]; then
     callers=("Branford Pileup Caller")
     [[ "$enable_rindels" == "true" ]] && callers+=("Rindels")
     [[ "$enable_bcftools_pileup" == "true" ]] && callers+=("bcftools")
@@ -782,6 +796,7 @@ $dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
 [[ -n "$reference_build" ]] && prepare_cmd+=(--reference-build "$reference_build")
 [[ -n "$reference_fasta" ]] && prepare_cmd+=(--reference-fasta "$reference_fasta")
 [[ -n "$aligner" ]] && prepare_cmd+=(--aligner "$aligner")
+[[ "$callers" != "default" ]] && prepare_cmd+=(--callers "$callers")
 [[ -n "$flashmap_binary" ]] && prepare_cmd+=(--flashmap-binary "$flashmap_binary")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")
 [[ -n "$sample_name" ]] && prepare_cmd+=(--sample-name "$sample_name")
