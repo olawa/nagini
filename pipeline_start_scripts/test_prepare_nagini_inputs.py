@@ -1957,6 +1957,30 @@ class MinknowBamChunkSampleTest(unittest.TestCase):
         )
         self.assertEqual(len(units), 6)
 
+    def test_symlinked_bams_from_elsewhere_are_accepted(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source = Path(tmpdir) / "elsewhere"
+            inbox = Path(tmpdir) / "inbox"
+            source.mkdir()
+            inbox.mkdir()
+            for sample in ("PGX001_T", "PGX002_T"):
+                (source / f"{sample}.bam").write_bytes(b"")
+                (inbox / f"{sample}.bam").symlink_to(source / f"{sample}.bam")
+            args = type("Args", (), {})()
+            args.input_dir = inbox
+            args.sample_regex = PREPARE.DEFAULT_SAMPLE_REGEX
+            args.sample_type = "N"
+            args.run_id = args.sequence_id = ""
+            args.methylation = "No"
+            args.basecalling_model = "sup"
+            args.default_barcode = args.barcode = "NB"
+            args.input_type = "unmapped_bam"
+            args.assay = args.library_type = ""
+            with contextlib.redirect_stdout(io.StringIO()):
+                samples, units = PREPARE.make_bam_tables(args)
+        self.assertEqual([(s["sample"]) for s in samples], ["PGX001", "PGX002"])
+        self.assertEqual({u["type"] for u in units}, {"T"})
+
     def test_sample_name_overrides(self):
         samples, _ = self._tables(
             [f"PBK99998_pass_2a49c42c_e45a113f_{n}.bam" for n in range(2)],

@@ -703,7 +703,12 @@ def _barcode_from_path(path: Path, input_dir: Path) -> str:
     root_barcode = normalize_barcode(input_dir.name)
     if not re.fullmatch(r"barcode\d+", root_barcode):
         root_barcode = ""
-    relative_parts = path.relative_to(input_dir).parts[:-1]
+    try:
+        relative_parts = path.relative_to(input_dir).parts[:-1]
+    except ValueError:
+        # A symlinked BAM resolves to a file outside the inbox; its own
+        # directories say nothing about the barcode, its name still may.
+        relative_parts = ()
     for part in reversed(relative_parts):
         candidate = normalize_barcode(part)
         if re.fullmatch(r"barcode\d+", candidate):
