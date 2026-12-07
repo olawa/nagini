@@ -1944,6 +1944,19 @@ class MinknowBamChunkSampleTest(unittest.TestCase):
         self.assertEqual([s["sample"] for s in samples], ["PBK99998"])
         self.assertEqual(len(units), 4)
 
+    def test_barcoded_chunks_are_one_sample_per_barcode(self):
+        names = [
+            f"PBQ44510_pass_barcode0{b}_9df0400f_e45a113f_{n}.bam"
+            for b in (1, 2, 3)
+            for n in range(2)
+        ]
+        samples, units = self._tables(names)
+        self.assertEqual(
+            [s["sample"] for s in samples],
+            ["PBQ44510-barcode01", "PBQ44510-barcode02", "PBQ44510-barcode03"],
+        )
+        self.assertEqual(len(units), 6)
+
     def test_sample_name_overrides(self):
         samples, _ = self._tables(
             [f"PBK99998_pass_2a49c42c_e45a113f_{n}.bam" for n in range(2)],

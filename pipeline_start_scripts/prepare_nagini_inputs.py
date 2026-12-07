@@ -63,7 +63,7 @@ DEFAULT_SAMPLE_REGEX = r"(?P<sample>[^_]+)(?:_.*)?\.(?:fastq|fq)(?:\.gz)?$"
 # MinKNOW writes a run's BAM output as numbered chunks of one sample:
 # <flowcell>_<pass|fail|skip>[_<barcode>]_<hash>_<hash>_<n>.bam
 MINKNOW_BAM_CHUNK = re.compile(
-    r"^(?P<flowcell>[A-Za-z0-9]+)_(?:pass|fail|skip)(?:_[A-Za-z0-9-]+)?"
+    r"^(?P<flowcell>[A-Za-z0-9]+)_(?:pass|fail|skip)(?:_(?P<barcode>[A-Za-z0-9-]+))?"
     r"_[0-9a-f]{8}_[0-9a-f]{8}_\d+\.bam$",
     re.IGNORECASE,
 )
@@ -1844,6 +1844,18 @@ def make_bam_tables(args: argparse.Namespace) -> tuple[list[dict[str, str]], lis
         flowcells = {m.group("flowcell") for m in chunks if m}
         if all(chunks) and len(flowcells) == 1:
             default_sample = flowcells.pop()
+            # A barcoded run is several samples, one per barcode; only an
+            # unbarcoded run is one sample for the whole flowcell.
+            chunk_samples = {
+                path: (
+                    f"{default_sample}-{m.group('barcode')}" if m.group("barcode") else default_sample
+                )
+                for path, m in zip(files, chunks)
+            }
+        else:
+            chunk_samples = {}
+    else:
+        chunk_samples = {}
     counters: defaultdict[str, int] = defaultdict(int)
     units: list[dict[str, str]] = []
     samples_by_name: dict[str, dict[str, str]] = {}
@@ -1864,7 +1876,7 @@ def make_bam_tables(args: argparse.Namespace) -> tuple[list[dict[str, str]], lis
                 sample_type = match.groupdict().get("type", args.sample_type)
                 barcode_name = match.groupdict().get("barcode", "")
         if not sample and default_sample:
-            sample = default_sample
+            sample = chunk_samples.get(path, default_sample)
         if not sample:
             stem = path.stem
             if stem.endswith(("_T", "_N", "_R")):
