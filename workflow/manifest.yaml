@@ -41,6 +41,7 @@ rule_groups:
   sv_summary: workflow/rules/sv_summary.smk
   cnv: workflow/rules/cnv.smk
   rsnap_snapshot: workflow/rules/rsnap_snapshot.smk
+  multiqc_target: workflow/rules/multiqc_target.smk
   cnvkit: workflow/rules/cnvkit.smk
   cnv_html_report: workflow/rules/cnv_html_report.smk
   snv_postprocess: workflow/rules/snv_postprocess.smk

@@ -554,7 +554,10 @@ multiqc:
         - "qc/mosdepth/{sample}_{type}.mosdepth.summary.txt"
         - "qc/mosdepth/{sample}_{type}.mosdepth.global.dist.txt"
         - "qc/mosdepth/{sample}_{type}.mosdepth.region.dist.txt"
-        - "qc/mosdepth_bed/{sample}_{type}.mosdepth.summary.txt"
-        - "qc/mosdepth_bed/{sample}_{type}.mosdepth.global.dist.txt"
-        - "qc/mosdepth_bed/{sample}_{type}.mosdepth.region.dist.txt"
+        # The target-region mosdepth files are staged under <sample>_<type>_target
+        # (rule multiqc_target_coverage); under their own names they would clash
+        # with the genome files, which MultiQC names the same.
+        - "qc/multiqc_inputs/{sample}_{type}_target.mosdepth.summary.txt"
+        - "qc/multiqc_inputs/{sample}_{type}_target.mosdepth.global.dist.txt"
+        - "qc/multiqc_inputs/{sample}_{type}_target.mosdepth.region.dist.txt"
         - "reports/sv_summary/{sample}_{type}.tsv"
