@@ -62,6 +62,8 @@ from nagini_report_parse import (
     filter_svs_to_regions,
     add_target_column,
     add_caller_support,
+    add_repeat_column,
+    read_repeat_index,
     parse_demux_info,
     parse_small_variant_vcf,
     parse_tsv,
@@ -255,7 +257,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
                     bcr_abl_bcftools_vcf="",
                     bcr_abl_min_relative_depth=0.10,
                     bcr_abl_min_depth=50.0,
-                    rindels_snv_vcf="", target_only=False, rsnap_png=""):
+                    rindels_snv_vcf="", target_only=False, rsnap_png="", repeat_bed=""):
     """Read every input, build the sheets and write the workbook.
 
     The steps, in order: parse the inputs; decide whether this is a BCR-ABL1
@@ -280,6 +282,8 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         ) if path
     ]
     translocation_columns, translocations = add_caller_support(translocation_columns, translocations)
+    translocation_columns, translocations = add_repeat_column(
+        translocation_columns, translocations, read_repeat_index(repeat_bed))
     if target_only and design_bed:
         regions = read_bed_regions(design_bed)
         snvs = filter_small_variants_to_regions(snvs, regions)
@@ -411,6 +415,7 @@ def run_from_snakemake(snakemake):
         rindels_snv_vcf=_first_or_str(getattr(snakemake.input, "rindels_snv_vcf", "")),
         rsnap_png=_first_or_str(getattr(snakemake.input, "rsnap_png", "")),
         target_only=bool(getattr(snakemake.params, "target_only", False)),
+        repeat_bed=str(getattr(snakemake.params, "repeat_bed", "") or ""),
         sv_tsv=_first_or_str(getattr(snakemake.input, "sv", "")),
         translocations_tsv=_first_or_str(getattr(snakemake.input, "translocations", "")),
         target_cramino=_first_or_str(getattr(snakemake.input, "target_cramino", "")),
@@ -496,6 +501,7 @@ def main():
     parser.add_argument("--rindels-snv-vcf", default="")
     parser.add_argument("--target-only", action="store_true")
     parser.add_argument("--rsnap-png", default="")
+    parser.add_argument("--repeat-bed", default="")
     parser.add_argument("--bcr-abl-min-relative-depth", type=float, default=0.10)
     parser.add_argument("--bcr-abl-min-depth", type=float, default=50.0)
     args = parser.parse_args()
@@ -519,6 +525,7 @@ def main():
         cnv_tsv=args.cnv_tsv,
         rindels_snv_vcf=args.rindels_snv_vcf,
         target_only=args.target_only,
+        repeat_bed=args.repeat_bed,
         rsnap_png=args.rsnap_png,
         rindels_sv_tsv=args.rindels_sv_tsv,
         rindels_translocations_tsv=args.rindels_translocations_tsv,

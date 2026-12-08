@@ -95,6 +95,10 @@ references:
     mmi: "{{HG38_MMI}}"
     design_bed: "{{HG38_DESIGN_BED}}"
     sv_annotation_bed: "{{HG38_SV_ANNOTATION_BED}}"
+    # Optional RepeatMasker BED (chrom, start, end, name e.g. L1HS, AluY); a translocation
+    # whose end falls in one is flagged, because that is usually a mobile element
+    # that Sniffles2/SAVANA placed on the wrong chromosome.
+    repeat_bed: ""
     tandem_repeats: "{{HG38_TANDEM_REPEATS}}"
     clinvar: "{{HG38_CLINVAR}}"
     cytoband: "{{HG38_CYTOBAND}}"
@@ -110,6 +114,10 @@ references:
     mmi: "{{HS1_MMI}}"
     design_bed: "{{HS1_DESIGN_BED}}"
     sv_annotation_bed: "{{HS1_SV_ANNOTATION_BED}}"
+    # Optional RepeatMasker BED (chrom, start, end, name e.g. L1HS, AluY); a translocation
+    # whose end falls in one is flagged, because that is usually a mobile element
+    # that Sniffles2/SAVANA placed on the wrong chromosome.
+    repeat_bed: ""
     tandem_repeats: "{{HS1_TANDEM_REPEATS}}"
     clinvar: "{{HS1_CLINVAR}}"
     cytoband: "{{HS1_CYTOBAND}}"
@@ -132,6 +140,10 @@ references:
     mmi: "{{HG19_MMI}}"
     design_bed: "{{HG19_DESIGN_BED}}"
     sv_annotation_bed: ""
+    # Optional RepeatMasker BED (chrom, start, end, name e.g. L1HS, AluY); a translocation
+    # whose end falls in one is flagged, because that is usually a mobile element
+    # that Sniffles2/SAVANA placed on the wrong chromosome.
+    repeat_bed: ""
     tandem_repeats: ""
     clinvar: ""
     cytoband: ""

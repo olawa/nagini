@@ -185,6 +185,22 @@ class SvSummaryMainTest(unittest.TestCase):
         flags = [row[columns.index("translocation")] for row in rows]
         self.assertEqual(flags, ["False", "True"])
 
+    def test_a_long_indel_becomes_an_insertion_or_deletion_but_a_short_one_does_not(self):
+        insertion = "T" + "ACGT" * 1500  # 6 kb, the L1-sized case
+        vcf = (
+            "##fileformat=VCFv4.2\n"
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+            f"chr12\t20861140\t.\tT\t{insertion}\t30\tPASS\tDP=60;AF=0.4\n"
+            "chr12\t20861200\t.\tT\tTG\t30\tPASS\tDP=60;AF=0.5\n"
+            "chr12\t20861300\t.\t" + "A" * 80 + "\tA\t30\tPASS\tDP=60;AF=0.5\n"
+            "chr12\t20861400\t.\tC\tT\t30\tPASS\tDP=60;AF=0.5\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            columns, rows = self._run(vcf, Path(tmpdir))
+        got = [(r[columns.index("svtype")], r[columns.index("svlen")], r[columns.index("translocation")]) for r in rows]
+        self.assertEqual(got, [("INS", "6000", "False"), ("DEL", "-79", "False")])
+        self.assertNotIn(insertion, "\t".join("\t".join(r) for r in rows))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -199,6 +199,23 @@ def overlapping_labels(intervals, chrom, start, end):
     return sorted(labels)
 
 
+def long_indel_length(ref, alt, minimum):
+    """Signed length of the longest indel allele, or 0 when none reaches `minimum`.
+
+    Positive for an insertion, negative for a deletion.  Symbolic and breakend
+    alleles are not indels, and ALT is never written out, so a multi-kb
+    inserted sequence stays out of the table.
+    """
+    best = 0
+    for allele in str(alt).split(","):
+        if not allele or allele[0] in "<[]." or "[" in allele or "]" in allele or "<" in allele:
+            continue
+        delta = len(allele) - len(ref)
+        if abs(delta) > abs(best):
+            best = delta
+    return best if abs(best) >= minimum else 0
+
+
 def main():
     snakemake_input = snakemake.input
     vcf_path = str(snakemake_input.vcf)
@@ -210,6 +227,7 @@ def main():
     cytobands = CytobandLookup(cytoband_path)
     # Which caller produced this VCF, so two callers' rows can share a table.
     caller = str(getattr(snakemake.params, "caller", "") or "Sniffles2")
+    min_indel_sv_len = int(getattr(snakemake.params, "min_indel_sv_len", 50) or 50)
 
     records = []
     counts = collections.Counter()
@@ -232,6 +250,16 @@ def main():
             if record_id and record_id != ".":
                 emitted_ids.add(record_id)
             svtype = str(info.get("SVTYPE", ""))
+            indel_len = 0
+            if not svtype:
+                # A record Rindels left as an ordinary indel can still be a
+                # structural event: a 6 kb insertion at chr12:20861140 was
+                # dropped here and only Sniffles2/SAVANA (as a breakend to the
+                # wrong chromosome) reported it. From min_indel_sv_len bases
+                # on it is an INS or DEL, with its length.
+                indel_len = long_indel_length(ref, alt, min_indel_sv_len)
+                if indel_len:
+                    svtype = "INS" if indel_len > 0 else "DEL"
             if not svtype:
                 # Sniffles2 emits only structural records, but a caller run in
                 # a combined mode (rindels --sv-lite) writes SNVs and indels
@@ -252,6 +280,9 @@ def main():
                 svlen = int(str(info.get("SVLEN", "0")).split(",")[0])
             except ValueError:
                 svlen = 0
+            if indel_len:
+                svlen = indel_len
+                end = position + (len(ref) - 1 if indel_len < 0 else 0)
             chrom2 = str(info.get("CHR2", "")) or remote_chrom_from_alt(alt)
             partner_position = remote_position_from_alt(alt)
             genes = overlapping_labels(bed_intervals, chrom, max(position - 1, 0), max(end, position))

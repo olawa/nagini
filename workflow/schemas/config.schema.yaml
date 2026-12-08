@@ -1095,6 +1095,8 @@ definitions:
         type: string
       sv_annotation_bed:
         type: string
+      repeat_bed:
+        type: string
       tandem_repeats:
         type: string
         description: Optional tandem-repeat BED passed to Sniffles2.

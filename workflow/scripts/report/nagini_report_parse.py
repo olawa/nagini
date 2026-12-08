@@ -661,3 +661,53 @@ def add_caller_support(columns, rows, tolerance=1000):
         if name not in columns:
             columns.append(name)
     return columns, out
+
+
+def read_repeat_index(path):
+    """A repeat BED as {chrom: (starts, intervals)}, sorted for bisection."""
+    index = {}
+    for chrom, intervals in read_bed_regions(path).items():
+        intervals.sort()
+        index[chrom] = ([i[0] for i in intervals], intervals)
+    return index
+
+
+def _repeat_at(index, chrom, pos, longest=20000):
+    """The repeat name covering pos (1-based) on chrom, or "" when none does."""
+    entry = index.get(str(chrom))
+    if not entry or not pos:
+        return ""
+    starts, intervals = entry
+    i = bisect.bisect_right(starts, pos) - 1
+    while i >= 0 and starts[i] >= pos - longest:
+        start, end, name = intervals[i]
+        if start < pos <= end:
+            return name or "repeat"
+        i -= 1
+    return ""
+
+
+def add_repeat_column(columns, rows, index):
+    """Flag rows whose breakpoint, or whose partner's, lies in a repeat.
+
+    A breakend into a LINE/Alu is often a mobile-element insertion that the
+    aligner placed on a copy elsewhere in the genome, not a real translocation.
+    Adds Repeat as "<end 1 name>|<end 2 name>" for the ends that hit.
+    """
+    if not index or not rows:
+        return columns, rows
+    out = []
+    for row in rows:
+        (chrom, pos), (chrom2, pos2) = _junction_ends(row)
+        hits = [
+            f"{label}:{name}"
+            for label, name in (
+                ("1", _repeat_at(index, chrom, pos)),
+                ("2", _repeat_at(index, chrom2, pos2)),
+            ) if name
+        ]
+        out.append({**row, "Repeat": ", ".join(hits)})
+    columns = list(columns)
+    if "Repeat" not in columns:
+        columns.append("Repeat")
+    return columns, out

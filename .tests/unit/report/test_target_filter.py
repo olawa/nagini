@@ -115,3 +115,21 @@ class CallerSupportTest(unittest.TestCase):
         ]
         _, out = parse.add_caller_support(["caller"], rows)
         self.assertEqual([r["Caller_support"] for r in out], [1, 1])
+
+
+class RepeatFlagTest(unittest.TestCase):
+    def test_breakends_in_a_repeat_are_flagged(self):
+        index = parse.read_repeat_index(bed("chr4\t136294648\t136299490\tL1PA2\nchr12\t10\t20\tAluY\n"))
+        rows = [
+            {"chrom": "chr12", "pos": "20861160", "chrom2": "chr4", "pos2": "136295356"},
+            {"chrom": "chr12", "pos": "15", "chrom2": "chr1", "pos2": "500"},
+            {"chrom": "chr1", "pos": "1", "chrom2": "chr2", "pos2": "2"},
+        ]
+        columns, out = parse.add_repeat_column(["chrom"], rows, index)
+        self.assertEqual([r["Repeat"] for r in out], ["2:L1PA2", "1:AluY", ""])
+        self.assertIn("Repeat", columns)
+
+    def test_no_repeat_bed_leaves_the_table_alone(self):
+        columns, out = parse.add_repeat_column(["chrom"], [{"chrom": "chr1"}], parse.read_repeat_index(""))
+        self.assertEqual(columns, ["chrom"])
+        self.assertNotIn("Repeat", out[0])
