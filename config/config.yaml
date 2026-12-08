@@ -256,7 +256,12 @@ sniffles2_mosaic_call:
 savana_ont_to:
   container: "{{CONTAINER_DIR}}/hydragenetics__savana_1.3.5.sif"
   genome_version: ""  # empty for auto-resolution to 1000g_hg38 / 1000g_t2t / 1000g_hg19
-  extra: "--min_support 5"
+  # --overrule_cellularity: SAVANA's own copy-number fit estimates purity from
+  # hetSNPs and, on a sparse (adaptive/panel) sample, lands on 0.1 and then
+  # divides by zero at the bottom of its grid. nagini takes CNV from Rindels/
+  # CNVkit, so SAVANA's purity-adjusted copy number is not used; fixing it keeps
+  # the SV calls from failing with it.
+  extra: "--min_support 5 --overrule_cellularity 1.0"
   threads: 16
 
 dorado:
