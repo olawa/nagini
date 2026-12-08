@@ -262,11 +262,18 @@ def classify_findings(snvs, cnvs, svs):
     ]
 
     # Partition SVs into intra-chromosomal (DEL, DUP, INS, INV) vs inter-chromosomal / breakends
-    svs_intra = [
-        r for r in svs
-        if str(r.get("translocation", "")).lower() not in ("true", "1")
-        and str(r.get("svtype", "")).upper() not in ("BND", "TRA")
-    ]
+    # The translocation flag is authoritative when a summary carries it: an
+    # intra-chromosomal breakend (BND with a mate on the same chromosome) is an
+    # SV here. Older summaries without the flag fall back to the SV type.
+    def _is_translocation(r):
+        flag = str(r.get("translocation", "")).lower()
+        if flag in ("true", "1"):
+            return True
+        if flag in ("false", "0"):
+            return False
+        return str(r.get("svtype", "")).upper() in ("BND", "TRA")
+
+    svs_intra = [r for r in svs if not _is_translocation(r)]
     target_svs = [
         r for r in svs_intra if r.get("genes") and r.get("genes") != "."
     ]

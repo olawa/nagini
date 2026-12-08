@@ -256,7 +256,14 @@ def main():
             partner_position = remote_position_from_alt(alt)
             genes = overlapping_labels(bed_intervals, chrom, max(position - 1, 0), max(end, position))
             alt_reads, depth, vaf = read_support(info, parse_sample(fields))
-            is_translocation = svtype in {"BND", "TRA"} or (chrom2 and chrom2 != chrom)
+            # A translocation joins two chromosomes. A breakend whose mate is on
+            # the same chromosome (SAVANA writes dozens of these, tens of bp
+            # apart) is an intra-chromosomal event and stays in the SV table;
+            # a breakend with no known partner is still treated as one.
+            if chrom2:
+                is_translocation = chrom2 != chrom
+            else:
+                is_translocation = svtype in {"BND", "TRA"}
             band = cytobands.get_band(chrom, position)
             band2 = cytobands.get_band(
                 chrom2 or chrom, partner_position or end

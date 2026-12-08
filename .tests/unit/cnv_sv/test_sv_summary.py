@@ -173,6 +173,18 @@ class SvSummaryMainTest(unittest.TestCase):
         self.assertEqual(by_type["DEL"][columns.index("alt_reads")], ".")
         self.assertEqual(by_type["DEL"][columns.index("vaf")], ".")
 
+    def test_a_breakend_on_the_same_chromosome_is_not_a_translocation(self):
+        vcf = (
+            "##fileformat=VCFv4.2\n"
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+            "chr9\t1000\ta\tN\tN[chr9:1040[\t30\tPASS\tSVTYPE=BND\n"
+            "chr9\t5000\tb\tN\tN[chr22:2000[\t30\tPASS\tSVTYPE=BND\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            columns, rows = self._run(vcf, Path(tmpdir))
+        flags = [row[columns.index("translocation")] for row in rows]
+        self.assertEqual(flags, ["False", "True"])
+
 
 if __name__ == "__main__":
     unittest.main()

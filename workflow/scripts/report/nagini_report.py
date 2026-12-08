@@ -61,6 +61,7 @@ from nagini_report_parse import (
     filter_small_variants_to_regions,
     filter_svs_to_regions,
     add_target_column,
+    add_caller_support,
     parse_demux_info,
     parse_small_variant_vcf,
     parse_tsv,
@@ -278,6 +279,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
             ("Rindels", rindels_sv_tsv), ("SAVANA", savana_sv_tsv),
         ) if path
     ]
+    translocation_columns, translocations = add_caller_support(translocation_columns, translocations)
     if target_only and design_bed:
         regions = read_bed_regions(design_bed)
         snvs = filter_small_variants_to_regions(snvs, regions)

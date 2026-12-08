@@ -89,3 +89,29 @@ class RindelsExtraRowsTest(unittest.TestCase):
             primary, "ClairS-TO", "", "", "", rindels_snv_vcf=rindels)
         self.assertEqual([r["Caller"] for r in snvs], ["ClairS-TO"])
         self.assertEqual([r["Caller"] for r in extra], ["Rindels"])
+
+
+class CallerSupportTest(unittest.TestCase):
+    def row(self, caller, chrom, pos, chrom2, pos2):
+        return {"caller": caller, "chrom": chrom, "pos": str(pos), "chrom2": chrom2, "pos2": str(pos2)}
+
+    def test_same_junction_in_either_orientation_counts_each_caller_once(self):
+        rows = [
+            self.row("Rindels", "chr5", 71551098, "chr6", 33062534),
+            self.row("SAVANA", "chr5", 71551098, "chr6", 33062533),
+            self.row("Sniffles2", "chr6", 33062534, "chr5", 71551097),
+            self.row("Sniffles2-mosaic", "chr6", 33062534, "chr5", 71551097),
+            self.row("Rindels", "chr1", 10, "chr2", 20),
+        ]
+        columns, out = parse.add_caller_support(["caller"], rows)
+        self.assertIn("Caller_support", columns)
+        self.assertEqual([r["Caller_support"] for r in out], [3, 3, 3, 3, 1])
+        self.assertEqual(out[0]["Supporting_callers"], "Rindels, SAVANA, Sniffles2")
+
+    def test_far_apart_junctions_are_not_the_same(self):
+        rows = [
+            self.row("Rindels", "chr5", 100000, "chr6", 200000),
+            self.row("SAVANA", "chr5", 105000, "chr6", 200000),
+        ]
+        _, out = parse.add_caller_support(["caller"], rows)
+        self.assertEqual([r["Caller_support"] for r in out], [1, 1])

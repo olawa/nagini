@@ -612,3 +612,52 @@ def filter_svs_to_regions(rows, regions):
         if name is not None:
             kept.append(_with_target(r, name))
     return kept
+
+
+
+def _caller_family(name):
+    """Sniffles2 and its mosaic run are one caller for the purpose of support."""
+    return "Sniffles2" if str(name).startswith("Sniffles2") else str(name)
+
+
+def _junction_ends(row):
+    return (
+        (str(row.get("chrom", "")), _as_int(row.get("pos"))),
+        (str(row.get("chrom2", "")), _as_int(row.get("pos2"))),
+    )
+
+
+def _same_end(a, b, tolerance):
+    return a[0] == b[0] and (not a[1] or not b[1] or abs(a[1] - b[1]) <= tolerance)
+
+
+def _same_junction(row_a, row_b, tolerance):
+    a1, a2 = _junction_ends(row_a)
+    b1, b2 = _junction_ends(row_b)
+    return (_same_end(a1, b1, tolerance) and _same_end(a2, b2, tolerance)) or (
+        _same_end(a1, b2, tolerance) and _same_end(a2, b1, tolerance)
+    )
+
+
+def add_caller_support(columns, rows, tolerance=1000):
+    """Count the callers that report the same junction, within `tolerance` bp.
+
+    Both ends must match, in either orientation (a breakend pair is written
+    A->B by one caller and B->A by another).  Adds Caller_support (how many
+    callers) and Supporting_callers (which), to every row.
+    """
+    if not rows:
+        return columns, rows
+    out = []
+    for row in rows:
+        callers = {_caller_family(row.get("caller", ""))}
+        for other in rows:
+            if other is not row and _same_junction(row, other, tolerance):
+                callers.add(_caller_family(other.get("caller", "")))
+        callers.discard("")
+        out.append({**row, "Caller_support": len(callers), "Supporting_callers": ", ".join(sorted(callers))})
+    columns = list(columns)
+    for name in ("Caller_support", "Supporting_callers"):
+        if name not in columns:
+            columns.append(name)
+    return columns, out
