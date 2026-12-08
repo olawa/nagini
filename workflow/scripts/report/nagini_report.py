@@ -60,6 +60,7 @@ from nagini_report_parse import (
     read_bed_regions,
     filter_small_variants_to_regions,
     filter_svs_to_regions,
+    add_target_column,
     parse_demux_info,
     parse_small_variant_vcf,
     parse_tsv,
@@ -279,6 +280,9 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         snvs = filter_small_variants_to_regions(snvs, regions)
         svs = filter_svs_to_regions(svs, regions)
         translocations = filter_svs_to_regions(translocations, regions)
+        snv_columns = add_target_column(snv_columns, snvs)
+        sv_columns = add_target_column(sv_columns, svs)
+        translocation_columns = add_target_column(translocation_columns, translocations)
     wgs_columns, wgs_rows = parse_tsv(wgs_coverage)
     target_columns, target_rows = parse_tsv(target_coverage)
     cramino_columns, cramino_rows = parse_cramino(cramino)

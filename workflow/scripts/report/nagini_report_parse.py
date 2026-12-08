@@ -549,8 +549,9 @@ def read_bed_regions(path):
             parts = line.rstrip("\n").split("\t")
             if len(parts) < 3:
                 continue
+            name = parts[3].strip() if len(parts) > 3 and parts[3].strip() not in ("", ".") else ""
             try:
-                regions.setdefault(parts[0], []).append((int(parts[1]), int(parts[2])))
+                regions.setdefault(parts[0], []).append((int(parts[1]), int(parts[2]), name))
             except ValueError:
                 continue
     return regions
@@ -558,10 +559,26 @@ def read_bed_regions(path):
 
 def _hits(regions, chrom, start, end):
     """Whether [start, end] (1-based, inclusive) overlaps any BED interval on chrom."""
-    for bed_start, bed_end in regions.get(str(chrom), ()):
+    return _target_name(regions, chrom, start, end) is not None
+
+
+def _target_name(regions, chrom, start, end):
+    """The BED name ("" if unnamed) of the first interval hit, None when nothing is hit."""
+    for bed_start, bed_end, name in regions.get(str(chrom), ()):
         if start <= bed_end and end > bed_start:
-            return True
-    return False
+            return name
+    return None
+
+
+def _with_target(row, name):
+    return {**row, "Target": name} if name else row
+
+
+def add_target_column(columns, rows):
+    """Append a Target column when any row carries a target id."""
+    if "Target" not in columns and any(r.get("Target") for r in rows):
+        return list(columns) + ["Target"]
+    return columns
 
 
 def _as_int(value, default=0):
@@ -572,22 +589,26 @@ def _as_int(value, default=0):
 
 
 def filter_small_variants_to_regions(rows, regions):
-    """Small variants whose position lies inside the design."""
-    return [
-        r for r in rows
-        if _hits(regions, r.get("Chromosome", ""), _as_int(r.get("Position")), _as_int(r.get("Position")))
-    ]
+    """Small variants whose position lies inside the design, tagged with the target id."""
+    kept = []
+    for r in rows:
+        pos = _as_int(r.get("Position"))
+        name = _target_name(regions, r.get("Chromosome", ""), pos, pos)
+        if name is not None:
+            kept.append(_with_target(r, name))
+    return kept
 
 
 def filter_svs_to_regions(rows, regions):
-    """SVs and breakends with at least one breakpoint (or the span) inside the design."""
+    """SVs and breakends with a breakpoint (or the span) inside the design, tagged with the target id."""
     kept = []
     for r in rows:
         chrom, pos = r.get("chrom", ""), _as_int(r.get("pos"))
         end = max(_as_int(r.get("end")), pos)
         chrom2, pos2 = r.get("chrom2", ""), _as_int(r.get("pos2"))
-        if _hits(regions, chrom, pos, end) or (
-            chrom2 and chrom2 not in (".", "") and _hits(regions, chrom2, pos2, pos2)
-        ):
-            kept.append(r)
+        name = _target_name(regions, chrom, pos, end)
+        if name is None and chrom2 and chrom2 not in (".", ""):
+            name = _target_name(regions, chrom2, pos2, pos2)
+        if name is not None:
+            kept.append(_with_target(r, name))
     return kept

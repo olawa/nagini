@@ -37,6 +37,14 @@ class TargetFilterTest(unittest.TestCase):
         kept = parse.filter_svs_to_regions(rows, self.regions)
         self.assertEqual([r["pos"] for r in kept], ["50", "10"])
 
+    def test_rows_are_tagged_with_the_bed_name(self):
+        regions = parse.read_bed_regions(bed("NC_1\t100\t200\tGENE_A\nNC_2\t0\t50\n"))
+        snvs = parse.filter_small_variants_to_regions(
+            [{"Chromosome": "NC_1", "Position": 150}, {"Chromosome": "NC_2", "Position": 10}], regions)
+        self.assertEqual([r.get("Target") for r in snvs], ["GENE_A", None])
+        self.assertEqual(parse.add_target_column(["Chromosome"], snvs), ["Chromosome", "Target"])
+        self.assertEqual(parse.add_target_column(["Chromosome"], snvs[1:]), ["Chromosome"])
+
     def test_missing_bed_gives_no_regions(self):
         self.assertEqual(parse.read_bed_regions(""), {})
 

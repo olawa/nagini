@@ -90,6 +90,7 @@ BUILTIN_ASSAYS = {
         "sv_calling": True,
         "cnv_calling": True,
         "target_restricted": True,
+        "report_target_only": True,
     },
     # Adaptive sampling read as a structural workup: what an aneuploidy or
     # rearrangement question needs (coverage, copy number, translocations)
@@ -102,6 +103,7 @@ BUILTIN_ASSAYS = {
         "sv_calling": True,
         "cnv_calling": True,
         "target_restricted": True,
+        "report_target_only": True,
     },
     # Fastest first look at a run: Rindels alone (binned counts, BAF
     # segmentation, --sv-lite calls) -- no small-variant caller, no

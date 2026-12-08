@@ -71,9 +71,11 @@ class AssayRegistryTest(unittest.TestCase):
         self.assertTrue(rindels["cnv_calling"])
         self.assertEqual(rindels["cnv_engine"], "rindels_only")
         self.assertEqual(routing.resolve_assays({})["adaptive"]["cnv_engine"], "")
-        # Only the rindels assay narrows the workbook to the design.
+        # Every target-restricted DNA assay narrows the workbook to the design; WGS does not.
         self.assertTrue(rindels["report_target_only"])
-        self.assertFalse(routing.resolve_assays({})["adaptive"]["report_target_only"])
+        self.assertTrue(routing.resolve_assays({})["adaptive"]["report_target_only"])
+        self.assertTrue(routing.resolve_assays({})["adaptive_cnv_sv"]["report_target_only"])
+        self.assertFalse(routing.resolve_assays({})["wgs"]["report_target_only"])
 
     def test_adaptive_cnv_sv_drops_the_small_variant_callers(self):
         """A structural workup should not pay for ClairS-TO and DeepVariant.
