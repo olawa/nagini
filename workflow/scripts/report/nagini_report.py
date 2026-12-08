@@ -143,6 +143,7 @@ def load_small_variants(snv_vcf, caller, vardictrust_vcf, rindels_vcf, bcftools_
     With no small-variant caller of its own (the rindels assay) the primary
     set is read from Rindels' VCF instead.
     """
+    rindels_as_extra = bool(snv_vcf and rindels_snv_vcf and not rindels_vcf)
     if not snv_vcf and rindels_snv_vcf:
         snv_vcf, caller = _resolve_vcf(rindels_snv_vcf), "Rindels"
     snv_columns, snvs, detected_caller = parse_small_variant_vcf(snv_vcf, default_caller=caller)
@@ -152,6 +153,8 @@ def load_small_variants(snv_vcf, caller, vardictrust_vcf, rindels_vcf, bcftools_
         _, vardict_snvs, _ = parse_small_variant_vcf(vardictrust_vcf, default_caller="VarDictRust")
         other_caller_snvs.extend(vardict_snvs)
 
+    if rindels_as_extra:
+        rindels_vcf = rindels_snv_vcf
     for vcf, name in ((rindels_vcf, "Rindels"), (bcftools_vcf, "bcftools")):
         if vcf:
             vcf = _resolve_vcf(vcf)

@@ -65,3 +65,27 @@ class CoverageSheetRowsTest(unittest.TestCase):
     def test_target_sheet_has_in_design_rows_only(self):
         import nagini_report_overview as ov
         self.assertEqual([r["chrom"] for r in ov.target_region_rows(self.ROWS)], ["c1_region", "total_region"])
+
+
+class RindelsExtraRowsTest(unittest.TestCase):
+    VCF = (
+        "##fileformat=VCFv4.2\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS\n"
+        "chr1\t150\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n"
+    )
+
+    def vcf(self, text):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".vcf", delete=False)
+        handle.write(text)
+        handle.close()
+        return handle.name
+
+    def test_rindels_rows_sit_next_to_the_primary_caller(self):
+        import nagini_report as report
+
+        primary = self.vcf(self.VCF)
+        rindels = self.vcf(self.VCF)
+        _, snvs, _, extra = report.load_small_variants(
+            primary, "ClairS-TO", "", "", "", rindels_snv_vcf=rindels)
+        self.assertEqual([r["Caller"] for r in snvs], ["ClairS-TO"])
+        self.assertEqual([r["Caller"] for r in extra], ["Rindels"])

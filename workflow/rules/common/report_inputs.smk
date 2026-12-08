@@ -70,13 +70,19 @@ def get_report_snv_vcf(wildcards):
 
 
 def get_report_rindels_snv_vcf(wildcards):
-    """Rindels' own small-variant calls, for an assay that has no other caller.
+    """Rindels' own small-variant calls.
 
     cnv_rindels runs without --only-cnv, so its VCF carries SNVs and indels
-    next to the SV-lite records; the report reads the former from it.
+    next to the SV-lite records. An assay with no other caller reads them as its
+    primary set; a target-restricted report lists them as extra rows next to the
+    other caller's, for comparison.  A whole-genome sample does not, because
+    genome-wide Rindels calls would swamp the table.
     """
 
-    if sample_needs_dna_variant_calling(wildcards.sample) or not sample_has_rindels_sv(wildcards.sample):
+    sample = wildcards.sample
+    if not sample_has_rindels_sv(sample):
+        return []
+    if sample_needs_dna_variant_calling(sample) and not sample_report_target_only(sample):
         return []
     return get_sample_type_path(wildcards, "cnv/rindels", ".vcf.gz")
 
