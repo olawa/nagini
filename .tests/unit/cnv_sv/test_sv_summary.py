@@ -126,6 +126,53 @@ class SvSummaryMainTest(unittest.TestCase):
             columns, rows = self._run(self.VCF, Path(tmpdir))
         self.assertEqual({row[columns.index("caller")] for row in rows}, {"Sniffles2"})
 
+    def test_a_rindels_breakend_pair_is_one_row_with_read_support(self):
+        """Rindels writes each junction as two mate records; the table lists it once.
+
+        Read support comes from the SV_* genotype fields, which the table
+        used to drop, leaving only QUAL to judge a call by.
+        """
+
+        vcf = (
+            "##fileformat=VCFv4.2\n"
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tPGX001\n"
+            "chr13\t85927980\tSVBND_Xa\tA\tA[chr17:45759961[\t39.3\tPASS\t"
+            "SVTYPE=BND;MATEID=SVBND_Xb;DP=3;AF=1.000;SV_ALT=4;SV_REF=26;"
+            "SV_USABLE_DP=30;SV_VAF=0.1333\tGT:AD:DP\t0/1:0,3:3\n"
+            "chr17\t45759961\tSVBND_Xb\tC\t]chr13:85927980]C\t39.3\tPASS\t"
+            "SVTYPE=BND;MATEID=SVBND_Xa;DP=3;AF=1.000;SV_ALT=4;SV_REF=26;"
+            "SV_USABLE_DP=30;SV_VAF=0.1333\tGT:AD:DP\t0/1:0,3:3\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            columns, rows = self._run(vcf, Path(tmpdir), caller="Rindels")
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row[columns.index("chrom")], "chr13")
+        self.assertEqual(row[columns.index("alt_reads")], "4")
+        self.assertEqual(row[columns.index("depth")], "30")
+        self.assertEqual(row[columns.index("vaf")], "0.133")
+
+    def test_sniffles2_support_comes_from_support_and_dv_dr(self):
+        vcf = (
+            "##fileformat=VCFv4.2\n"
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
+            "chr9\t1000\tSniffles2.BND.1\tN\tN[chr22:2000[\t60\tPASS\t"
+            "SVTYPE=BND;SUPPORT=7;AF=0.25\tGT:GQ:DR:DV\t0/1:60:21:7\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            columns, rows = self._run(vcf, Path(tmpdir))
+        row = rows[0]
+        self.assertEqual(row[columns.index("alt_reads")], "7")
+        self.assertEqual(row[columns.index("depth")], "28")
+        self.assertEqual(row[columns.index("vaf")], "0.250")
+
+    def test_support_without_any_field_is_a_dot(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            columns, rows = self._run(self.VCF, Path(tmpdir))
+        by_type = {row[columns.index("svtype")]: row for row in rows}
+        self.assertEqual(by_type["DEL"][columns.index("alt_reads")], ".")
+        self.assertEqual(by_type["DEL"][columns.index("vaf")], ".")
+
 
 if __name__ == "__main__":
     unittest.main()

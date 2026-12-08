@@ -33,6 +33,76 @@ def parse_info(value):
     return result
 
 
+def parse_sample(fields):
+    """The first sample's FORMAT values as a dict (the tumour in a pair)."""
+    if len(fields) < 10:
+        return {}
+    keys = fields[8].split(":")
+    values = fields[9].split(":")
+    return dict(zip(keys, values))
+
+
+def _first_int(*values):
+    for value in values:
+        if value in (None, "", "."):
+            continue
+        try:
+            return int(float(str(value).split(",")[0]))
+        except ValueError:
+            continue
+    return None
+
+
+def _alt_sum(ad):
+    """Alt-allele reads from an AD field (REF first, then each ALT)."""
+    if ad in (None, "", "."):
+        return None
+    try:
+        counts = [int(x) for x in str(ad).split(",") if x not in ("", ".")]
+    except ValueError:
+        return None
+    return sum(counts[1:]) if len(counts) > 1 else None
+
+
+def read_support(info, sample):
+    """Alt reads, depth and allele fraction for an SV record, as table strings.
+
+    Each caller names these differently: Rindels writes SV_ALT/SV_USABLE_DP/
+    SV_VAF next to AD/DP/AF, Sniffles2 SUPPORT/AF with DV/DR per sample.
+    The first one present wins; a value no field gives is written as ".".
+    """
+    alt = _first_int(
+        info.get("SV_ALT"),
+        info.get("SUPPORT"),
+        sample.get("DV"),
+        _alt_sum(sample.get("AD")),
+    )
+    dv, dr = _first_int(sample.get("DV")), _first_int(sample.get("DR"))
+    depth = _first_int(
+        info.get("SV_USABLE_DP"),
+        dv + dr if dv is not None and dr is not None else None,
+        sample.get("DP"),
+        info.get("DP"),
+    )
+    vaf = None
+    for key in ("SV_VAF", "AF", "VAF"):
+        value = info.get(key)
+        if value in (None, "", ".", True):
+            continue
+        try:
+            vaf = float(str(value).split(",")[0])
+            break
+        except ValueError:
+            continue
+    if vaf is None and alt is not None and depth:
+        vaf = alt / depth
+    return (
+        "." if alt is None else str(alt),
+        "." if depth is None else str(depth),
+        "." if vaf is None else f"{vaf:.3f}",
+    )
+
+
 def remote_chrom_from_alt(alt):
     match = re.search(r"[\[\]]([^:\[\]]+):\d+", alt or "")
     return match.group(1) if match else ""
@@ -143,6 +213,7 @@ def main():
 
     records = []
     counts = collections.Counter()
+    emitted_ids = set()
     with open_text(vcf_path) as vcf_file:
         for line in vcf_file:
             if not line.strip() or line.startswith("#"):
@@ -150,8 +221,16 @@ def main():
             fields = line.rstrip("\n").split("\t")
             if len(fields) < 8:
                 continue
-            chrom, pos, _record_id, ref, alt, qual, filt, info_text = fields[:8]
+            chrom, pos, record_id, ref, alt, qual, filt, info_text = fields[:8]
             info = parse_info(info_text)
+            # A breakend pair is one event written as two mate records
+            # (A->B and B->A). Keep the first and skip its mate, so the
+            # table lists each junction once.
+            mate_id = info.get("MATEID")
+            if mate_id and mate_id is not True and mate_id in emitted_ids:
+                continue
+            if record_id and record_id != ".":
+                emitted_ids.add(record_id)
             svtype = str(info.get("SVTYPE", ""))
             if not svtype:
                 # Sniffles2 emits only structural records, but a caller run in
@@ -176,6 +255,7 @@ def main():
             chrom2 = str(info.get("CHR2", "")) or remote_chrom_from_alt(alt)
             partner_position = remote_position_from_alt(alt)
             genes = overlapping_labels(bed_intervals, chrom, max(position - 1, 0), max(end, position))
+            alt_reads, depth, vaf = read_support(info, parse_sample(fields))
             is_translocation = svtype in {"BND", "TRA"} or (chrom2 and chrom2 != chrom)
             band = cytobands.get_band(chrom, position)
             band2 = cytobands.get_band(
@@ -198,6 +278,9 @@ def main():
                 "pos2": partner_position or (end if chrom2 and chrom2 != chrom else 0),
                 "svlen": svlen,
                 "qual": qual,
+                "alt_reads": alt_reads,
+                "depth": depth,
+                "vaf": vaf,
                 "filter": filt,
                 "genes": ";".join(genes) if genes else ".",
                 "translocation": bool(is_translocation),
@@ -228,6 +311,9 @@ def main():
         "pos2",
         "svlen",
         "qual",
+        "alt_reads",
+        "depth",
+        "vaf",
         "filter",
         "genes",
         "translocation",
