@@ -21,14 +21,27 @@ def get_small_variant_caller(sample=None, unit_type=None):
     )
 
 
+def _sample_callers(sample, unit_type=None):
+    """The small-variant callers a sample resolves to, over its unit types.
+
+    With "auto" a tumour (T) sample resolves to ClairS-TO alone and a normal (N)
+    to DeepVariant alone, so asking per sample, without a unit type, must not
+    answer "yes" for both.  An explicit caller (or "both") is returned as is.
+    """
+    if unit_type or sample is None:
+        return {get_small_variant_caller(sample, unit_type)}
+    types = get_unit_types_for_sample(sample) or [""]
+    return {get_small_variant_caller(sample, t) for t in types}
+
+
 def deepvariant_enabled(sample=None, unit_type=None):
-    caller = get_small_variant_caller(sample, unit_type)
-    return caller in ("deepvariant", "both", "auto")
+    callers = _sample_callers(sample, unit_type)
+    return bool(callers & {"deepvariant", "both"}) or (sample is None and "auto" in callers)
 
 
 def clairs_to_enabled(sample=None, unit_type=None):
-    caller = get_small_variant_caller(sample, unit_type)
-    return caller in ("clairs_to", "both", "auto")
+    callers = _sample_callers(sample, unit_type)
+    return bool(callers & {"clairs_to", "both"}) or (sample is None and "auto" in callers)
 
 
 def mutect2_enabled(sample=None, unit_type=None):
