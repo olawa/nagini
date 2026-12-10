@@ -206,7 +206,9 @@ read_filter:
   # MIN-MAX in bases, e.g. "500-3000". Empty: no length filter.
   length_range: ""
   extra: ""
-  threads: 4
+  # A number, or "all" for every core given to Snakemake. On a scheduler site
+  # (scale_threads_to_cores: false) "all" leaves 4.
+  threads: "all"
 
 # Aligner for ONT DNA units: minimap2 (default) or flashmap. flashmap writes the
 # sorted BAM, a coverage bedGraph and a bedMethyl pileup in one pass over the

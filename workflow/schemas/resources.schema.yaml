@@ -685,7 +685,9 @@ properties:
         type: string
         description: scheduler partition
       threads:
-        type: integer
+        type:
+        - integer
+        - string
         description: number of threads
       time:
         type: string

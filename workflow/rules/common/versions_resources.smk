@@ -120,31 +120,48 @@ def _scale_workstation_resources(cfg):
     return cfg
 
 
-def _apply_flashmap_threads(cfg):
-    """flashmap.threads: a number, or "all" (default) for every allocated core.
+def _threads_setting(cfg, section, name):
+    """A thread count that is a number or "all" (every allocated core).
 
-    One setting for the three flashmap rules, so that `--flashmap-threads` on the
-    launcher is enough. "all" follows scale_threads_to_cores like the rules above:
-    where a scheduler hands out cores per job it leaves each rule's own threads.
+    "all" follows scale_threads_to_cores like the rules above: where a scheduler
+    hands out cores per job it returns None and the rule keeps its own threads.
     """
 
-    setting = str(cfg.get("flashmap", {}).get("threads", "all")).strip().lower()
+    setting = str(cfg.get(section, {}).get("threads", "all")).strip().lower()
     if setting in {"", "all", "0"}:
         if not cfg.get("scale_threads_to_cores", True):
-            return cfg
-        threads = _allocated_cores(cfg)
-    else:
-        try:
-            threads = int(setting)
-        except ValueError:
-            raise WorkflowError(f"flashmap.threads must be a number or 'all', not {setting!r}.")
-        if threads < 1:
-            raise WorkflowError(f"flashmap.threads must be at least 1, not {threads}.")
+            return None
+        return _allocated_cores(cfg)
+    try:
+        threads = int(setting)
+    except ValueError:
+        raise WorkflowError(f"{name} must be a number or 'all', not {setting!r}.")
+    if threads < 1:
+        raise WorkflowError(f"{name} must be at least 1, not {threads}.")
+    return threads
+
+
+def _apply_flashmap_threads(cfg):
+    """flashmap.threads drives the three flashmap rules, so that
+    `--flashmap-threads` on the launcher is enough."""
+
+    threads = _threads_setting(cfg, "flashmap", "flashmap.threads")
     if threads:
         for rule_name in ("flashmap_align", "flashmap_index", "flashmap_methyl"):
             cfg.setdefault(rule_name, {})["threads"] = threads
     return cfg
 
 
+def _apply_read_filter_threads(cfg):
+    """read_filter.threads: a number or "all". nanostream decodes and writes BAM
+    and is the slow step when reads carry no qs tag."""
+
+    threads = _threads_setting(cfg, "read_filter", "read_filter.threads")
+    # Without a core budget, "all" falls back to the former default of 4.
+    cfg.setdefault("read_filter", {})["threads"] = threads or 4
+    return cfg
+
+
 config = _scale_workstation_resources(config)
 config = _apply_flashmap_threads(config)
+config = _apply_read_filter_threads(config)
