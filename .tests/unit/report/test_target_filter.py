@@ -149,3 +149,19 @@ class PerTargetCoverageTest(unittest.TestCase):
 
         rows = parse.read_target_regions(bed("chr1\t0\t10\tA\t30\nchr1\t20\t30\tB\t3\nchr1\t40\t50\tC\t8\n"))
         self.assertEqual(overview.low_coverage_regions([], rows), [("B", 3.0), ("C", 8.0)])
+
+
+class TargetBreadthTest(unittest.TestCase):
+    def test_share_of_bases_at_or_above_20x_per_target(self):
+        import gzip, os, tempfile
+
+        regions = parse.read_target_regions(bed("chr1\t0\t100\tA\t30\nchr1\t200\t300\tB\t10\nchr2\t0\t50\tC\t0\n"))
+        path = tempfile.mktemp(suffix=".bed.gz")
+        with gzip.open(path, "wt") as out:
+            out.write("chr1\t0\t60\t25\nchr1\t60\t100\t5\nchr1\t150\t250\t40\nchr1\t250\t300\t3\nchr3\t0\t10\t99\n")
+        rows = parse.add_target_breadth(regions, path)
+        self.assertEqual([r[parse.BREADTH_COLUMN] for r in rows], [60.0, 50.0, 0.0])
+
+    def test_missing_per_base_file_leaves_rows_alone(self):
+        rows = parse.read_target_regions(bed("chr1\t0\t100\tA\t30\n"))
+        self.assertEqual(parse.add_target_breadth(rows, ""), rows)

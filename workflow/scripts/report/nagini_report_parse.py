@@ -747,3 +747,50 @@ def read_target_regions(path, low_depth=20.0):
                 "Status": "LOW" if depth < low_depth else "OK",
             })
     return rows
+
+
+BREADTH_COLUMN = "Bases >=20x (%)"
+
+
+def add_target_breadth(rows, per_base_path, threshold=20):
+    """Add the share of each target's bases covered at least `threshold`x.
+
+    Reads mosdepth's run-length <prefix>.per-base.bed.gz once, intersecting
+    every run at or above the threshold with the targets on its chromosome
+    (the file may cover the whole genome or only the design).  Rows are
+    returned unchanged when the file is missing.
+    """
+    if not rows or not per_base_path or not os.path.exists(str(per_base_path)):
+        return rows
+    by_chrom = {}
+    for index, row in enumerate(rows):
+        by_chrom.setdefault(row["Chromosome"], []).append((row["Start"] - 1, row["End"], index))
+    prepared = {}
+    for chrom, items in by_chrom.items():
+        items.sort()
+        prepared[chrom] = ([i[0] for i in items], items, max(i[1] - i[0] for i in items))
+    covered = [0] * len(rows)
+    with open_text(per_base_path) as handle:
+        for line in handle:
+            parts = line.split("\t")
+            entry = prepared.get(parts[0])
+            if entry is None or len(parts) < 4:
+                continue
+            try:
+                start, end, depth = int(parts[1]), int(parts[2]), float(parts[3])
+            except ValueError:
+                continue
+            if depth < threshold:
+                continue
+            starts, items, longest = entry
+            j = bisect.bisect_left(starts, end) - 1
+            while j >= 0 and starts[j] >= start - longest:
+                t_start, t_end, index = items[j]
+                overlap = min(end, t_end) - max(start, t_start)
+                if overlap > 0:
+                    covered[index] += overlap
+                j -= 1
+    return [
+        {**row, BREADTH_COLUMN: round(100.0 * covered[i] / row["Length"], 1) if row["Length"] else 0.0}
+        for i, row in enumerate(rows)
+    ]

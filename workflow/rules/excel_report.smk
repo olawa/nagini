@@ -25,6 +25,7 @@ rule nagini_excel_report:
         target_coverage=get_report_target_coverage,
         target_dist=get_report_target_dist,
         target_regions=get_report_target_regions,
+        target_per_base=get_report_target_per_base,
         demux_summary=get_report_demux_summary,
         cramino="qc/cramino/{sample}_{type}.txt",
         target_cramino=get_report_target_cramino,

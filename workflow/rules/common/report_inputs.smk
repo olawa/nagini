@@ -210,6 +210,13 @@ def get_report_target_regions(wildcards):
     return []
 
 
+def get_report_target_per_base(wildcards):
+    """mosdepth's run-length depth per base, for each target's share of bases >=20x."""
+    if sample_has_target_metrics(wildcards.sample):
+        return get_sample_type_path(wildcards, "qc/mosdepth_bed", ".per-base.bed.gz")
+    return []
+
+
 def get_report_target_dist(wildcards):
     if sample_has_target_metrics(wildcards.sample):
         return get_sample_type_path(

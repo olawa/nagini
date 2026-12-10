@@ -66,6 +66,8 @@ from nagini_report_parse import (
     read_repeat_index,
     read_target_regions,
     TARGET_COLUMNS,
+    BREADTH_COLUMN,
+    add_target_breadth,
     parse_demux_info,
     parse_small_variant_vcf,
     parse_tsv,
@@ -259,7 +261,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
                     bcr_abl_bcftools_vcf="",
                     bcr_abl_min_relative_depth=0.10,
                     bcr_abl_min_depth=50.0,
-                    rindels_snv_vcf="", target_only=False, rsnap_png="", repeat_bed="", target_regions=""):
+                    rindels_snv_vcf="", target_only=False, rsnap_png="", repeat_bed="", target_regions="", target_per_base=""):
     """Read every input, build the sheets and write the workbook.
 
     The steps, in order: parse the inputs; decide whether this is a BCR-ABL1
@@ -296,7 +298,10 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         translocation_columns = add_target_column(translocation_columns, translocations)
     wgs_columns, wgs_rows = parse_tsv(wgs_coverage)
     target_columns, target_rows = parse_tsv(target_coverage)
-    per_target = read_target_regions(target_regions)
+    per_target = add_target_breadth(read_target_regions(target_regions), target_per_base)
+    per_target_columns = list(TARGET_COLUMNS)
+    if per_target and BREADTH_COLUMN in per_target[0]:
+        per_target_columns.insert(per_target_columns.index("Status"), BREADTH_COLUMN)
     cramino_columns, cramino_rows = parse_cramino(cramino)
     _target_cramino_columns, target_cramino_rows = parse_cramino(target_cramino)
 
@@ -390,7 +395,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
         ("Translocations", table(translocation_columns, translocations)),
         ("WGS coverage", table(wgs_columns, whole_genome_rows(wgs_rows))),
         ("Target coverage", table(*(
-            (TARGET_COLUMNS, per_target) if per_target
+            (per_target_columns, per_target) if per_target
             else (target_columns, target_region_rows(target_rows) or target_rows)
         ))),
         ("Cramino QC", table(cramino_columns, cramino_rows)),
@@ -423,6 +428,7 @@ def run_from_snakemake(snakemake):
         target_only=bool(getattr(snakemake.params, "target_only", False)),
         repeat_bed=str(getattr(snakemake.params, "repeat_bed", "") or ""),
         target_regions=_first_or_str(getattr(snakemake.input, "target_regions", "")),
+        target_per_base=_first_or_str(getattr(snakemake.input, "target_per_base", "")),
         sv_tsv=_first_or_str(getattr(snakemake.input, "sv", "")),
         translocations_tsv=_first_or_str(getattr(snakemake.input, "translocations", "")),
         target_cramino=_first_or_str(getattr(snakemake.input, "target_cramino", "")),
@@ -510,6 +516,7 @@ def main():
     parser.add_argument("--rsnap-png", default="")
     parser.add_argument("--repeat-bed", default="")
     parser.add_argument("--target-regions", default="")
+    parser.add_argument("--target-per-base", default="")
     parser.add_argument("--bcr-abl-min-relative-depth", type=float, default=0.10)
     parser.add_argument("--bcr-abl-min-depth", type=float, default=50.0)
     args = parser.parse_args()
@@ -535,6 +542,7 @@ def main():
         target_only=args.target_only,
         repeat_bed=args.repeat_bed,
         target_regions=args.target_regions,
+        target_per_base=args.target_per_base,
         rsnap_png=args.rsnap_png,
         rindels_sv_tsv=args.rindels_sv_tsv,
         rindels_translocations_tsv=args.rindels_translocations_tsv,
