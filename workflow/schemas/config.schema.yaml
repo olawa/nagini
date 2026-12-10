@@ -648,6 +648,12 @@ properties:
     properties:
       binary:
         type: string
+      index:
+        type: string
+        enum:
+        - memory
+        - file
+        description: index the reference in memory on each call (default) or build a .fmi once
       preset:
         type: string
       effort:

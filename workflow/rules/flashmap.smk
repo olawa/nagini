@@ -13,36 +13,39 @@ __license__ = "GPL-3"
 # container, like Rindels and nanostream.
 
 
-rule flashmap_index:
-    """Build the flashmap .fmi index of the reference once per analysis."""
-    input:
-        fasta=config["reference"]["fasta"],
-    output:
-        fmi=get_flashmap_index(),
-    params:
-        binary=lambda wildcards: get_flashmap_binary(),
-        extra=config.get("flashmap", {}).get("index_extra", ""),
-    log:
-        "logs/flashmap_index/flashmap_index.log",
-    benchmark:
-        repeat(
-            "benchmarks/flashmap_index/flashmap_index.tsv",
-            config.get("flashmap_index", {}).get("benchmark_repeats", 1),
-        )
-    threads: config.get("flashmap_index", {}).get("threads", config["default_resources"]["threads"])
-    resources:
-        threads=config.get("flashmap_index", {}).get("threads", config["default_resources"]["threads"]),
-        mem_mb=_fm("flashmap_index", "mem_mb"),
-        mem_per_cpu=_fm("flashmap_index", "mem_per_cpu"),
-        partition=_fm("flashmap_index", "partition"),
-        time=_fm("flashmap_index", "time"),
-    # No container: the host binary from get_flashmap_binary() is run.
-    container:
-        None
-    message:
-        "{rule}: index {input.fasta} for flashmap"
-    shell:
-        "{params.binary} index {input.fasta} -o {output.fmi} -t {threads} {params.extra} > {log} 2>&1"
+# Only with flashmap.index: file; otherwise flashmap indexes the FASTA in memory.
+if flashmap_index_on_disk():
+
+    rule flashmap_index:
+        """Build the flashmap .fmi index of the reference once per analysis."""
+        input:
+            fasta=config["reference"]["fasta"],
+        output:
+            fmi=get_flashmap_index(),
+        params:
+            binary=lambda wildcards: get_flashmap_binary(),
+            extra=config.get("flashmap", {}).get("index_extra", ""),
+        log:
+            "logs/flashmap_index/flashmap_index.log",
+        benchmark:
+            repeat(
+                "benchmarks/flashmap_index/flashmap_index.tsv",
+                config.get("flashmap_index", {}).get("benchmark_repeats", 1),
+            )
+        threads: config.get("flashmap_index", {}).get("threads", config["default_resources"]["threads"])
+        resources:
+            threads=config.get("flashmap_index", {}).get("threads", config["default_resources"]["threads"]),
+            mem_mb=_fm("flashmap_index", "mem_mb"),
+            mem_per_cpu=_fm("flashmap_index", "mem_per_cpu"),
+            partition=_fm("flashmap_index", "partition"),
+            time=_fm("flashmap_index", "time"),
+        # No container: the host binary from get_flashmap_binary() is run.
+        container:
+            None
+        message:
+            "{rule}: index {input.fasta} for flashmap"
+        shell:
+            "{params.binary} index {input.fasta} -o {output.fmi} -t {threads} {params.extra} > {log} 2>&1"
 
 
 rule flashmap_sample_bedmethyl:

@@ -66,7 +66,20 @@ def _fm(section, key):
     return config.get(section, {}).get(key, config["default_resources"][key])
 
 
+def flashmap_index_on_disk():
+    """flashmap.index: "memory" (default) hands flashmap the FASTA and it indexes
+    in memory on every call, a few seconds with many threads; "file" builds a
+    .fmi once per analysis and reuses it."""
+
+    mode = str(_flashmap_setting("index", "memory")).strip().lower()
+    if mode not in {"memory", "file"}:
+        raise WorkflowError(f"flashmap.index must be 'memory' or 'file', not {mode!r}.")
+    return mode == "file"
+
+
 def get_flashmap_index():
+    if not flashmap_index_on_disk():
+        return config["reference"]["fasta"]
     fasta_name = os.path.basename(config["reference"]["fasta"])
     return f"alignment/flashmap_index/{fasta_name}.fmi"
 

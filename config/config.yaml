@@ -216,6 +216,9 @@ read_filter:
 aligner: "minimap2"
 flashmap:
   binary: ""
+  # memory: flashmap indexes the reference FASTA in memory on every call (seconds
+  # with many threads); file: build a .fmi once per analysis and reuse it.
+  index: "memory"
   preset: "ont"
   effort: "standard"
   extra: ""
@@ -232,7 +235,7 @@ flashmap:
   methyl_thresholds: "0.8,0.8"
 flashmap_align:
   threads: 16
-# Index build of the reference, once per analysis. Without this it ran on
+# Only used with flashmap.index: file. Without this the build ran on
 # default_resources.threads (1).
 flashmap_index:
   threads: 16
