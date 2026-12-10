@@ -479,7 +479,15 @@ rindels:
   # and purity/ploidy) and adds DEL/DUP/INV/TRA from pair and clip evidence
   # without assembly, which is what a dic(9;20) or iAMP21 design is looking
   # for. Use --ascat-markers with a common-SNP panel to keep --only-cnv fast.
-  extra_cnv: "--ont --sv-lite"
+  #
+  # --no-ascat: depth-only segmentation (log2 depth against the autosome median in
+  # --cnv-window-size windows; sex chromosomes stay out of the baseline) instead
+  # of the ASCAT-style BAF fit, whose ploidy has no unique answer on a flat or
+  # shallow genome. Rindels then writes <sample>.cnv.segments.bed, which
+  # cnv_summary reads; there is no purity/ploidy and no allele split. Drop
+  # --no-ascat to get the ASCAT segments back (cnv_summary also falls back to the
+  # depth-only file when ASCAT finds too few heterozygous sites).
+  extra_cnv: "--ont --sv-lite --no-ascat --cnv-window-size 100000"
   # Rindels' unified PDF report. It has no assembly option: the ideogram gaps
   # are hg38 whatever reference the run was given, so on a non-hg38 build the
   # picture is drawn on the wrong coordinates. Set to false for T2T runs and

@@ -72,8 +72,34 @@ def cnv_command(args: argparse.Namespace) -> List[str]:
     return command
 
 
-def run_cnv(args: argparse.Namespace, run: Callable = subprocess.run, which=shutil.which) -> None:
+# Options that only newer Rindels builds have. An older binary would stop with a
+# bare "unexpected argument"; naming the cause is kinder.
+NEW_CNV_FLAGS = ("--no-ascat", "--cnv-window-size", "--cnv-exclude-bed")
+
+
+def rindels_help(binary: str) -> str:
+    return subprocess.run([binary, "--help"], capture_output=True, text=True).stdout
+
+
+def check_cnv_flags(binary: str, extra: str, probe: Callable[[str], str] = rindels_help) -> None:
+    """Stop with a clear message when `extra` uses a flag this Rindels lacks."""
+
+    used = [flag for flag in NEW_CNV_FLAGS if flag in shlex.split(extra or "")]
+    if not used:
+        return
+    help_text = probe(binary)
+    missing = [flag for flag in used if flag not in help_text]
+    if missing:
+        raise RindelsError(
+            f"{binary} does not know {', '.join(missing)}: it is too old for the CNV settings in "
+            "rindels.extra_cnv. Update Rindels, or remove the flag from the config."
+        )
+
+
+def run_cnv(args: argparse.Namespace, run: Callable = subprocess.run, which=shutil.which,
+            probe: Callable[[str], str] = rindels_help) -> None:
     check_binary(args.binary, which)
+    check_cnv_flags(args.binary, args.extra, probe)
     run_checked(run, cnv_command(args))
     ensure_compressed_vcf(args.vcf, run, which)
 
@@ -83,7 +109,13 @@ def run_cnv(args: argparse.Namespace, run: Callable = subprocess.run, which=shut
     # instead of dying on a missing output; cnv_summary treats an empty file
     # as zero segments.
     if not os.path.isfile(args.ascat):
-        print("ASCAT segmentation skipped by Rindels (too few heterozygous sites); see the log.", flush=True)
+        depth = str(args.vcf)
+        depth = (depth[: -len(".vcf")] if depth.endswith(".vcf") else depth) + ".cnv.segments.bed"
+        if os.path.isfile(depth):
+            print(f"No ASCAT segmentation (--no-ascat or too few heterozygous sites); "
+                  f"cnv_summary reads the depth-only segments in {depth}.", flush=True)
+        else:
+            print("ASCAT segmentation skipped by Rindels (too few heterozygous sites); see the log.", flush=True)
         Path(args.ascat).write_text(ASCAT_PLACEHOLDER)
     if not os.path.isfile(args.pdf):
         print("Rindels unified PDF report not produced or switched off; leaving a placeholder.", flush=True)

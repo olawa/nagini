@@ -145,6 +145,48 @@ class CnvSummaryTest(unittest.TestCase):
         self.assertEqual(CNV_SUMMARY.classify_event(3, 3, "", 0.0, 3), "AMPLIFICATION")
         self.assertEqual(CNV_SUMMARY.classify_event(3, 3, "", 0.0, 6), "DIPLOID")
 
+    def test_depth_only_segments_are_read_when_there_is_no_ascat_result(self):
+        """--no-ascat leaves a header-only X.ascat.bed and Rindels' depth-only
+        segments in X.cnv.segments.bed (total CN against the autosome median)."""
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ascat = Path(tmpdir) / "s.ascat.bed"
+            ascat.write_text("# ASCAT-style Heuristic Copy Number Segments\n# Columns: chrom, start, end\n")
+            (Path(tmpdir) / "s.cnv.segments.bed").write_text(
+                "# Depth-only CNV Segments (read-depth log2 ratio; no BAF/ASCAT)\n"
+                "# Window size (bp): 100000\n"
+                "# Baseline Total CN: 2\n"
+                "# Columns: chrom, start, end, logR, cn, state, n_windows, z_score\n"
+                "NC_1\t0\t240000000\t0.012\t2\tNeutral\t2400\t0.25\n"
+                "NC_21\t0\t46000000\t0.585\t3\tGain\t460\t48.20\n"
+                "NC_9\t0\t20000000\t-1.0\t1\tDel\t200\t-30.00\n"
+                "NC_7\t0\t10000000\t2.5\t8\tAmp\t100\t60.00\n"
+            )
+            rows, summary = CNV_SUMMARY.process_cnv_segments(
+                ascat_bed=str(ascat), target_bed="", cytoband_file=""
+            )
+            by_chrom = {r["chrom"]: r for r in rows}
+            self.assertEqual(summary["segmentation"], "depth-only")
+            self.assertEqual(summary["baseline_cn"], 2)
+            self.assertEqual(by_chrom["NC_1"]["event_type"], "DIPLOID")
+            self.assertEqual(by_chrom["NC_21"]["event_type"], "GAIN")
+            self.assertEqual(by_chrom["NC_9"]["event_type"], "LOSS")
+            self.assertEqual(by_chrom["NC_7"]["event_type"], "AMPLIFICATION")
+            self.assertEqual(by_chrom["NC_21"]["copy_number"], 3)
+            self.assertEqual(by_chrom["NC_21"]["cn_a"], "")  # no allele split without ASCAT
+            self.assertEqual(summary["gains"], 2)
+            self.assertEqual(summary["losses"], 1)
+
+    def test_ascat_wins_when_it_has_segments(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ascat = Path(tmpdir) / "s.ascat.bed"
+            ascat.write_text("chr1\t0\t1000\t1\t1\t0.5\t0.0\t5\tDiploid\t1\t1\t2\n")
+            (Path(tmpdir) / "s.cnv.segments.bed").write_text("chr1\t0\t1000\t1.0\t4\tAmp\t10\t9.0\n")
+            _rows, summary = CNV_SUMMARY.process_cnv_segments(
+                ascat_bed=str(ascat), target_bed="", cytoband_file=""
+            )
+            self.assertEqual(summary["segmentation"], "ASCAT")
+
 
 if __name__ == "__main__":
     unittest.main()

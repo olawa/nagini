@@ -181,6 +181,80 @@ def parse_ascat_bed(ascat_bed_path):
     return metadata, segments
 
 
+# Rindels' own states for depth-only segments (src/cnv/depth_cnv.rs).
+DEPTH_EVENT = {
+    "homdel": "LOSS",
+    "del": "LOSS",
+    "neutral": "DIPLOID",
+    "gain": "GAIN",
+    "amp": "AMPLIFICATION",
+}
+
+
+def depth_segments_path(ascat_bed_path):
+    """The depth-only sidecar Rindels writes next to the ASCAT file.
+
+    `-o X.vcf` gives X.ascat.bed from ASCAT and X.cnv.segments.bed from the
+    depth-only segmentation, which Rindels runs instead of ASCAT with
+    --no-ascat and when too few heterozygous sites are found.
+    """
+
+    base = str(ascat_bed_path)
+    if base.endswith(".ascat.bed"):
+        base = base[: -len(".ascat.bed")]
+    return base + ".cnv.segments.bed"
+
+
+def parse_depth_segments_bed(path):
+    """Parse Rindels' depth-only segments.
+
+    # Baseline Total CN: 2
+    # Columns: chrom, start, end, logR, cn, state, n_windows, z_score
+    chr21   0   46000000   0.585   3   Gain   460   48.20
+    There is no allele split: cn is the total copy number against the autosome
+    median, which Rindels takes as the baseline.
+    """
+
+    metadata = {"purity": None, "ploidy": None, "baseline": None, "window": None}
+    segments = []
+    if not path or not os.path.isfile(path):
+        return metadata, segments
+    with open(path, "r") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("#"):
+                for key, label in (("baseline", "Baseline Total CN:"), ("window", "Window size (bp):")):
+                    if label in line:
+                        try:
+                            metadata[key] = int(float(line.split(label)[1].split()[0]))
+                        except (ValueError, IndexError):
+                            pass
+                continue
+            parts = line.split("\t")
+            if len(parts) < 6:
+                continue
+            try:
+                chrom, start, end = parts[0], int(parts[1]), int(parts[2])
+                log_r = float(parts[3])
+                cn = int(parts[4])
+            except ValueError:
+                continue
+            segments.append({
+                "chrom": chrom,
+                "start": start,
+                "end": end,
+                "cn_a": None,
+                "cn_b": None,
+                "total_cn": cn,
+                "baf": None,
+                "log_r": log_r,
+                "state": parts[5],
+            })
+    return metadata, segments
+
+
 def classify_event(cn_a, cn_b, state, log_r, baseline=2):
     """Classify CNV event into GAIN, AMPLIFICATION, LOSS, LOH or DIPLOID.
 
@@ -242,10 +316,19 @@ def baseline_copy_number(segments):
 def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", sample_type="T"):
     """Annotate segments and return structured rows and summary metadata."""
     metadata, raw_segments = parse_ascat_bed(ascat_bed)
+    method = "ASCAT"
+    if not raw_segments:
+        depth_metadata, depth_segments = parse_depth_segments_bed(depth_segments_path(ascat_bed))
+        if depth_segments:
+            metadata, raw_segments, method = depth_metadata, depth_segments, "depth-only"
     targets = read_target_bed(target_bed)
     cytobands = CytobandLookup(cytoband_file)
 
-    baseline = baseline_copy_number(raw_segments)
+    if method == "depth-only":
+        # Rindels already measured against the autosome median.
+        baseline = metadata.get("baseline") or 2
+    else:
+        baseline = baseline_copy_number(raw_segments)
     rows = []
     gains = 0
     losses = 0
@@ -258,8 +341,14 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
         length_kb = max(0.0, (end - start) / 1000.0)
         cn_a = seg["cn_a"]
         cn_b = seg["cn_b"]
-        total_cn = (cn_a + cn_b) if (cn_a is not None and cn_b is not None) else None
-        event_type = classify_event(cn_a, cn_b, seg["state"], seg["log_r"], baseline)
+        if method == "depth-only":
+            total_cn = seg["total_cn"]
+            event_type = DEPTH_EVENT.get(str(seg["state"]).strip().lower()) or classify_event(
+                None, None, seg["state"], seg["log_r"], baseline
+            )
+        else:
+            total_cn = (cn_a + cn_b) if (cn_a is not None and cn_b is not None) else None
+            event_type = classify_event(cn_a, cn_b, seg["state"], seg["log_r"], baseline)
 
         band_start = cytobands.get_band(chrom, start)
         band_end = cytobands.get_band(chrom, end)
@@ -289,6 +378,7 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
             "cn_b": cn_b if cn_b is not None else "",
             "copy_number": total_cn if total_cn is not None else "",
             "baseline_cn": baseline,
+            "segmentation": method,
             "rindels_ploidy": metadata.get("ploidy") if metadata.get("ploidy") is not None else "",
             "log2_ratio": round(seg["log_r"], 3) if seg["log_r"] is not None else "",
             "event_type": event_type,
@@ -304,6 +394,7 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
         "purity": metadata.get("purity"),
         "ploidy": metadata.get("ploidy"),
         "baseline_cn": baseline,
+        "segmentation": method,
         "total_segments": len(rows),
         "gains": gains,
         "losses": losses,
@@ -324,6 +415,7 @@ def write_outputs(rows, summary, tsv_path, json_path):
         "cn_b",
         "copy_number",
         "baseline_cn",
+        "segmentation",
         "rindels_ploidy",
         "log2_ratio",
         "event_type",

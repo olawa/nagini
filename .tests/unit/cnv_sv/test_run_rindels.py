@@ -43,6 +43,24 @@ class BinaryTest(unittest.TestCase):
         self.assertIn("/nope/rindels", str(raised.exception))
 
 
+class FlagCheckTest(unittest.TestCase):
+    NEW_HELP = "--cnv-window-size <N>\n--no-ascat\n--cnv-exclude-bed <BED>\n"
+
+    def test_new_flags_pass_on_a_new_binary(self):
+        rr.check_cnv_flags("rindels", "--ont --no-ascat --cnv-window-size 100000", probe=lambda b: self.NEW_HELP)
+
+    def test_an_old_binary_is_named_not_left_to_say_unexpected_argument(self):
+        with self.assertRaises(rr.RindelsError) as raised:
+            rr.check_cnv_flags("rindels", "--ont --no-ascat", probe=lambda b: "--cnv-bin-size <N>\n")
+        self.assertIn("--no-ascat", str(raised.exception))
+        self.assertIn("too old", str(raised.exception))
+
+    def test_no_probe_when_no_new_flag_is_used(self):
+        def probe(binary):
+            raise AssertionError("help must not be read")
+        rr.check_cnv_flags("rindels", "--ont --sv-lite", probe=probe)
+
+
 class CnvTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
