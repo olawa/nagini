@@ -750,6 +750,7 @@ def read_target_regions(path, low_depth=20.0):
 
 
 BREADTH_COLUMN = "Bases >=20x (%)"
+MIN_BREADTH_PERCENT = 90.0
 
 
 def add_target_breadth(rows, per_base_path, threshold=20):
@@ -757,8 +758,10 @@ def add_target_breadth(rows, per_base_path, threshold=20):
 
     Reads mosdepth's run-length <prefix>.per-base.bed.gz once, intersecting
     every run at or above the threshold with the targets on its chromosome
-    (the file may cover the whole genome or only the design).  Rows are
-    returned unchanged when the file is missing.
+    (the file may cover the whole genome or only the design).  A target with
+    less than MIN_BREADTH_PERCENT of its bases at the threshold is marked LOW,
+    whatever its mean depth.  Rows are returned unchanged when the file is
+    missing.
     """
     if not rows or not per_base_path or not os.path.exists(str(per_base_path)):
         return rows
@@ -790,7 +793,9 @@ def add_target_breadth(rows, per_base_path, threshold=20):
                 if overlap > 0:
                     covered[index] += overlap
                 j -= 1
-    return [
-        {**row, BREADTH_COLUMN: round(100.0 * covered[i] / row["Length"], 1) if row["Length"] else 0.0}
-        for i, row in enumerate(rows)
-    ]
+    out = []
+    for i, row in enumerate(rows):
+        breadth = round(100.0 * covered[i] / row["Length"], 1) if row["Length"] else 0.0
+        status = "LOW" if breadth < MIN_BREADTH_PERCENT else row["Status"]
+        out.append({**row, BREADTH_COLUMN: breadth, "Status": status})
+    return out

@@ -161,6 +161,18 @@ class TargetBreadthTest(unittest.TestCase):
             out.write("chr1\t0\t60\t25\nchr1\t60\t100\t5\nchr1\t150\t250\t40\nchr1\t250\t300\t3\nchr3\t0\t10\t99\n")
         rows = parse.add_target_breadth(regions, path)
         self.assertEqual([r[parse.BREADTH_COLUMN] for r in rows], [60.0, 50.0, 0.0])
+        # A good mean depth does not save a target covered at 20x over 60 % of its bases.
+        self.assertEqual([r["Status"] for r in rows], ["LOW", "LOW", "LOW"])
+
+    def test_a_target_covered_over_90_percent_stays_ok(self):
+        import gzip, tempfile
+
+        regions = parse.read_target_regions(bed("chr1\t0\t100\tA\t30\n"))
+        path = tempfile.mktemp(suffix=".bed.gz")
+        with gzip.open(path, "wt") as out:
+            out.write("chr1\t0\t95\t25\nchr1\t95\t100\t2\n")
+        rows = parse.add_target_breadth(regions, path)
+        self.assertEqual((rows[0][parse.BREADTH_COLUMN], rows[0]["Status"]), (95.0, "OK"))
 
     def test_missing_per_base_file_leaves_rows_alone(self):
         rows = parse.read_target_regions(bed("chr1\t0\t100\tA\t30\n"))
