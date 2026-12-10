@@ -206,6 +206,11 @@ def parse_args() -> argparse.Namespace:
         help="flashmap executable. Empty: flashmap-next, then flashmap on PATH.",
     )
     parser.add_argument(
+        "--flashmap-threads",
+        default="",
+        help="Threads for flashmap: a number or 'all'. Empty keeps config['flashmap']['threads'] (all).",
+    )
+    parser.add_argument(
         "--assay",
         default="",
         help=(
@@ -2494,6 +2499,10 @@ def make_runtime_config(args: argparse.Namespace, analysis_dir: Path) -> Path:
         config.setdefault("flashmap", {})["binary"] = str(
             Path(args.flashmap_binary).expanduser()
         )
+
+    if getattr(args, "flashmap_threads", ""):
+        value = str(args.flashmap_threads).strip().lower()
+        config.setdefault("flashmap", {})["threads"] = "all" if value == "all" else int(value)
 
     if getattr(args, "enable_all_callers", False):
         config["enable_all_callers"] = True

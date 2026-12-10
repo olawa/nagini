@@ -648,6 +648,11 @@ properties:
     properties:
       binary:
         type: string
+      threads:
+        type:
+        - integer
+        - string
+        description: threads for flashmap map, index and methyl; a number or "all" (default)
       index:
         type: string
         enum:
@@ -664,8 +669,6 @@ properties:
         type: string
       sort_memory:
         type: string
-      threads:
-        type: integer
       bedgraph:
         type: boolean
       bedmethyl:

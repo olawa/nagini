@@ -48,15 +48,8 @@ config = load_resources(config, config["resources"])
 validate(config, schema="../../schemas/resources.schema.yaml")
 
 
-def _scale_workstation_resources(cfg):
-    """Dynamically scale compute-heavy sequential rules to the allocated core budget.
-
-    For single-host sites, where the jobs share the cores given to Snakemake.
-    A site config switches it off with scale_threads_to_cores: false where a
-    scheduler allocates each job its own resources (marvin, miarka).
-    """
-    if not cfg.get("scale_threads_to_cores", True):
-        return cfg
+def _allocated_cores(cfg):
+    """The core budget of this run, or None when it cannot be told."""
 
     cores = None
     if cfg.get("cores"):
@@ -74,6 +67,20 @@ def _scale_workstation_resources(cfg):
             cores = int(workflow.resource_settings.cores)
         except (ValueError, TypeError):
             pass
+    return cores
+
+
+def _scale_workstation_resources(cfg):
+    """Dynamically scale compute-heavy sequential rules to the allocated core budget.
+
+    For single-host sites, where the jobs share the cores given to Snakemake.
+    A site config switches it off with scale_threads_to_cores: false where a
+    scheduler allocates each job its own resources (marvin, miarka).
+    """
+    if not cfg.get("scale_threads_to_cores", True):
+        return cfg
+
+    cores = _allocated_cores(cfg)
 
     if not cores or cores <= 1:
         return cfg
@@ -113,4 +120,31 @@ def _scale_workstation_resources(cfg):
     return cfg
 
 
+def _apply_flashmap_threads(cfg):
+    """flashmap.threads: a number, or "all" (default) for every allocated core.
+
+    One setting for the three flashmap rules, so that `--flashmap-threads` on the
+    launcher is enough. "all" follows scale_threads_to_cores like the rules above:
+    where a scheduler hands out cores per job it leaves each rule's own threads.
+    """
+
+    setting = str(cfg.get("flashmap", {}).get("threads", "all")).strip().lower()
+    if setting in {"", "all", "0"}:
+        if not cfg.get("scale_threads_to_cores", True):
+            return cfg
+        threads = _allocated_cores(cfg)
+    else:
+        try:
+            threads = int(setting)
+        except ValueError:
+            raise WorkflowError(f"flashmap.threads must be a number or 'all', not {setting!r}.")
+        if threads < 1:
+            raise WorkflowError(f"flashmap.threads must be at least 1, not {threads}.")
+    if threads:
+        for rule_name in ("flashmap_align", "flashmap_index", "flashmap_methyl"):
+            cfg.setdefault(rule_name, {})["threads"] = threads
+    return cfg
+
+
 config = _scale_workstation_resources(config)
+config = _apply_flashmap_threads(config)

@@ -224,7 +224,11 @@ flashmap:
   extra: ""
   index_extra: ""
   sort_memory: ""
-  threads: 16
+  # Threads for flashmap map, index and methyl: a number, or "all" for every core
+  # given to Snakemake (--cores). One flashmap job runs at a time per unit, so it
+  # can use them all. On a scheduler site (scale_threads_to_cores: false) "all"
+  # leaves the per-rule values below.
+  threads: "all"
   # Coverage bedGraph of a sample with one unit (several units: use mosdepth).
   bedgraph: true
   # bedMethyl for samples declared methylation Yes: "auto" is on when flashmap

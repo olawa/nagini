@@ -49,6 +49,7 @@ reference_fasta=""
 aligner=""
 callers="default"
 flashmap_binary=""
+flashmap_threads=""
 sequence_id=""
 sample_regex=""
 sample_name=""
@@ -135,6 +136,7 @@ Options:
                                 the BAM, a coverage bedGraph and (with --methylation Yes) a bedMethyl
                                 in one pass.
   --flashmap-binary PATH        flashmap executable (default: flashmap-next, then flashmap on PATH).
+  --flashmap-threads N|all      Threads for flashmap (default: all, i.e. every core given with --cores).
   --sequenceid ID               Run identifier; defaults to inbox directory name.
                                 Also names the summary, <ID>_summary.xlsx.
   --sample-name NAME            One sample for every BAM that --sample-regex does not name. By
@@ -313,6 +315,12 @@ while [[ $# -gt 0 ]]; do
         --flashmap-binary)
             [[ $# -ge 2 ]] || die "$1 requires a value"
             flashmap_binary="$2"
+            shift 2
+            ;;
+        --flashmap-threads)
+            [[ $# -ge 2 ]] || die "$1 requires a value"
+            [[ "$2" =~ ^([0-9]+|all)$ ]] || die "--flashmap-threads must be a number or 'all'"
+            flashmap_threads="$2"
             shift 2
             ;;
         --library-type)
@@ -798,6 +806,7 @@ $dry_run && prepare_cmd+=(--allow-missing-containers --dry-run)
 [[ -n "$aligner" ]] && prepare_cmd+=(--aligner "$aligner")
 [[ "$callers" != "default" ]] && prepare_cmd+=(--callers "$callers")
 [[ -n "$flashmap_binary" ]] && prepare_cmd+=(--flashmap-binary "$flashmap_binary")
+[[ -n "$flashmap_threads" ]] && prepare_cmd+=(--flashmap-threads "$flashmap_threads")
 [[ -n "$sample_regex" ]] && prepare_cmd+=(--sample-regex "$sample_regex")
 [[ -n "$sample_name" ]] && prepare_cmd+=(--sample-name "$sample_name")
 [[ -n "$barcode_map" ]] && prepare_cmd+=(--barcode-map "$barcode_map")
