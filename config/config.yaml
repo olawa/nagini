@@ -232,6 +232,10 @@ flashmap:
   methyl_thresholds: "0.8,0.8"
 flashmap_align:
   threads: 16
+# Index build of the reference, once per analysis. Without this it ran on
+# default_resources.threads (1).
+flashmap_index:
+  threads: 16
 
 # Passed verbatim to minimap2. Add/remove methylation- or SAM-related flags
 
