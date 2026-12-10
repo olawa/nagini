@@ -44,7 +44,7 @@ class ReadMetrics(NamedTuple):
     target_accuracy_reads: str
 
 
-def read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats):
+def read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats, sequenced_reads=None):
     """Read-level statistics, from cramino and, for the BCR-ABL1 assay, from its own read statistics."""
     cramino_dict = {row["Metric"]: row["Value"] for row in cramino_rows}
     # The same statistics over the target BAM only. Genome-wide read metrics
@@ -61,6 +61,10 @@ def read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats):
         "Total reads",
         "Read count",
     )
+    # The reads that went into the aligner, from samtools flagstat. cramino's own
+    # figure counts alignments or only mapped reads, so it is a fallback.
+    if sequenced_reads is not None:
+        total_reads = str(sequenced_reads)
     # cramino reports alignment identity rather than a basecall Q in some
     # versions, so both are looked up and the label follows what was found.
     _quality_keys = (

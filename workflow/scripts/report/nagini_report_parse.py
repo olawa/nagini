@@ -449,6 +449,29 @@ def parse_cramino(path):
     return ["Metric", "Value"], rows
 
 
+def parse_flagstat_reads(path):
+    """The number of reads in a `samtools flagstat` file, or None.
+
+    The "primary" line counts every read once, mapped or not, without secondary
+    and supplementary alignments. Samtools before 1.9 has no such line, so it is
+    rebuilt from the total less those two.
+    """
+
+    if not path or not os.path.exists(path):
+        return None
+    counts = {}
+    with open_text(path) as handle:
+        for line in handle:
+            match = re.match(r"(\d+) \+ (\d+) (in total|primary|secondary|supplementary)(?: \(|\s*$)", line)
+            if match:
+                counts[match.group(3)] = int(match.group(1)) + int(match.group(2))
+    if "primary" in counts:
+        return counts["primary"]
+    if "in total" in counts:
+        return counts["in total"] - counts.get("secondary", 0) - counts.get("supplementary", 0)
+    return None
+
+
 def _identity_metric(data_dict, keys):
     """The first identity metric present, and which key it came from.
 

@@ -77,6 +77,7 @@ def summary_report_files():
                 {
                     "reports": clean_report_path(f"reports/{s}_{t}.nagini_report.xlsx"),
                     "craminos": clean_report_path(f"qc/cramino/{s}_{t}.txt"),
+                    "flagstats": clean_report_path(f"qc/samtools_flagstat/{s}_{t}.txt"),
                     "wgs_coverages": clean_report_path(f"qc/mosdepth/{s}_{t}.mosdepth.summary.txt"),
                     "target_craminos": (
                         clean_report_path(f"qc/cramino_target/{s}_{t}.txt")

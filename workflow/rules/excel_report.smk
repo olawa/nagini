@@ -28,6 +28,7 @@ rule nagini_excel_report:
         target_per_base=get_report_target_per_base,
         demux_summary=get_report_demux_summary,
         cramino="qc/cramino/{sample}_{type}.txt",
+        flagstat="qc/samtools_flagstat/{sample}_{type}.txt",
         target_cramino=get_report_target_cramino,
         bcr_abl_fusion=get_report_bcr_abl_fusion,
         bcr_abl_mutations=get_report_bcr_abl_mutations,

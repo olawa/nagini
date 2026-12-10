@@ -47,6 +47,7 @@ try:
         build_bcr_abl_sheet,
         parse_bcr_abl_tsv,
         parse_cramino,
+        parse_flagstat_reads,
         parse_small_variant_vcf,
         parse_tsv,
         safe_sheet_name,
@@ -63,6 +64,7 @@ except ImportError:
         build_bcr_abl_sheet,
         parse_bcr_abl_tsv,
         parse_cramino,
+        parse_flagstat_reads,
         parse_small_variant_vcf,
         parse_tsv,
         safe_sheet_name,
@@ -277,6 +279,11 @@ def build_summary_report(
             "Total reads",
             "Read count",
         )
+        # The reads that went into the aligner, from samtools flagstat; cramino
+        # counts alignments or only mapped reads.
+        sequenced_reads = parse_flagstat_reads(s.get("flagstat", ""))
+        if sequenced_reads is not None:
+            total_reads_str = str(sequenced_reads)
         # cramino reports alignment identity rather than a basecall Q in the
         # versions in use, which is why this column read "-".
         quality_keys = (
@@ -850,6 +857,7 @@ def run_from_snakemake(snakemake):
     seq_id = getattr(snakemake.params, "sequence_id", "Run")
 
     craminos = list(getattr(snakemake.input, "craminos", []))
+    flagstats = list(getattr(snakemake.input, "flagstats", []))
     wgs_covs = list(getattr(snakemake.input, "wgs_coverages", []))
 
     # The optional per-sample files come from params, not input: a Snakemake
@@ -891,6 +899,7 @@ def run_from_snakemake(snakemake):
             "barcode": barcode,
             "assay": assay,
             "cramino": craminos[i] if i < len(craminos) else "",
+            "flagstat": flagstats[i] if i < len(flagstats) else "",
             "wgs_coverage": wgs_covs[i] if i < len(wgs_covs) else "",
             "target_coverage": target_covs[i] if i < len(target_covs) else "",
             "target_cramino": target_craminos[i] if i < len(target_craminos) else "",

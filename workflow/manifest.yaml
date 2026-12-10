@@ -37,6 +37,7 @@ rule_groups:
   flashmap: workflow/rules/flashmap.smk
   flashmap_align: workflow/rules/flashmap_align.smk
   merged_fastq: workflow/rules/merged_fastq.smk
+  read_counts: workflow/rules/read_counts.smk
   target_bam: workflow/rules/target_bam.smk
   sv_summary: workflow/rules/sv_summary.smk
   cnv: workflow/rules/cnv.smk

@@ -78,6 +78,7 @@ from nagini_report_parse import (
     annotate_sv_rows,
     _is_pathogenic_clinvar,
     parse_cramino,
+    parse_flagstat_reads,
     _identity_metric,
     _find_metric,
     parse_bcr_abl_tsv,
@@ -254,6 +255,7 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
                     savana_sv_tsv="", savana_translocations_tsv="",
                     sniffles2_mosaic_sv_tsv="", sniffles2_mosaic_translocations_tsv="",
                     target_cramino="",
+                    flagstat="",
                     dna_number="",
                     cnv_ideogram="",
                     bcr_abl_vardictrust_vcf="",
@@ -341,7 +343,9 @@ def generate_report(output, sample, sample_type, reference_build, annotation, sn
     snvs = merge_small_variants(snvs, branford_snvs, other_caller_snvs)
     findings = classify_findings(snvs, cnvs, svs)
 
-    metrics = read_metrics(cramino_rows, target_cramino_rows, bcr_read_stats)
+    metrics = read_metrics(
+        cramino_rows, target_cramino_rows, bcr_read_stats, parse_flagstat_reads(flagstat)
+    )
     wgs_cov, target_cov = mean_coverages(wgs_rows, target_rows)
     low_cov_20x = [] if has_bcr_abl else low_coverage_regions(target_rows, per_target)
 
@@ -432,6 +436,7 @@ def run_from_snakemake(snakemake):
         sv_tsv=_first_or_str(getattr(snakemake.input, "sv", "")),
         translocations_tsv=_first_or_str(getattr(snakemake.input, "translocations", "")),
         target_cramino=_first_or_str(getattr(snakemake.input, "target_cramino", "")),
+        flagstat=_first_or_str(getattr(snakemake.input, "flagstat", "")),
         dna_number=str(getattr(snakemake.params, "dna_number", "") or ""),
         cnv_ideogram=_first_or_str(getattr(snakemake.input, "cnv_ideogram", "")),
         rindels_sv_tsv=_first_or_str(getattr(snakemake.input, "rindels_sv", "")),
@@ -494,6 +499,7 @@ def main():
     parser.add_argument("--wgs-coverage", default="")
     parser.add_argument("--target-coverage", default="")
     parser.add_argument("--cramino", required=True)
+    parser.add_argument("--flagstat", default="")
     parser.add_argument("--cytoband", default="")
     parser.add_argument("--caller", default="")
     parser.add_argument("--design-bed", default="")
@@ -526,6 +532,7 @@ def main():
         args.target_coverage, args.cramino, args.cytoband, args.caller,
         args.design_bed, args.platform,
         target_dist=args.target_dist,
+        flagstat=args.flagstat,
         demux_summary=args.demux_summary,
         barcode=args.barcode,
         bcr_abl_fusion=args.bcr_abl_fusion,

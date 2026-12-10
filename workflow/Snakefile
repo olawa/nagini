@@ -13,6 +13,7 @@ include: "rules/read_filter.smk"
 include: "rules/flashmap.smk"
 
 include: "rules/merged_fastq.smk"
+include: "rules/read_counts.smk"
 include: "rules/target_bam.smk"
 include: "rules/sv_summary.smk"
 include: "rules/cnv.smk"
