@@ -24,6 +24,7 @@ rule nagini_excel_report:
         wgs_coverage="qc/mosdepth/{sample}_{type}.mosdepth.summary.txt",
         target_coverage=get_report_target_coverage,
         target_dist=get_report_target_dist,
+        target_regions=get_report_target_regions,
         demux_summary=get_report_demux_summary,
         cramino="qc/cramino/{sample}_{type}.txt",
         target_cramino=get_report_target_cramino,

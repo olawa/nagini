@@ -133,3 +133,19 @@ class RepeatFlagTest(unittest.TestCase):
         columns, out = parse.add_repeat_column(["chrom"], [{"chrom": "chr1"}], parse.read_repeat_index(""))
         self.assertEqual(columns, ["chrom"])
         self.assertNotIn("Repeat", out[0])
+
+
+class PerTargetCoverageTest(unittest.TestCase):
+    def test_one_row_per_target_with_a_low_flag(self):
+        path = bed("chr1\t99\t200\tGENE_A\t35.5\nchr2\t0\t50\tGENE_B\t4.25\nchr3\t10\t20\t12.0\n")
+        rows = parse.read_target_regions(path)
+        self.assertEqual([r["Target"] for r in rows], ["GENE_A", "GENE_B", "chr3:11-20"])
+        self.assertEqual([r["Status"] for r in rows], ["OK", "LOW", "LOW"])
+        self.assertEqual((rows[0]["Start"], rows[0]["End"], rows[0]["Length"]), (100, 200, 101))
+        self.assertEqual(parse.read_target_regions(""), [])
+
+    def test_low_coverage_regions_use_the_targets_when_given(self):
+        import nagini_report_overview as overview
+
+        rows = parse.read_target_regions(bed("chr1\t0\t10\tA\t30\nchr1\t20\t30\tB\t3\nchr1\t40\t50\tC\t8\n"))
+        self.assertEqual(overview.low_coverage_regions([], rows), [("B", 3.0), ("C", 8.0)])

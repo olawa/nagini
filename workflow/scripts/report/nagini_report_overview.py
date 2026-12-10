@@ -193,8 +193,17 @@ def mean_coverages(wgs_rows, target_rows):
     return wgs_cov, target_cov
 
 
-def low_coverage_regions(target_rows):
-    """Target regions with mean depth under 20x, lowest first, as (name, depth)."""
+def low_coverage_regions(target_rows, target_regions=()):
+    """Target regions with mean depth under 20x, lowest first, as (name, depth).
+
+    With one row per target (mosdepth's regions file) those are the targets;
+    otherwise they come from the per-chromosome summary rows.
+    """
+    if target_regions:
+        return sorted(
+            ((r["Target"], r["Mean depth"]) for r in target_regions if r["Mean depth"] < 20.0),
+            key=lambda x: x[1],
+        )
     low_cov_20x = []
     # mosdepth --by writes a whole-reference row per chromosome as well as
     # a "<chrom>_region" row for the part inside the BED, and a chromosome

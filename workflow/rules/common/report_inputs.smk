@@ -203,6 +203,13 @@ def get_report_target_coverage(wildcards):
     return []
 
 
+def get_report_target_regions(wildcards):
+    """mosdepth's per-target depths, one row per design interval."""
+    if sample_has_target_metrics(wildcards.sample):
+        return get_sample_type_path(wildcards, "qc/mosdepth_bed", ".regions.bed.gz")
+    return []
+
+
 def get_report_target_dist(wildcards):
     if sample_has_target_metrics(wildcards.sample):
         return get_sample_type_path(

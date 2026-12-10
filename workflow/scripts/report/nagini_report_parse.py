@@ -711,3 +711,39 @@ def add_repeat_column(columns, rows, index):
     if "Repeat" not in columns:
         columns.append("Repeat")
     return columns, out
+
+
+TARGET_COLUMNS = ["Target", "Chromosome", "Start", "End", "Length", "Mean depth", "Status"]
+
+
+def read_target_regions(path, low_depth=20.0):
+    """One row per design target from mosdepth's <prefix>.regions.bed.gz.
+
+    mosdepth --by writes the BED's own columns and then the mean depth, so the
+    last field is the depth and a 4th field, when the BED had one, is the
+    target's name; an unnamed target is called chrom:start-end.  Status is LOW
+    below `low_depth`, so a target that worked worse than the rest stands out.
+    """
+    if not path or not os.path.exists(str(path)):
+        return []
+    rows = []
+    with open_text(path) as handle:
+        for line in handle:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 4 or line.startswith("#"):
+                continue
+            try:
+                start, end, depth = int(parts[1]), int(parts[2]), float(parts[-1])
+            except ValueError:
+                continue
+            name = parts[3].strip() if len(parts) > 4 and parts[3].strip() not in ("", ".") else ""
+            rows.append({
+                "Target": name or f"{parts[0]}:{start + 1}-{end}",
+                "Chromosome": parts[0],
+                "Start": start + 1,
+                "End": end,
+                "Length": end - start,
+                "Mean depth": round(depth, 2),
+                "Status": "LOW" if depth < low_depth else "OK",
+            })
+    return rows
