@@ -818,7 +818,7 @@ properties:
         description: extra command-line arguments
       length_range:
         type: string
-        description: 'length range (default: ''500-3000'')'
+        description: 'length range MIN-MAX, e.g. 500-3000 (default: empty, no length filter)'
       min_qv:
         type: integer
         description: 'min qv (default: 20)'

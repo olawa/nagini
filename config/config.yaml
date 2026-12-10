@@ -203,7 +203,8 @@ read_filter:
   # workflow/bin/<os>-<arch>/nanostream. Set to an absolute path to pin it.
   binary: ""
   min_qv: 20
-  length_range: "500-3000"
+  # MIN-MAX in bases, e.g. "500-3000". Empty: no length filter.
+  length_range: ""
   extra: ""
   threads: 4
 

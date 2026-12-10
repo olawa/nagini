@@ -126,8 +126,13 @@ def get_read_filter_thresholds(wildcards):
         wildcards.sample,
         "read_filter",
         "length_range",
-        config.get("read_filter", {}).get("length_range", "500-3000"),
+        config.get("read_filter", {}).get("length_range", ""),
     )
+    # No length limit unless one is set: a default window would silently drop
+    # the long reads a WGS or adaptive run is there to get.
+    length_range = str(length_range or "").strip()
+    if not length_range:
+        return f"--qv {min_qv}"
     return f"--qv {min_qv} --len {length_range}"
 
 

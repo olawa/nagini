@@ -139,6 +139,12 @@ class ReadFilterContractTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sequencing_summary"):
             s["get_read_selection_args"](self.wc("bare"))
 
+    def test_no_length_filter_unless_a_range_is_set(self):
+        s = self.scope({"enabled": True, "min_qv": 20}, self.ROWS)
+        self.assertEqual(s["get_read_filter_thresholds"](self.wc("fq")), "--qv 20")
+        s = self.scope({"enabled": True, "min_qv": 20, "length_range": ""}, self.ROWS)
+        self.assertEqual(s["get_read_filter_thresholds"](self.wc("fq")), "--qv 20")
+
     def test_filtering_uses_the_summary_for_quality_when_there_is_one(self):
         s = self.scope({"enabled": True, "min_qv": 14, "length_range": "800-2500"}, self.ROWS)
         self.assertEqual(s["get_read_filter_thresholds"](self.wc("fq")), "--qv 14 --len 800-2500")

@@ -184,7 +184,7 @@ Options:
   --filter-reads                Enable pre-alignment read filtering (nanofilter).
   --no-filter-reads             Disable pre-alignment read filtering.
   --filter-qv QV                Minimum mean read quality (e.g. 20).
-  --filter-len MIN-MAX          Read length range (e.g. 500-3000).
+  --filter-len MIN-MAX          Read length range (e.g. 500-3000). Default: no length filter.
   --filter-binary PATH          Path to nanofilter binary or script.
   --cores N                     Override the profile's core count.
   --force-inputs                Recreate samples.tsv and units.tsv.
