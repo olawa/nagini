@@ -449,6 +449,16 @@ def targeted_quality_rows(m, wgs_cov, target_cov, target_dist, has_target_cramin
     return rows
 
 
+def _cnv_baseline(cnvs):
+    """The total copy number the CNV calls are made against, or None when the
+    table predates the column."""
+
+    try:
+        return int(float(str(cnvs[0].get("baseline_cn", "")).strip()))
+    except (ValueError, IndexError, TypeError):
+        return None
+
+
 def variant_summary_rows(findings, snvs, cnvs, translocations, has_bcr_abl, low_cov_20x):
     """Counts of small variants, copy number changes, SVs and translocations, each with a flag."""
     rows = [
@@ -461,6 +471,11 @@ def variant_summary_rows(findings, snvs, cnvs, translocations, has_bcr_abl, low_
     ]
     if cnvs:
         rows.append([("Total Copy Number Alterations", 7), ("Genome-wide CNV segments (Rindels)", 0), (len(findings.cnv_non_diploid), 0), ("CNV DETECTED" if findings.cnv_non_diploid else "NONE", 6 if findings.cnv_non_diploid else 5)])
+        baseline = _cnv_baseline(cnvs)
+        if baseline is not None and baseline != 2:
+            ploidy = str(cnvs[0].get("rindels_ploidy", "") or "").strip()
+            fitted = f"Rindels fitted ploidy {ploidy}: " if ploidy else ""
+            rows.append([("Copy number baseline", 7), (f"{fitted}CNV calls are relative to total CN {baseline}, not 2", 0), (baseline, 0), ("CHECK", 6)])
         if findings.target_cnvs:
             rows.append([("Target-Overlapping CNVs", 7), ("CNVs overlapping design BED", 0), (len(findings.target_cnvs), 0), ("REVIEW" if findings.target_cnvs else "NONE", 6 if findings.target_cnvs else 5)])
     rows.append([("Structural Variants (Intra-chrom)", 7), ("DEL / DUP / INS / INV, all callers", 0), (len(findings.svs_intra), 0), ("INFO", 0)])

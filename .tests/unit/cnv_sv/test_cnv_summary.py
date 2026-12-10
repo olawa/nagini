@@ -103,6 +103,48 @@ class CnvSummaryTest(unittest.TestCase):
             self.assertEqual(chr1_row["copy_number"], 2)
             self.assertFalse(chr1_row["is_target_region"])
 
+    def test_a_flat_genome_fitted_at_a_high_ploidy_is_not_an_amplification(self):
+        """Rindels' heuristic fit has no unique answer on a flat genome and can
+        settle on ploidy 6. Every chromosome at 3+3 is then the baseline, and
+        only what departs from it is an event."""
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ascat_path = Path(tmpdir) / "flat.ascat.bed"
+            ascat_path.write_text(
+                "# Heuristic Purity: 1.000\n"
+                "# Heuristic Ploidy: 5.200\n"
+                "NC_1\t0\t240000000\t3\t3\t0.400\t0.030\t11556\tBalAmp\t1\t1\t2\n"
+                "NC_2\t0\t240000000\t3\t3\t0.400\t0.050\t12243\tBalAmp\t1\t1\t2\n"
+                "NC_3\t0\t50000000\t4\t3\t0.430\t0.300\t3000\tAmp\t1\t1\t2\n"
+                "NC_Y\t0\t11000000\t1\t1\t0.500\t-2.589\t100\tDiploid\t1\t1\t2\n"
+            )
+            rows, summary = CNV_SUMMARY.process_cnv_segments(
+                ascat_bed=str(ascat_path), target_bed="", cytoband_file=""
+            )
+            self.assertEqual(summary["baseline_cn"], 6)
+            by_chrom = {r["chrom"]: r for r in rows}
+            self.assertEqual(by_chrom["NC_1"]["event_type"], "DIPLOID")
+            self.assertEqual(by_chrom["NC_2"]["event_type"], "DIPLOID")
+            self.assertEqual(by_chrom["NC_3"]["event_type"], "GAIN")  # 7 against 6
+            self.assertEqual(by_chrom["NC_Y"]["event_type"], "LOSS")
+            self.assertEqual(by_chrom["NC_1"]["baseline_cn"], 6)
+            self.assertEqual(by_chrom["NC_1"]["rindels_ploidy"], 5.2)
+            self.assertEqual(summary["gains"], 1)
+
+    def test_baseline_stays_two_when_no_copy_number_dominates(self):
+        segments = [
+            {"cn_a": 1, "cn_b": 1, "start": 0, "end": 40},
+            {"cn_a": 2, "cn_b": 2, "start": 0, "end": 30},
+            {"cn_a": 3, "cn_b": 3, "start": 0, "end": 30},
+        ]
+        self.assertEqual(CNV_SUMMARY.baseline_copy_number(segments), 2)
+        self.assertEqual(CNV_SUMMARY.baseline_copy_number([]), 2)
+
+    def test_amplification_is_three_copies_above_the_baseline(self):
+        self.assertEqual(CNV_SUMMARY.classify_event(2, 2, "", 0.0, 2), "GAIN")
+        self.assertEqual(CNV_SUMMARY.classify_event(3, 3, "", 0.0, 3), "AMPLIFICATION")
+        self.assertEqual(CNV_SUMMARY.classify_event(3, 3, "", 0.0, 6), "DIPLOID")
+
 
 if __name__ == "__main__":
     unittest.main()

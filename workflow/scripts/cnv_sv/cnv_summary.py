@@ -181,19 +181,25 @@ def parse_ascat_bed(ascat_bed_path):
     return metadata, segments
 
 
-def classify_event(cn_a, cn_b, state, log_r):
-    """Classify CNV event into GAIN, LOSS, LOH, or DIPLOID."""
+def classify_event(cn_a, cn_b, state, log_r, baseline=2):
+    """Classify CNV event into GAIN, AMPLIFICATION, LOSS, LOH or DIPLOID.
+
+    Relative to the sample's own baseline total copy number, which is 2 unless
+    most of the genome sits elsewhere (see ``baseline_copy_number``). Rindels
+    fits purity and ploidy with an ASCAT-style heuristic that has no unique
+    answer on a flat genome, so judging against a fixed 2 turned a normal
+    sample fitted at ploidy 6 into an all-chromosome amplification.
+    """
     state_lower = str(state).lower()
     if cn_a is not None and cn_b is not None:
         total_cn = cn_a + cn_b
-        if total_cn > 2:
-            return "AMPLIFICATION" if total_cn >= 5 else "GAIN"
-        if total_cn < 2:
+        if total_cn > baseline:
+            return "AMPLIFICATION" if total_cn >= baseline + 3 else "GAIN"
+        if total_cn < baseline:
             return "LOSS"
-        if total_cn == 2:
-            if cn_a == 0 or cn_b == 0 or "loh" in state_lower:
-                return "LOH"
-            return "DIPLOID"
+        if cn_a == 0 or cn_b == 0 or "loh" in state_lower:
+            return "LOH"
+        return "DIPLOID"
 
     if "amp" in state_lower or "gain" in state_lower:
         return "GAIN"
@@ -209,12 +215,37 @@ def classify_event(cn_a, cn_b, state, log_r):
     return "DIPLOID"
 
 
+# A baseline other than 2 is only taken when one total copy number covers at
+# least this share of the genome, so a rearranged tumour keeps the diploid one.
+BASELINE_MIN_SHARE = 0.5
+
+
+def baseline_copy_number(segments):
+    """The total copy number most of the genome is at, else 2.
+
+    Length-weighted over all segments: the sex chromosomes are a few percent of
+    the genome and cannot move the mode. Ties go to the value nearest 2.
+    """
+
+    length_by_cn = collections.defaultdict(int)
+    for seg in segments:
+        if seg["cn_a"] is None or seg["cn_b"] is None:
+            continue
+        length_by_cn[seg["cn_a"] + seg["cn_b"]] += max(0, seg["end"] - seg["start"])
+    total = sum(length_by_cn.values())
+    if not total:
+        return 2
+    best = max(length_by_cn, key=lambda cn: (length_by_cn[cn], -abs(cn - 2)))
+    return best if length_by_cn[best] / total >= BASELINE_MIN_SHARE else 2
+
+
 def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", sample_type="T"):
     """Annotate segments and return structured rows and summary metadata."""
     metadata, raw_segments = parse_ascat_bed(ascat_bed)
     targets = read_target_bed(target_bed)
     cytobands = CytobandLookup(cytoband_file)
 
+    baseline = baseline_copy_number(raw_segments)
     rows = []
     gains = 0
     losses = 0
@@ -228,7 +259,7 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
         cn_a = seg["cn_a"]
         cn_b = seg["cn_b"]
         total_cn = (cn_a + cn_b) if (cn_a is not None and cn_b is not None) else None
-        event_type = classify_event(cn_a, cn_b, seg["state"], seg["log_r"])
+        event_type = classify_event(cn_a, cn_b, seg["state"], seg["log_r"], baseline)
 
         band_start = cytobands.get_band(chrom, start)
         band_end = cytobands.get_band(chrom, end)
@@ -257,6 +288,8 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
             "cn_a": cn_a if cn_a is not None else "",
             "cn_b": cn_b if cn_b is not None else "",
             "copy_number": total_cn if total_cn is not None else "",
+            "baseline_cn": baseline,
+            "rindels_ploidy": metadata.get("ploidy") if metadata.get("ploidy") is not None else "",
             "log2_ratio": round(seg["log_r"], 3) if seg["log_r"] is not None else "",
             "event_type": event_type,
             "state": seg["state"],
@@ -270,6 +303,7 @@ def process_cnv_segments(ascat_bed, target_bed, cytoband_file, sample="sample", 
         "type": sample_type,
         "purity": metadata.get("purity"),
         "ploidy": metadata.get("ploidy"),
+        "baseline_cn": baseline,
         "total_segments": len(rows),
         "gains": gains,
         "losses": losses,
@@ -289,6 +323,8 @@ def write_outputs(rows, summary, tsv_path, json_path):
         "cn_a",
         "cn_b",
         "copy_number",
+        "baseline_cn",
+        "rindels_ploidy",
         "log2_ratio",
         "event_type",
         "state",
