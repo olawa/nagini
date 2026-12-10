@@ -13,7 +13,7 @@ Nagini accepts four kinds of sample input:
 | MinKNOW/POD5 folder | Dorado basecalls and demultiplexes reads per barcode; the selected aligner then maps each barcode independently. |
 | Existing barcode FASTQ folder | FASTQs are collected recursively across runs and `fastq_pass`/`fastq_fail`, merged per barcode, and aligned directly. |
 | FASTQ | Reads are aligned to the selected reference genome. |
-| Unmapped BAM | Reads are extracted, aligned, and normalized. |
+| Unmapped BAM | Reads are extracted, aligned, and normalized. A BAM that in fact holds alignments (for example MinKNOW's `bam_pass`) is detected and turned back into unaligned reads by `nanostream` first, so use `--input-type unmapped_bam` to align an aligned BAM again. |
 | Aligned BAM | Existing alignments are retained; the BAM is prepared, sorted, and indexed for downstream variant calling. |
 
 ### MinKNOW / POD5 Input & Dorado Demux
@@ -83,6 +83,25 @@ bedMethyl from `flashmap methyl` on the merged BAM and no bedGraph (mosdepth
 still covers it). DNA only: cDNA stays on minimap2, and the run stops if they
 are mixed. flashmap writes no `MD` tag.
 
+flashmap indexes the reference FASTA in memory on every call by default (about
+30 s for GRCh38 with many threads); `flashmap.index: file` builds a `.fmi` once
+per analysis instead. The minimizer settings are flashmap's own defaults
+(`k=15`); change them with `flashmap.extra: "-k 19 -w 10"` (in `file` mode in
+`flashmap.index_extra`, since they are built into the index). `flashmap.threads`
+is a number or `all` (default: every core given with `--cores`), and
+`--flashmap-threads N` sets it from the launcher. Nothing in the report reads
+flashmap's coverage bedGraph, which is a delivered extra; coverage QC comes from
+mosdepth. `flashmap.bedgraph: false` switches it off.
+
+### Read filtering
+
+`--filter-reads` filters reads with `nanostream` before alignment, on mean read
+quality (`--filter-qv`, default 20) and, only if `--filter-len MIN-MAX` is given,
+on length: there is no length filter by default. The quality is read from the
+run's `sequencing_summary` when one sits with the BAM, else from the `qs` tag,
+else recomputed from the base qualities, which is slower. `read_filter.threads`
+is a number or `all` (default: every core).
+
 `--reference-fasta PATH` swaps the genome of the selected `--reference-build`
 for another FASTA, for example the NCBI T2T assembly (`NC_...` contig names).
 Create `PATH.fai` and a `.dict` beside it first. Contigs are read from the
@@ -93,9 +112,9 @@ Create `PATH.fai` and a `.dict` beside it first. Contigs are read from the
 
 For each sample, Nagini performs:
 
-- **Alignment & BAM staging:** Minimap2 alignment with `@RG` sample tags and samtools sorting/indexing.
+- **Alignment & BAM staging:** Minimap2 (or flashmap) alignment with `@RG` sample tags and samtools sorting/indexing.
 - **Coverage QC:** Mosdepth whole-genome and target-region (BED) coverage analysis.
-- **Read & Yield QC:** Cramino read-length, N50, and Q-score statistics.
+- **Read & Yield QC:** Cramino read-length, N50, and Q-score statistics. The report's *Total sequenced reads* is the number of primary reads in the merged BAM from `samtools flagstat` (every read once, mapped or not, no secondary or supplementary alignments), not cramino's alignment count.
 - **Small Variant Calling:** chosen with `--small-variant-caller auto|clairs_to|deepvariant|deepsomatic|mutect2|both`.
   - **auto** (default): ClairS-TO for tumour (`T`) and cDNA samples, DeepVariant for normal (`N`) samples.
   - **ClairS-TO**: Tumour-only somatic SNV and small-indel caller for ONT R10.4.1, with the platform model derived from the basecalling model. Tags non-somatic variants against its built-in panels of normals (gnomAD, dbSNP, 1000 Genomes, CoLoRSdb).
@@ -142,7 +161,7 @@ Modified-base tags (`MM`/`ML`) are carried through alignment into the BAM for vi
 
 ## Resource Scaling
 
-On workstations and local compute, Nagini dynamically scales compute-heavy sequential rules (`minimap2`, `clairs_to_call`, `sniffles2_call`, `vep`) to the full allocated core budget (e.g. `--cores 48`), avoiding disk I/O thrashing from over-parallelized alignment while maximizing single-sample processing throughput.
+On workstations and local compute, Nagini dynamically scales compute-heavy sequential rules (`minimap2`, `clairs_to_call`, `sniffles2_call`, `vep`, and `flashmap` and `nanostream` through their `threads: all` settings) to the full allocated core budget (e.g. `--cores 48`), avoiding disk I/O thrashing from over-parallelized alignment while maximizing single-sample processing throughput.
 
 ## Results
 
